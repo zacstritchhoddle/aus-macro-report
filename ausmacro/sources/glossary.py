@@ -50,7 +50,12 @@ def abs_headings(page: str) -> dict[str, dict[str, str]]:
     Concepts, Sources and Methods chapters, an h3) followed by its definition."""
     start = page.find(">Glossary<")
     body = page[start:] if start >= 0 else page
-    level = "h4" if "<h4" in body else "h3"
+    # A page can use the other heading level elsewhere (for a citation box, say), so both are read and the level
+    # that yields more entries is the glossary's.
+    return max((_entries(body, level) for level in ("h4", "h3")), key=len)
+
+
+def _entries(body: str, level: str) -> dict[str, dict[str, str]]:
     parts = re.split(rf"<{level}[^>]*>(.*?)</{level}>", body, flags=re.S)
     out = {}
     for i in range(1, len(parts) - 1, 2):
