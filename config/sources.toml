@@ -200,6 +200,15 @@ url = "https://www.rba.gov.au/statistics/tables/csv/i2-data.csv"
 series_match = "GRCP[A-Z]{2}S?(SDR|AD)"
 start = "2015-01-01"
 
+[sources.rba_cash_rate_target]
+publisher = "RBA"
+title = "Interest Rates and Yields, Money Market (Table F1): Cash Rate Target, daily"
+kind = "rba_table"
+url = "https://www.rba.gov.au/statistics/tables/csv/f1-data.csv"
+series = ["FIRMMCRTD"]
+start = "2019-01-01"
+
+# The decision table gives what F1 cannot: the date of each Board decision, including decisions to hold.
 [sources.rba_cash_rate]
 publisher = "RBA"
 title = "Cash Rate Target, table of decisions"

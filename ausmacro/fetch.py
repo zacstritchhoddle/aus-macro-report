@@ -4,6 +4,11 @@ For each source the parsed content is written to data/<source_id>.json, beside d
 each address read with the SHA-256 of its raw response, and the time the content last changed.
 A source whose parsed content is unchanged is left as it is, so the data folder only changes when a publisher
 releases something new. The repository's history is the record of every earlier version.
+
+Before it is saved, the content of each data source is checked against the shape it is expected to have
+(see validate.py). Content that fails the check is not saved: the source keeps its last good data and the run
+is marked failed. With --raw, the raw responses of every source that changed are also kept, under
+<dir>/<date>/<source_id>/, so each saved version can be traced to the bytes it was parsed from.
 """
 from __future__ import annotations
 
@@ -19,7 +24,7 @@ from pathlib import Path
 from typing import Callable
 from urllib.parse import urljoin
 
-from . import PROJECT_ROOT, registry
+from . import PROJECT_ROOT, registry, validate
 from .registry import Source
 from .sources import abs_api, abs_xlsx, forecasts, glossary, http, pages, rba_csv
 
@@ -32,11 +37,12 @@ class Fetched:
 
     def __init__(self) -> None:
         self.reads: list[dict] = []
-        self.content: object = None
+        self.raw: list[tuple[str, bytes]] = []
 
     def get(self, get: Get, url: str, accept: str = "*/*") -> bytes:
         data = get(url, accept=accept)
         self.reads.append({"url": url, "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)})
+        self.raw.append((url, data))
         return data
 
 
@@ -259,9 +265,19 @@ def _once(get: Get) -> Get:
     return cached
 
 
+def save_raw(raw_root: Path, day: str, source_id: str, raw: list[tuple[str, bytes]]) -> None:
+    """Write each raw response as <raw_root>/<day>/<source_id>/<n>-<file name in the address>."""
+    folder = raw_root / day / source_id
+    folder.mkdir(parents=True, exist_ok=True)
+    for n, (url, data) in enumerate(raw, 1):
+        name = re.sub(r"[^A-Za-z0-9._-]", "_", url.split("?")[0].rstrip("/").rsplit("/", 1)[-1])[:80] or "response"
+        (folder / f"{n}-{name}").write_bytes(data)
+
+
 def run(only: list[str] | None = None, root: Path = DATA_ROOT, get: Get = http.get,
-        now: Callable[[], dt.datetime] = lambda: dt.datetime.now(dt.timezone.utc)) -> dict:
-    """Fetch, parse and save. Returns {"changed": [...], "unchanged": [...], "failed": {source_id: error}}."""
+        now: Callable[[], dt.datetime] = lambda: dt.datetime.now(dt.timezone.utc),
+        raw_root: Path | None = None) -> dict:
+    """Fetch, check, parse and save. Returns {"changed": [...], "unchanged": [...], "failed": {source_id: error}}."""
     root.mkdir(parents=True, exist_ok=True)
     manifest_path = root / "manifest.json"
     manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
@@ -272,19 +288,25 @@ def run(only: list[str] | None = None, root: Path = DATA_ROOT, get: Get = http.g
         if handler is None or (only and src.id not in only):
             continue
         f = Fetched()
+        path = root / f"{src.id}.json"
         try:
             content = handler(src, get, f)
+            content = json.loads(canonical(content))  # checked in the form it is saved in
+            old = json.loads(path.read_text()) if path.exists() else None
+            validate.check(src.kind, src.extra, content, old)
         except Exception as exc:  # a failed source keeps its last good data; the run reports it
             result["failed"][src.id] = f"{type(exc).__name__}: {exc}"
             continue
         text = canonical(content)
         digest = hashlib.sha256(text.encode()).hexdigest()
-        path = root / f"{src.id}.json"
         if path.exists() and manifest.get(src.id, {}).get("content_sha256") == digest:
             result["unchanged"].append(src.id)
             continue
-        stamp = now().strftime("%Y-%m-%dT%H:%M:%SZ")
+        moment = now()
+        stamp = moment.strftime("%Y-%m-%dT%H:%M:%SZ")
         path.write_text(text)
+        if raw_root is not None:
+            save_raw(raw_root, moment.strftime("%Y-%m-%d"), src.id, f.raw)
         manifest[src.id] = {"publisher": src.publisher, "title": src.title, "reads": f.reads,
                             "retrieved_at": stamp, "content_sha256": digest}
         result["changed"].append(src.id)
@@ -296,8 +318,9 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Fetch every registry source and save what changed.")
     ap.add_argument("sources", nargs="*", help="source ids to fetch (default: all)")
     ap.add_argument("--strict", action="store_true", help="exit 1 if any source fails")
+    ap.add_argument("--raw", type=Path, help="also keep the raw responses of every source that changed in this folder")
     args = ap.parse_args(argv)
-    result = run(args.sources or None)
+    result = run(args.sources or None, raw_root=args.raw)
     print(f"changed: {', '.join(result['changed']) or 'none'}")
     print(f"unchanged: {len(result['unchanged'])}")
     for sid, err in result["failed"].items():

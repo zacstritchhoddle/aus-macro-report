@@ -1,3 +1,6 @@
+# Raw responses kept by the fetch (uploaded as a workflow artifact)
+raw/
+
 # Python caches and builds
 __pycache__/
 *.py[cod]
