@@ -1,9 +1,0 @@
-{
-  "source_id": "abs_na_release",
-  "url": "https://www.abs.gov.au/statistics/economy/national-accounts/australian-national-accounts-national-income-expenditure-and-product/sep-2026",
-  "filename": "facts.txt",
-  "retrieved_at": "2026-12-16T12:40:00Z",
-  "vintage": "2026-12-02",
-  "method": "fetch_tool_transcript",
-  "sha256": "daaf39745437ca1e95ef57615a73d4b387638db97c839cef1db60fdb1c221ae2"
-}

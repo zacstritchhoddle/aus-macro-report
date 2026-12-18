@@ -1,9 +1,0 @@
-{
-  "source_id": "rba_schedules",
-  "url": "https://www.rba.gov.au/schedules-events/",
-  "filename": "facts.txt",
-  "retrieved_at": "2026-12-16T11:21:00Z",
-  "vintage": null,
-  "method": "fetch_tool_transcript",
-  "sha256": "2939af77b4e86a532047dab259689fb2047723ac33a6ac2c60cec07222fa7b47"
-}

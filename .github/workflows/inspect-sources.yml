@@ -26,17 +26,6 @@ jobs:
           python -m ausmacro.fetch --strict > inspect/fetch.log 2>&1 || echo "fetch reported failures" >> inspect/fetch.log
           cat inspect/fetch.log
           cp -r data inspect/data
-      - name: Save pages for inspection
-        run: |
-          mkdir -p inspect/pages
-          page="https://www.abs.gov.au/statistics/economy/international-trade/balance-payments-and-international-investment-position-australia/latest-release"
-          curl -sSL -A "Mozilla/5.0" -o inspect/pages/bop_latest.html "$page"
-          grep -oE 'href="[^"]+\.xlsx"' inspect/pages/bop_latest.html | sed 's/href="//;s/"$//' | sort -u > inspect/pages/bop_xlsx.txt
-          cat inspect/pages/bop_xlsx.txt
-          grep -E '/53020[14]\.xlsx$' inspect/pages/bop_xlsx.txt | while read -r u; do
-            case "$u" in http*) ;; *) u="https://www.abs.gov.au$u";; esac
-            curl -sSL -A "Mozilla/5.0" -o "inspect/pages/$(basename "$u")" "$u"
-          done
       - name: Scan the results for secrets
         run: |
           if grep -rIlE '(AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|xox[abp]-[A-Za-z0-9-]+)' inspect; then

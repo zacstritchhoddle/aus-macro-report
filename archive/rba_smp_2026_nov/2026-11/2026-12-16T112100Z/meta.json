@@ -1,9 +1,0 @@
-{
-  "source_id": "rba_smp_2026_nov",
-  "url": "https://www.rba.gov.au/publications/smp/2026/nov/outlook.html",
-  "filename": "facts.txt",
-  "retrieved_at": "2026-12-16T11:21:00Z",
-  "vintage": "2026-11",
-  "method": "fetch_tool_transcript",
-  "sha256": "091a61b3744e521cc12fb9a472c353922b325fd90ca68756114ff758e86d5103"
-}

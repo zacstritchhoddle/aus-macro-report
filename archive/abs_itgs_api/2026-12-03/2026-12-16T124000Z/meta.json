@@ -1,9 +1,0 @@
-{
-  "source_id": "abs_itgs_api",
-  "url": "https://data.api.abs.gov.au/rest/data/ABS,ITGS/M1.170.20.AUS.M?startPeriod=2024-01&format=jsondata",
-  "filename": "series.csv",
-  "retrieved_at": "2026-12-16T12:40:00Z",
-  "vintage": "2026-12-03",
-  "method": "fetch_tool_transcript",
-  "sha256": "be5e4509abb3920fb7c0435de5171a15e2d2c308d84951a8305bffb703c43ee5"
-}

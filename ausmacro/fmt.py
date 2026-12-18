@@ -29,11 +29,6 @@ def qlabel(q: str) -> str:
     return f"{MON[int(n) * 3 - 1]} {y}"
 
 
-def qlong(q: str) -> str:
-    y, n = q.split("-Q")
-    return f"the {MONTH[int(n) * 3 - 1]} quarter of {y}"
-
-
 def period_full(k: str) -> str:
     return qlabel(k) + " quarter" if "-Q" in k else mlabel(k)
 

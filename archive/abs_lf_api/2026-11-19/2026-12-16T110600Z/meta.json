@@ -1,9 +1,0 @@
-{
-  "source_id": "abs_lf_api",
-  "url": "https://data.api.abs.gov.au/rest/data/ABS,LF/M12+M13+M16.3.1599.20.AUS.M?startPeriod=2023-01",
-  "filename": "observations.csv",
-  "retrieved_at": "2026-12-16T11:06:00Z",
-  "vintage": "2026-11-19",
-  "method": "fetch_tool_transcript",
-  "sha256": "1f257896a824993b30bf073739fcb57f96d38c88d261b08984975bdaad33cb44"
-}

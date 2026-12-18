@@ -56,32 +56,6 @@ def line_chart_d(cid, series, ylo, yhi, ystep, xlabels_at, band=None, fmt=lambda
     return "".join(out)
 
 
-def hbar_chart_d(cid, items, xlo, xhi, xstep, col, band=None, fmt=lambda v: f1(v) + "%", w=W, labw=150):
-    bh, gap = 18, 14
-    top = 24 if band else 10
-    h = top + len(items) * (bh + gap) + 22
-    pw = w - labw - 48
-    X = lambda v: labw + pw * (v - xlo) / (xhi - xlo)
-    out = [f'<svg class="chart" viewBox="0 0 {w} {h}" role="img" aria-labelledby="{cid}-t">']
-    if band:
-        lo, hi, lab = band
-        out.append(f'<rect class="band" x="{X(lo):.1f}" y="{top-6}" width="{X(hi)-X(lo):.1f}" height="{h-top-16}"/>')
-        out.append(f'<text class="bandlab" x="{X(lo):.1f}" y="{top-10}">{esc(lab)}</text>')
-    v = xlo
-    while v <= xhi + 1e-9:
-        out.append(f'<line class="grid" x1="{X(v):.1f}" x2="{X(v):.1f}" y1="{top-6}" y2="{h-22}"/>')
-        out.append(f'<text class="xtick" x="{X(v):.1f}" y="{h-6}" text-anchor="middle">{v:g}</text>')
-        v += xstep
-    for i, (lab, val) in enumerate(items):
-        y = top + i * (bh + gap)
-        x0, x1 = X(min(0, val)), X(max(0, val))
-        out.append(f'<text class="barlab" x="{labw-8}" y="{y+bh/2+4:.1f}">{esc(lab)}</text>')
-        out.append(f'<rect class="bar" x="{x0:.1f}" y="{y}" width="{max(x1-x0,1):.1f}" height="{bh}" rx="4" style="fill:var({col})" data-tip="{esc(lab + ": " + fmt(val))}"/>')
-        out.append(f'<text class="vallab" x="{x1+6:.1f}" y="{y+bh/2+4:.1f}">{esc(fmt(val))}</text>')
-    out.append(f'<line class="axis" x1="{X(0):.1f}" x2="{X(0):.1f}" y1="{top-6}" y2="{h-22}"/>')
-    out.append("</svg>")
-    return "".join(out)
-
 def vbar_chart_d(cid, data, ylo, yhi, ystep, col, xlabels_at, labelled, fmt=lambda v: fsign(v) + "%", w=W, h=H):
     keys = list(data.keys()); n = len(keys)
     pw, ph = w - ML - 20, h - MT - MB
@@ -118,7 +92,7 @@ def table(head, rows):
 
 # Each chart is drawn twice: the desktop SVG (class chart-d) and the phone SVG (class chart-m).
 # CSS shows one or the other at the 520 px breakpoint.
-from .charts_m import band_key, hbar_chart_m, line_chart_m, vbar_chart_m  # noqa: E402
+from .charts_m import band_key, line_chart_m, vbar_chart_m  # noqa: E402
 
 
 def _d(svg: str) -> str:
@@ -133,10 +107,6 @@ def line_chart(cid, series, ylo, yhi, ystep, xlabels_at, band=None, fmt=lambda v
     d = line_chart_d(cid, series, ylo, yhi, ystep, xlabels_at, band, fmt, w, h, ml, mr, step, endlabels)
     m = line_chart_m(cid, series, ylo, yhi, ystep, xlabels_at, band, fmt, step, endlabels, small=small)
     return _d(d) + (band_key(band[2]) if band else "") + m
-
-
-def hbar_chart(cid, items, xlo, xhi, xstep, col, band=None, fmt=lambda v: f1(v) + "%", w=W, labw=150):
-    return _d(hbar_chart_d(cid, items, xlo, xhi, xstep, col, band, fmt, w, labw)) + hbar_chart_m(cid, items, xlo, xhi, xstep, col, band, fmt)
 
 
 def vbar_chart(cid, data, ylo, yhi, ystep, col, xlabels_at, labelled, fmt=lambda v: fsign(v) + "%", w=W, h=H):

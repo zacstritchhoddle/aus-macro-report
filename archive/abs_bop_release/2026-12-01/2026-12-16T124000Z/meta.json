@@ -1,9 +1,0 @@
-{
-  "source_id": "abs_bop_release",
-  "url": "https://www.abs.gov.au/statistics/economy/international-trade/balance-payments-and-international-investment-position-australia/latest-release",
-  "filename": "facts.txt",
-  "retrieved_at": "2026-12-16T12:40:00Z",
-  "vintage": "2026-12-01",
-  "method": "fetch_tool_transcript",
-  "sha256": "51d2b22a2de173376bbd45493d359a42d0cc8ce4fc627722455bb1274b4c83d6"
-}

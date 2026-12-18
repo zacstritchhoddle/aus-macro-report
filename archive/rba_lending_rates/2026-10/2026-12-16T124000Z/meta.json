@@ -1,9 +1,0 @@
-{
-  "source_id": "rba_lending_rates",
-  "url": "https://www.rba.gov.au/statistics/interest-rates/",
-  "filename": "facts.txt",
-  "retrieved_at": "2026-12-16T12:40:00Z",
-  "vintage": "2026-10",
-  "method": "fetch_tool_transcript",
-  "sha256": "2e1723934facf9128221d3de299b6f7de9055ac4ee143073c5dbe0236d71a78f"
-}

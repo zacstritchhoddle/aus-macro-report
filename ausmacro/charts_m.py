@@ -14,10 +14,7 @@ from .fmt import MINUS, esc, f1, fsign, period_full
 PW = 340           # phone viewBox width
 FT = 13            # tick and band label size (units)
 FV = 14            # end and value label size (units, weight 600)
-FB = 14            # bar category label size (units)
 CH_NUM = 0.60      # Inter tabular width per character, in em
-CH_SANS = 0.56     # Libre Franklin average width per character, in em
-
 
 
 def tw(s: str, size: float, per: float = CH_NUM) -> float:
@@ -114,58 +111,6 @@ def line_chart_m(cid, series, ylo, yhi, ystep, xlabels_at, band=None, fmt=lambda
     for i, k in enumerate(keys):
         tip = period_full(k) + ": " + ", ".join((s["name"] + " " if len(series) > 1 else "") + fmt(s["data"][k]) for s in series)
         o.append(f'<rect class="hit" x="{X(i)-colw/2:.1f}" y="{mt}" width="{colw:.1f}" height="{ph}" data-x="{X(i):.1f}" data-tip="{esc(tip)}"/>')
-    o.append("</svg>")
-    return "".join(o)
-
-
-def wrap2(label: str, maxw: float) -> list[str]:
-    if tw(label, FB, CH_SANS) <= maxw:
-        return [label]
-    words = label.split(); best = None
-    for i in range(1, len(words)):
-        a, b = " ".join(words[:i]), " ".join(words[i:])
-        m = max(tw(a, FB, CH_SANS), tw(b, FB, CH_SANS))
-        if best is None or m < best[0]:
-            best = (m, [a, b])
-    return best[1]
-
-
-def hbar_chart_m(cid, items, xlo, xhi, xstep, col, band=None, fmt=lambda v: f1(v) + "%"):
-    w = PW
-    bh, lab_gap, row_gap, line_h = 16, 6, 16, FB + 3
-    top = 26 if band else 14
-    mr = math.ceil(6 + max(tw(fmt(v), FV) for _, v in items) + 4)
-    ml = 0
-    pw = w - ml - mr
-    X = lambda v: ml + pw * (v - xlo) / (xhi - xlo)
-    rows, y = [], top
-    for lab, val in items:
-        lines = wrap2(lab, w)
-        rows.append((lab, lines, val, y))
-        y += len(lines) * line_h + lab_gap + bh + row_gap
-    plot_bottom = y - row_gap + 6
-    h = plot_bottom + 22
-    o = [f'<svg class="chart chart-m" viewBox="0 0 {w} {h:.0f}" role="img" aria-labelledby="{cid}-t">']
-    if band:
-        lo, hi, lab = band
-        o.append(f'<rect class="band" x="{X(lo):.1f}" y="{top-6}" width="{X(hi)-X(lo):.1f}" height="{plot_bottom-top+6:.1f}"/>')
-        o.append(f'<text class="bandlab" x="{X(lo):.1f}" y="{top-10}">{esc(lab)}</text>')
-    tv = ticks(xlo, xhi, xstep, cap=7)
-    for v in tv:
-        a = "start" if v == tv[0] and X(v) - tw(tick(v), FT) / 2 < 0 else "middle"
-        o.append(f'<line class="grid" x1="{X(v):.1f}" x2="{X(v):.1f}" y1="{top-6}" y2="{plot_bottom:.1f}"/>')
-        o.append(f'<text class="xtick" x="{X(v):.1f}" y="{h-6:.0f}" text-anchor="{a}">{tick(v)}</text>')
-    for i, (name, lines, val, y0) in enumerate(rows):
-        for j, ln in enumerate(lines):
-            o.append(f'<text class="barlab m" x="0" y="{y0 + (j + 1) * line_h - 3:.1f}">{esc(ln)}</text>')
-        by = y0 + len(lines) * line_h + lab_gap
-        x0, x1 = X(min(0, val)), X(max(0, val))
-        rx = min(4, bh / 4)
-        o.append(f'<rect class="bar" data-i="{i}" x="{x0:.1f}" y="{by:.1f}" width="{max(x1-x0,1.5):.1f}" height="{bh}" rx="{rx}" style="fill:var({col})" data-tip="{esc(name + ": " + fmt(val))}"/>')
-        o.append(f'<text class="vallab" x="{max(x1, x0 + 1.5)+6:.1f}" y="{by+bh/2+5:.1f}">{esc(fmt(val))}</text>')
-        rh = len(lines) * line_h + lab_gap + bh + row_gap
-        o.append(f'<rect class="hit" data-i="{i}" x="0" y="{y0-row_gap/2:.1f}" width="{w}" height="{rh:.1f}" data-tip="{esc(name + ": " + fmt(val))}"/>')
-    o.append(f'<line class="axis" x1="{X(0):.1f}" x2="{X(0):.1f}" y1="{top-6}" y2="{plot_bottom:.1f}"/>')
     o.append("</svg>")
     return "".join(o)
 

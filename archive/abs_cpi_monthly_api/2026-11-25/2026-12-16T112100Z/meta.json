@@ -1,9 +1,0 @@
-{
-  "source_id": "abs_cpi_monthly_api",
-  "url": "https://data.api.abs.gov.au/rest/data/ABS,CPI/3.10001.10.50.M?startPeriod=2025-04",
-  "filename": "observations.csv",
-  "retrieved_at": "2026-12-16T11:21:00Z",
-  "vintage": "2026-11-25",
-  "method": "fetch_tool_transcript",
-  "sha256": "939329f74c5ef47ea489bb060e34184fb250ff1b2685168efb511677e339872e"
-}
