@@ -13,6 +13,21 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(verdict.figures("rose 4.9 per cent, then 3¼ per cent"), [(4.9, 1), (3.25, 2)])
         self.assertEqual(verdict.figures("no figures here"), [])
 
+    def test_size_ranks_a_move_against_the_series_own_moves(self):
+        steps = [0.1, -0.1, 0.2, -0.1, 0.1, 0.3, -0.2, 0.1, 0.1, -0.1]
+        values, v = {}, 4.0
+        for i, step in enumerate(steps + [0.0]):
+            values[f"2025-{i + 1:02d}"] = round(v, 1)
+            v += step
+        s = data.Series("x", "x", values, "%", "monthly", "test")
+        last = list(values)
+        s.values[last[-1]] = s.values[last[-2]] + 0.5
+        self.assertEqual(story.size(s, last[-2], last[-1]), "large")
+        s.values[last[-1]] = s.values[last[-2]] + 0.1
+        self.assertEqual(story.size(s, last[-2], last[-1]), "small")
+        s.values[last[-1]] = s.values[last[-2]] + 0.2
+        self.assertEqual(story.size(s, last[-2], last[-1]), "moderate")
+
     def test_short_prints_a_forecast_as_published(self):
         self.assertEqual([report.short(v) for v in (2.75, 3.5, 4.0)], ["2.75", "3.5", "4"])
 

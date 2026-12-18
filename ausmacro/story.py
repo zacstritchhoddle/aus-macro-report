@@ -13,8 +13,9 @@ from . import meanings
 from .data import Series, freq, shift
 from .fmt import MONTH, MINUS
 
-# How a change compares with the series' own typical period to period change.
-SMALL, LARGE = 0.6, 2.0
+# A move is small when it is no bigger than the 25th percentile of the series' own earlier moves, and large when it
+# is bigger than the 90th. The cut points are read from each series' history, so they change as the data do.
+SMALL_SHARE, LARGE_SHARE = 0.25, 0.9
 
 
 # ------------------------------------------------------------------ numbers and periods
@@ -121,12 +122,19 @@ def direction(s: Series, a: str, b: str) -> int:
 
 
 def size(s: Series, a: str, b: str) -> str:
-    """'small', 'moderate' or 'large' against the series' own typical change."""
-    typical = s.typical_change()
-    if typical == 0:
+    """'small', 'moderate' or 'large': where this move ranks among every earlier move in the same series, each
+    rounded as the report shows it. Moves of zero are left out, so a series that is mostly unchanged, such as the
+    cash rate, is measured against the moves it did make."""
+    places = s.decimals + (1 if s.change == "pct" else 0)
+    p = s.periods
+    earlier = [round(abs(s.diff(x, y)), places) for x, y in zip(p, p[1:]) if y < b]
+    earlier = [c for c in earlier if c]
+    if len(earlier) < 8:
         return "moderate"
-    z = round(abs(s.diff(a, b)) / typical, 6)
-    return "small" if z < SMALL else ("large" if z > LARGE else "moderate")
+    earlier.sort()
+    small, large = (earlier[int(share * (len(earlier) - 1))] for share in (SMALL_SHARE, LARGE_SHARE))
+    move = round(abs(s.diff(a, b)), places)
+    return "small" if move <= small else ("large" if move > large else "moderate")
 
 
 def verb(s: Series, a: str, b: str, up="rose", down="fell") -> str:
