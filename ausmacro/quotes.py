@@ -32,7 +32,7 @@ TERMS: dict[str, dict[str, float]] = {
 }
 
 ABS_RELEASES = {"abs_cpi_release": "inflation", "abs_lf_release": "labour", "abs_wpi_release": "labour",
-                "abs_na_release": "activity", "abs_lending_release": "activity", "abs_itgs_release": "external",
+                "abs_na_release": "activity", "abs_lending_release": "policy", "abs_itgs_release": "external",
                 "abs_bop_release": "external"}
 
 PER_SOURCE = 3
@@ -104,7 +104,8 @@ def collect(d: Data) -> dict[str, list[Quote]]:
     tsy = treasury_document(d)
     if tsy:
         sid, doc = tsy
-        items = [Quote(s, "Treasury", d.title(sid), doc.get("release_date"), doc.get("pdf_url") or d.url(sid))
+        items = [Quote(s, "Treasury", d.title(sid).removesuffix(", latest"), doc.get("release_date"),
+                       doc.get("pdf_url") or d.url(sid))
                  for s in doc.get("sentences", []) if economic(s)]
         _file(out, items)
 
@@ -115,10 +116,7 @@ def collect(d: Data) -> dict[str, list[Quote]]:
         doc = f"{r.title}, {r.reference_period}"
         items = [Quote(s, "ABS", doc, r.release_date, r.url, "Key statistics") for s in r.key_statistics]
         items += [Quote(c["text"], "ABS", doc, r.release_date, r.url, c["heading"]) for c in r.commentary]
-        # An ABS release speaks to its own section, and also to any other its sentences are mostly about.
-        _file(out, items[:PER_SOURCE], only=home)
-        rest = [q for q in items[PER_SOURCE:] if section_of(q.text) not in (None, home)]
-        _file(out, rest, cap=1)
+        _file(out, items, only=home)
     return out
 
 

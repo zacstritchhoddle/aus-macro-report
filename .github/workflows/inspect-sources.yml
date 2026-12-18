@@ -29,10 +29,16 @@ jobs:
       - name: Save pages for inspection
         run: |
           mkdir -p inspect/pages
-          base="https://www.abs.gov.au/statistics/detailed-methodology-information/concepts-sources-methods/consumer-price-index-concepts-sources-and-methods"
-          curl -sSL -A "Mozilla/5.0" -o inspect/pages/csm_index.html "$base"
-          curl -sSL -A "Mozilla/5.0" -o inspect/pages/csm_appendix2.html "$base/2025/appendix-2-analytical-series"
-          curl -sSL -A "Mozilla/5.0" -o inspect/pages/cpi_methodology.html "$(python -c 'import json;print(json.load(open("data/abs_cpi_release.json"))["methodology_url"])')"
+          page="https://www.abs.gov.au/statistics/economy/international-trade/balance-payments-and-international-investment-position-australia/latest-release"
+          curl -sSL -A "Mozilla/5.0" -o inspect/pages/bop_latest.html "$page"
+          grep -oE 'href="[^"]+\.xlsx"' inspect/pages/bop_latest.html | sed 's/href="//;s/"$//' | sort -u > inspect/pages/bop_xlsx.txt
+          cat inspect/pages/bop_xlsx.txt
+          n=0
+          while read -r u; do
+            case "$u" in http*) ;; *) u="https://www.abs.gov.au$u";; esac
+            n=$((n+1)); [ $n -le 6 ] || break
+            curl -sSL -A "Mozilla/5.0" -o "inspect/pages/$(basename "$u")" "$u"
+          done < inspect/pages/bop_xlsx.txt
       - name: Scan the results for secrets
         run: |
           if grep -rIlE '(AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|xox[abp]-[A-Za-z0-9-]+)' inspect; then
