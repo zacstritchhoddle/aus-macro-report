@@ -61,6 +61,19 @@
   "retrieved_at": "2026-12-18T05:31:51Z",
   "content_sha256": "adff5c9a33fc8dd9abd742c5b8072e9ebb69779e13061c2cc88b5ecabc023d7b"
  },
+ "abs_commodity_exports": {
+  "publisher": "ABS",
+  "title": "International Trade in Goods, goods credits (exports) by commodity group, seasonally adjusted, current prices",
+  "reads": [
+   {
+    "url": "https://data.api.abs.gov.au/rest/data/ABS,ITGS/M1.1000+1100+1400+1450+1500+1550+1900.20.AUS.M?startPeriod=2019-01",
+    "sha256": "1a3b4f5324e80240e19889771d015b68b19fe78eb7a7e85e71a5f6a61bcdf5db",
+    "bytes": 117568
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:48:36Z",
+  "content_sha256": "aff64c166ba0e5e5d37fb2335558eacc421c6b6e711e3707694f6f952179f08c"
+ },
  "abs_cpi_analytical": {
   "publisher": "ABS",
   "title": "Consumer Price Index, Australia methodology, Analytical series",
@@ -408,6 +421,19 @@
   "retrieved_at": "2026-12-18T05:31:57Z",
   "content_sha256": "d67ef3179b1d690dba34b016468576ae05bc73ac6223c4494bbe210094195e47"
  },
+ "rba_commodity_prices": {
+  "publisher": "RBA",
+  "title": "Index of Commodity Prices (Table I2): all items and subindices, SDR and Australian dollar terms, monthly",
+  "reads": [
+   {
+    "url": "https://www.rba.gov.au/statistics/tables/csv/i2-data.csv",
+    "sha256": "15af2b87670a00742bdda9aed8f87979d81eb967ed696f8a7d99f719122bd5d8",
+    "bytes": 57797
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:48:43Z",
+  "content_sha256": "0a1d4b6dcedc3f5aab649f27939dd4fcb89c79f7f1d23576562255703cd70423"
+ },
  "rba_credit": {
   "publisher": "RBA",
   "title": "Growth in Selected Financial Aggregates (Table D1): credit, 12-month ended growth",
@@ -576,6 +602,24 @@
   ],
   "retrieved_at": "2026-12-18T05:31:56Z",
   "content_sha256": "472310145d5a10dcfd382002056b0a44ef515b0fa6e1bc18a2058198c13f79d9"
+ },
+ "rba_icp_release": {
+  "publisher": "RBA",
+  "title": "Index of Commodity Prices, latest monthly release",
+  "reads": [
+   {
+    "url": "https://www.rba.gov.au/statistics/frequency/commodity-prices/",
+    "sha256": "1e46c0126422002af02e40ff7c18bf952773eb68ec43e972f6c0155f1f0152f7",
+    "bytes": 28109
+   },
+   {
+    "url": "https://www.rba.gov.au/statistics/frequency/commodity-prices/2026/icp-1226.html",
+    "sha256": "68e9d492a29167c1fa1ba442a6013eb2a43599deb0a61e162b4834c8dddc58ff",
+    "bytes": 30058
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:48:45Z",
+  "content_sha256": "330b7a1d20409ec04e60c2ca6ccc87cb9a2235039a909903b2d78a42c24bcb24"
  },
  "rba_smp": {
   "publisher": "RBA",
