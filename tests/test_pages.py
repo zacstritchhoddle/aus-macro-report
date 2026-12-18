@@ -245,7 +245,10 @@ class AbsCalendarTests(unittest.TestCase):
 
 class AbsReleaseTests(unittest.TestCase):
     def test_monthly_release(self):
-        self.assertEqual(pages.abs_release(fixture("abs_cpi_latest.html")), {
+        release = pages.abs_release(fixture("abs_cpi_latest.html"))
+        release.pop("key_statistics")
+        release.pop("commentary")
+        self.assertEqual(release, {
             "title": "Consumer Price Index, Australia",
             "reference_period": "October 2026",
             "reference_period_text": "October 2026",
@@ -257,6 +260,28 @@ class AbsReleaseTests(unittest.TestCase):
             "url": "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/consumer-price-index-"
                    "australia/latest-release",
         })
+
+    def test_key_statistics_and_commentary(self):
+        page = (
+            '<div class="field-key-statistics"><h2>Key statistics</h2><div class="text-formatted">'
+            '<p><span>In trend terms, in May 2026:</span></p><ul><li>the unemployment rate remained at 4.1%.</li>'
+            '<li>employment rose 0.2%.</li></ul><p>Hours worked fell 0.1%.</p></div></div>'
+            '<div class="abs-section"><h2>Main features</h2><div class="abs-text-paragraph"><h3>Employment rose</h3>'
+            '<div class="text-formatted"><p>Employment rose by 20,000 people.</p><p>Second paragraph.</p></div></div></div>'
+            '<div class="abs-section"><h2>Survey impacts and changes</h2><div class="abs-text-paragraph"><h3>Notice</h3>'
+            '<div class="text-formatted"><p>A survey notice.</p></div></div></div>'
+            '<div class="abs-section"><h2>Data downloads</h2><div class="abs-text-paragraph"><h3>Tables</h3>'
+            '<div class="text-formatted"><p>Table 1.</p></div></div></div>'
+        )
+        root = pages._parse(page)
+        self.assertEqual(pages.abs_key_statistics(root), [
+            "In trend terms, in May 2026: the unemployment rate remained at 4.1%.",
+            "In trend terms, in May 2026: employment rose 0.2%.",
+            "Hours worked fell 0.1%.",
+        ])
+        self.assertEqual(pages.abs_commentary(root), [
+            {"section": "Main features", "heading": "Employment rose", "text": "Employment rose by 20,000 people."},
+        ])
 
     def test_labour_force(self):
         release = pages.abs_release(fixture("abs_lf_latest.html"))

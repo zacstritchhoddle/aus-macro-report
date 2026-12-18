@@ -587,7 +587,63 @@ def abs_release(html: str) -> dict:
         "next_release_date": future[0][0] if future else None,
         "next_release_title": future[0][1] if future else None,
         "url": _canonical(root),
+        "key_statistics": abs_key_statistics(root),
+        "commentary": abs_commentary(root),
     }
+
+
+def abs_key_statistics(root: _Node) -> list[str]:
+    """The release's Key statistics as the ABS wrote them, one sentence each. A bullet that continues a lead-in line
+    (such as 'In seasonally adjusted terms, in November 2026:') is joined to it."""
+    box = root.find("div", cls="field-key-statistics")
+    body = box.find("div", cls="text-formatted") if box is not None else None
+    if body is None:
+        return []
+    out: list[str] = []
+    lead = ""
+    for el in body.elements():
+        if el.tag in {"ul", "ol"}:
+            for li in el.elements("li"):
+                item = _text(li)
+                if item:
+                    out.append(f"{lead} {item}".strip() if lead.endswith(":") else item)
+        else:
+            text = _text(el)
+            if text.endswith(":"):
+                lead = text
+            elif text:
+                lead = ""
+                out.append(text)
+    return [_sentence_case(t) for t in out]
+
+
+def _sentence_case(t: str) -> str:
+    return t[0].upper() + t[1:] if t else t
+
+
+_HOUSEKEEPING = re.compile(r"important|survey impacts|changes in this issue|revisions|quality notes|value adjustments"
+                          r"|confidential", re.I)
+
+
+def abs_commentary(root: _Node) -> list[dict]:
+    """The release's own analysis: each headed paragraph in the sections before Data downloads, as section, heading
+    and the first paragraph of text. Sections about survey, revision and quality notices are left out."""
+    out = []
+    for section in root.find_all("div", cls="abs-section"):
+        title = section.find("h2")
+        name = _text(title) if title is not None else ""
+        if name.lower().startswith("data downloads"):
+            break
+        if _HOUSEKEEPING.search(name):
+            continue
+        for block in section.find_all("div", cls="abs-text-paragraph"):
+            heading = block.find("h3") or block.find("h2")
+            body = block.find("div", cls="text-formatted")
+            paras = [t for p in (body.elements("p") if body is not None else []) if (t := _text(p))]
+            if paras:
+                out.append({"section": name, "heading": _text(heading) if heading is not None else name,
+                            "text": paras[0]})
+    return out
 
 
 # Labour Force methodology
