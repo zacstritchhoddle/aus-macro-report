@@ -20,7 +20,7 @@ from urllib.parse import urljoin
 
 from . import PROJECT_ROOT, registry
 from .registry import Source
-from .sources import abs_api, bis, forecasts, http, pages, rba_csv
+from .sources import abs_api, bis, forecasts, glossary, http, pages, rba_csv
 
 DATA_ROOT = PROJECT_ROOT / "data"
 Get = Callable[..., bytes]
@@ -160,6 +160,14 @@ def _treasury(src: Source, get: Get, f: Fetched) -> object:
             "sentences": forecasts.treasury_sentences(text) if src.get("sentences") else []}
 
 
+def _glossary(src: Source, get: Get, f: Fetched) -> object:
+    page = _text(f.get(get, src.url))
+    entries = glossary.rba(page) if src.get("format") == "rba" else glossary.abs_headings(page)
+    if not entries:
+        raise ValueError(f"no glossary entries on {src.url}")
+    return entries
+
+
 HANDLERS: dict[str, Callable[[Source, Get, Fetched], object]] = {
     "abs_data": _abs_data,
     "abs_release": _abs_release,
@@ -174,6 +182,7 @@ HANDLERS: dict[str, Callable[[Source, Get, Fetched], object]] = {
     "rba_board_schedule": _rba_board_schedule,
     "bis_data": _bis_data,
     "treasury_index": _treasury,
+    "glossary": _glossary,
 }
 
 

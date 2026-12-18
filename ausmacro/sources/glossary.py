@@ -1,0 +1,75 @@
+"""Glossary entries read from the publishers' own glossary pages.
+
+The RBA glossary lists each term as a link followed by a dash and its definition. ABS glossaries, in methodology
+pages and in Concepts, Sources and Methods, give each term as a heading followed by its definition.
+"""
+from __future__ import annotations
+
+import html
+import re
+
+TAG = re.compile(r"<[^>]+>")
+SPACE = re.compile(r"\s+")
+MAX_CHARS = 600
+
+
+def _text(fragment: str) -> str:
+    text = html.unescape(TAG.sub(" ", fragment)).replace("\u200b", "")
+    return SPACE.sub(" ", text).replace(" ,", ",").replace(" .", ".").replace(" ;", ";").strip()
+
+
+def _key(term: str) -> str:
+    return SPACE.sub(" ", html.unescape(term).replace("\u200b", "")).strip().lower()
+
+
+def _trim(text: str) -> str:
+    """Whole sentences up to MAX_CHARS, so a long entry still reads as the publisher wrote it."""
+    if len(text) <= MAX_CHARS:
+        return text
+    out = ""
+    for sentence in re.split(r"(?<=[.;:])\s+", text):
+        if len(out) + len(sentence) > MAX_CHARS and out:
+            break
+        out = f"{out} {sentence}".strip()
+    return out
+
+
+def rba(page: str) -> dict[str, dict[str, str]]:
+    """{lower-case term: {"term", "definition"}} from the RBA glossary page."""
+    out = {}
+    for item in re.findall(r"<li[^>]*>(.*?)</li>", page, re.S):
+        m = re.search(r'class="glossary-term">(.*?)</a>\s*(?:&ndash;|–|-)\s*(.*)', item, re.S)
+        if m:
+            term = _text(m.group(1))
+            out[_key(term)] = {"term": term, "definition": _trim(_text(m.group(2)))}
+    return out
+
+
+def abs_headings(page: str) -> dict[str, dict[str, str]]:
+    """{lower-case term: {"term", "definition"}} from an ABS glossary, where each term is an h4 (or, in some
+    Concepts, Sources and Methods chapters, an h3) followed by its definition."""
+    start = page.find(">Glossary<")
+    body = page[start:] if start >= 0 else page
+    level = "h4" if "<h4" in body else "h3"
+    parts = re.split(rf"<{level}[^>]*>(.*?)</{level}>", body, flags=re.S)
+    out = {}
+    for i in range(1, len(parts) - 1, 2):
+        term = _text(parts[i])
+        content = re.split(r"<h[1-3][^>]*>", parts[i + 1])[0]
+        paras = re.findall(r"<(p|li)[^>]*>(.*?)</\1>", content, re.S)
+        text = ""
+        for tag, frag in paras:
+            piece = _text(frag)
+            if not piece:
+                continue
+            if tag == "li":
+                text += (" " if text.endswith(":") else "; ") + piece.rstrip(";.")
+            else:
+                if text and not text.endswith((".", ":")):
+                    text += "."
+                text = f"{text} {piece}".strip()
+            if len(text) > MAX_CHARS:
+                break
+        if term and text:
+            out[_key(term)] = {"term": term, "definition": _trim(text)}
+    return out
