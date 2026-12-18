@@ -68,9 +68,12 @@ class Series:
 
     def typical_change(self) -> float:
         """The median size of the 20 period to period changes before the latest, the yardstick for calling a change
-        large or small. The median keeps one extreme period, such as a lockdown quarter, from setting the scale."""
+        large or small. The median keeps one extreme period, such as a lockdown quarter, from setting the scale. A
+        series that is mostly unchanged, such as the cash rate, is measured by the changes it did make."""
         ch = self.changes()
         ch = sorted(abs(c) for c in (ch[-21:-1] if len(ch) > 1 else ch))
+        if ch and ch[len(ch) // 2] == 0:
+            ch = [c for c in ch if c] or ch
         if not ch:
             return 0.0
         mid = len(ch) // 2
@@ -246,10 +249,6 @@ def _labour(d: Data) -> None:
         else:
             _add(d, Series(key, lab["MEASURE"][code], {k: v * 10 ** mult for k, v in values.items()}, "persons",
                            f"{basis}, monthly", "abs_labour_force", "abs", 0))
-    rows = _abs(d, "abs_labour_force_trend")
-    lab = d.labels["abs_labour_force_trend"]
-    _add(d, Series("unemployment_rate_trend", lab["MEASURE"]["M13"], abs_api.series(rows, MEASURE="M13"), "%",
-                   f"{lab['TSEST']['30'].lower()}, monthly", "abs_labour_force_trend"))
 
 
 def _wages(d: Data) -> None:
@@ -290,7 +289,6 @@ def _national_accounts(d: Data) -> None:
     _add(d, Series("saving_ratio", item["HSR"], abs_api.series(rows, MEASURE="M7", DATA_ITEM="HSR"), "%",
                    f"% of household disposable income, {sa}, quarterly", "abs_national_accounts"))
     tot = abs_api.series(rows, MEASURE="M5", DATA_ITEM="TTR")
-    _add(d, Series("tot_q", item["TTR"], growth(tot, 1), "%", f"quarterly % change, {sa}", "abs_national_accounts"))
     _add(d, Series("tot", item["TTR"], tot, "index", f"index, {sa}, quarterly", "abs_national_accounts", "pct"))
     hours = abs_api.series(rows, MEASURE="M5", DATA_ITEM="GPM_HRW")
     _add(d, Series("hours_q", item["GPM_HRW"], growth(hours, 1), "%", f"quarterly % change, {sa}", "abs_national_accounts"))
@@ -300,6 +298,20 @@ def _national_accounts(d: Data) -> None:
     name = lab["DATA_ITEM"]["GFC_PBI"].split(" - ")[-1]
     _add(d, Series("business_investment_q", name, growth(inv, 1), "%", f"quarterly % change, {lab['MEASURE']['VCH'].lower()}, {sa}", "abs_business_investment"))
     _add(d, Series("business_investment_y", name, growth(inv, 4), "%", f"year-ended % change, {lab['MEASURE']['VCH'].lower()}, {sa}", "abs_business_investment"))
+
+
+def places(values) -> int:
+    """The most decimal places the publisher used in a series, so figures are shown as precisely as published."""
+    return max((len(repr(float(v)).split(".")[1].rstrip("0")) for v in values), default=1) or 1
+
+
+def monthly_average(daily: dict[str, float]) -> dict[str, float]:
+    """Average of daily observations for each complete month. The month of the latest observation is left out."""
+    months: dict[str, list[float]] = {}
+    for day, v in daily.items():
+        months.setdefault(day[:7], []).append(v)
+    months.pop(max(daily)[:7], None)
+    return {m: sum(v) / len(v) for m, v in sorted(months.items())}
 
 
 def _external(d: Data) -> None:
@@ -318,9 +330,8 @@ def _external(d: Data) -> None:
                    f"US$ per A$, {fx['FXRUSD']['type'].lower()}, daily", "rba_exchange_rates", "pct", 4))
     _add(d, Series("twi_daily", fx["FXRTWI"]["title"].split(" May")[0], fx["FXRTWI"]["observations"], "index",
                    f"index, {fx['FXRTWI']['type'].lower()}, daily", "rba_exchange_rates", "pct", 1))
-    bis = d.raw["bis_aud_usd"]["observations"]
-    _add(d, Series("aud_usd", "Australian dollar in US dollars", {k: 1 / v for k, v in bis.items()}, "rate",
-                   "US$ per A$, monthly average", "bis_aud_usd", "pct", 2))
+    _add(d, Series("aud_usd", "Australian dollar in US dollars", monthly_average(fx["FXRUSD"]["observations"]), "rate",
+                   "US$ per A$, monthly average of daily rates", "rba_exchange_rates", "pct", 2))
 
 
 def _finance(d: Data) -> None:
@@ -338,8 +349,9 @@ def _finance(d: Data) -> None:
         kind, occupier = parts[2], parts[3].lower()
         name = (f"Lending rate on new {occupier} housing loans{kind[len('New loans'):]}" if kind.startswith("New loans")
                 else f"Lending rate on {kind.lower()} {occupier} housing loans")
-        _add(d, Series(key, name, month_end(s["observations"]),
-                       "%", f"{s['units'].lower()}, {s['type'].lower()}, monthly", "rba_housing_rates", "pp", 2))
+        values = month_end(s["observations"])
+        _add(d, Series(key, name, values, "%", f"{s['units'].lower()}, {s['type'].lower()}, monthly",
+                       "rba_housing_rates", "pp", places(values.values())))
     rows = _abs(d, "abs_housing_lending")
     lab = d.labels["abs_housing_lending"]
     for code, key in (("TOT", "new_loans"), ("DV5167", "new_loans_owner_occupier"), ("DV5168", "new_loans_investor")):
@@ -360,7 +372,8 @@ def _finance(d: Data) -> None:
 
 
 def target_band(d: Data) -> tuple[float, float] | None:
-    """The inflation target range as the RBA's latest statement or Statement on Monetary Policy words it."""
+    """The inflation target range as the RBA's latest statement, or failing that the Mid-Year Economic and Fiscal
+    Outlook, words it."""
     texts = list(d.raw.get("rba_statement", {}).get("paragraphs", []))
     texts += d.raw.get("treasury_myefo", {}).get("sentences", [])
     for t in texts:

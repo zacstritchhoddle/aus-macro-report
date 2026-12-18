@@ -163,7 +163,10 @@ def line(d: Data, cid: str, keys: list[str], years: int = 3, band: bool = False,
     svg = charts.line_chart(cid, lines, lo, hi, ystep, year_labels(periods),
                             band=(b[0], b[1], f"Target {story.band_text(b)}") if b else None, fmt=fmt, step=step)
     title = " and ".join(label(s) for s in series) + f", {story.period(periods[0])} to {story.period(periods[-1])}"
-    return figure(cid, title, series[0].basis[0].upper() + series[0].basis[1:], svg,
+    bases = list(dict.fromkeys(s.basis for s in series))
+    sub = bases[0] if len(bases) == 1 else ". ".join(
+        ", ".join([label(s)] + [x for x in s.basis.split(", ") if x.lower() not in label(s).lower()]) for s in series)
+    return figure(cid, title, sub[0].upper() + sub[1:], svg,
                   data_table(periods, series, pct_fmt), legend(series), source_line(d, series[0]))
 
 
@@ -318,7 +321,7 @@ def external(d: Data) -> Panel:
     daily = d["aud_usd_daily"]
     da = story.direction(goods, goods.previous, goods.latest)
     text = lead(story.sentence(balance_text(goods)), story.meaning("goods_balance", da), more=(story.sentence(balance_text(ca)),
-                story.sentence(growth_text(d["tot_q"])),
+                story.sentence(change_text(d["tot"])),
                 story.sentence(change_text(aud) + f", and was {story.value(daily, daily.last)} on {story.day(daily.latest)}")))
     body = bars(d, "c-goods", "goods_balance", years=3) + line(d, "c-aud", ["aud_usd"], years=3)
     return Panel("external", "External", "Trade, the current account and the dollar", text, body,
@@ -349,7 +352,7 @@ def policy(d: Data) -> Panel:
     real = (f"The cash rate target is {story.num(abs(gap), 2)} percentage points {'above' if gap >= 0 else 'below'} "
             f"annual trimmed mean inflation of {story.pct(tm.last, tm.decimals)} in {story.period(tm.latest)}")
     text = lead(story.sentence(f"On {when} the {board} {act} {story.pct(last[2], 2)}"), story.sentence(so_far),
-                story.paragraph(story.sentence(real), story.meaning("real_cash_rate", 1 if gap > 0 else (-1 if gap < 0 else 0))),
+                story.paragraph(story.sentence(real), story.meaning("real_cash_rate", real_direction(d))),
                 more=(story.sentence(change_text(d["mortgage_rate_outstanding"])),
                       story.sentence(change_text(d["credit_housing"])), story.sentence(growth_text(d["new_loans_q"]))))
     body = (line(d, "c-cash", ["cash_rate"], years=4, step=True)
@@ -358,6 +361,16 @@ def policy(d: Data) -> Panel:
     return Panel("policy", "Policy", "Interest rates and credit", text, body,
                  srcs + data_sources(d, "cash_rate", "mortgage_rate_outstanding", "credit_housing")
                  + release_sources(d, "abs_lending_release"))
+
+
+def real_direction(d: Data) -> int:
+    """Whether the gap between the cash rate and trimmed mean inflation widened (1), narrowed (-1) or held (0)
+    between the two latest inflation months, using the cash rate at the end of each month."""
+    cash, tm = d["cash_rate"].values, d["cpi_m_999902"]
+    if tm.latest not in cash or tm.previous not in cash:
+        return 0
+    now, before = cash[tm.latest] - tm.last, cash[tm.previous] - tm.values[tm.previous]
+    return (round(now, 2) > round(before, 2)) - (round(now, 2) < round(before, 2))
 
 
 def board_name(d: Data) -> str:
@@ -399,13 +412,11 @@ def outlook(d: Data) -> Panel:
                                         f"{story.pct(cpi[-1][1])} in {story.period(cpi[-1][0])}"))
         parts.append(f'<h3 class="secsub">RBA forecasts, Statement on Monetary Policy, {esc(issue)}</h3>'
                      + forecast_table(smp["values"], labels, set(smp["actual_periods"]))
-                     + '<p class="tnote">Values as published in the forecast table, which gives each row\'s measure.</p>')
+                     + '<p class="tnote">Values as published in the forecast table.</p>')
         sources.append((f"RBA, Statement on Monetary Policy, {issue}, forecast table", smp["url"]))
-    docs = [(sid, doc) for sid in ("treasury_budget", "treasury_myefo")
-            if isinstance(doc := d.raw.get(sid), dict) and doc.get("economic")]
-    docs.sort(key=lambda x: x[1].get("release_date") or "")
-    if docs:
-        sid, doc = docs[-1]
+    newest = quotes.newest_treasury(d, "economic")
+    if newest:
+        sid, doc = newest
         name = d.title(sid).removesuffix(", latest")
         dated = f", {story.day(doc['release_date'])}" if doc.get("release_date") else ""
         actual = set(doc.get("outcome_years") or [])
@@ -476,7 +487,10 @@ def first_sentence(html: str) -> str:
     return text[: end + 1] if end > 0 else text
 
 
-def about(d: Data, built: dt.datetime, n_terms: int) -> Panel:
+TERM_COUNT = "\x00terms\x00"
+
+
+def about(d: Data, built: dt.datetime) -> Panel:
     rows = []
     for sid, src in d.registry.items():
         if sid not in d.raw:
@@ -486,7 +500,7 @@ def about(d: Data, built: dt.datetime, n_terms: int) -> Panel:
         rows.append(f'<li>{esc(src.publisher)}, <a href="{esc(d.read_url(sid))}">{esc(src.title)}</a>{esc(when)}</li>')
     text = (f"<p>This page was built on {esc(story.day(built.date().isoformat()))} from {len(rows)} official sources. "
             f"It is rebuilt automatically when any of them publishes something new. Every figure, sentence and date "
-            f"about the economy is computed from the data, and each of the {n_terms} defined terms quotes the "
+            f"about the economy is computed from the data, and each of the {TERM_COUNT} defined terms quotes the "
             f"issuing body's own glossary. The code is on <a href=\"{REPOSITORY}\">GitHub</a>.</p>")
     return Panel("about", "About", "About this report", "", f'{text}<ul class="working">{"".join(rows)}</ul>')
 
@@ -514,7 +528,7 @@ def build(d: Data | None = None, now: dt.datetime | None = None) -> str:
                 (external(d), "external"), (policy(d), "policy"), (outlook(d), "budget"), (upcoming(d, now.date()), None)]
     keys = ["cpi_m_10001", "cpi_m_999902", "unemployment_rate", "wpi", "gdp_y", "goods_balance", "current_account",
             "cash_rate", "credit_housing", "aud_usd"]
-    panels = [(summary(d, [p for p, _ in sections], keys), None)] + sections + [(about(d, now, len(G.defs)), None)]
+    panels = [(summary(d, [p for p, _ in sections], keys), None)] + sections + [(about(d, now), None)]
 
     def pager(i: int) -> str:
         prev = (f'<a class="prev" href="#{panels[i - 1][0].id}"><span>Previous</span>{esc(panels[i - 1][0].title)}</a>'
@@ -524,6 +538,7 @@ def build(d: Data | None = None, now: dt.datetime | None = None) -> str:
         return f'<nav class="pn" aria-label="Previous and next sections">{prev}{nxt}</nav>'
 
     body = "".join(render(p, G, found, d, sec, pager(i)) for i, (p, sec) in enumerate(panels))
+    body = body.replace(TERM_COUNT, str(len(G.used)))  # the About panel counts the terms the page defines
     tabs = ('<nav class="tabs" aria-label="Report sections"><div class="tabsin">'
             + "".join(f'<a href="#{p.id}"{" aria-current=\"page\"" if i == 0 else ""}>{esc(p.tab)}</a>'
                       for i, (p, _) in enumerate(panels)) + "</div></nav>")

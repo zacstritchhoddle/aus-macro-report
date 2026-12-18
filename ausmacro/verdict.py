@@ -7,6 +7,7 @@ data. The rules are deliberately narrow: a sentence the data cannot settle is la
 from __future__ import annotations
 
 import dataclasses
+import datetime as dt
 import re
 from dataclasses import dataclass
 
@@ -27,9 +28,11 @@ SUBJECTS: list[tuple[str, str, str]] = [
     (r"real wage", "real_wpi", "level"),
     (r"wage price index|\bwpi\b|wages|labour costs", "wpi", "level"),
     (r"household saving", "saving_ratio", "level"),
-    (r"terms of trade", "tot_q", "growth"),
+    (r"terms of trade", "tot", "level"),
     (r"business investment", "business_investment_q", "growth"),
     (r"hours worked", "hours_q", "growth"),
+    (r"owner[- ]occupier loan", "new_loans_owner_occupier_q", "growth"),
+    (r"investor loan", "new_loans_investor_q", "growth"),
     (r"loan commitments", "new_loans_q", "growth"),
     (r"current account", "current_account", "balance"),
     (r"balance on goods", "goods_balance", "balance"),
@@ -37,8 +40,10 @@ SUBJECTS: list[tuple[str, str, str]] = [
     (r"cash rate", "cash_rate", "level"),
 ]
 
-FORECAST = re.compile(r"\b(expected|forecast|projected|will|is set to|are set to|outlook|anticipated|likely to|"
-                      r"by the end of|next year|in coming)\b", re.I)
+FORECAST = re.compile(r"(?<!than )(?<!previously )\b(expected|forecast|projected|will|is set to|are set to|outlook|"
+                      r"anticipated|likely to|by the end of|next year|in coming)\b", re.I)
+TREND = re.compile(r"\btrend terms\b", re.I)
+SIZE = re.compile(r"\b(widened|narrowed|larger|smaller)\b", re.I)
 CAUSE = re.compile(r"\b(because|reflecting|reflects|driven by|due to|as a result of|weighing on|weigh on|"
                    r"supported by|caused by|led by)\b", re.I)
 UP = re.compile(r"\b(rose|risen|rise|rising|increased|increase|higher|grew|growth in|up|strong|strengthened|"
@@ -130,36 +135,53 @@ def claimed_direction(text: str) -> int | None:
     return None
 
 
+def period_end(p: str) -> dt.date:
+    """The last day of a period: 2026-10, 2026-Q3 or 2026-12-17."""
+    if "-Q" in p:
+        y, q = p.split("-Q")
+        y, m = int(y), int(q) * 3
+    elif len(p) == 7:
+        y, m = int(p[:4]), int(p[5:])
+    else:
+        return dt.date.fromisoformat(p)
+    return dt.date(y + m // 12, m % 12 + 1, 1) - dt.timedelta(days=1)
+
+
 def as_at(s: Series, d: Data, date: str | None) -> Series:
-    """The series as it stood when a document was published: without a latest value released after it."""
-    if released_after(s, d, date) and s.previous:
-        return dataclasses.replace(s, values={p: s.values[p] for p in s.periods[:-1]})
-    return s
+    """The series as it stood when a document was published. When the latest value came out after the document, the
+    time from the end of a period to its release is taken from the latest release, and every period that would not
+    yet have been published by the document's date is dropped."""
+    if not (released_after(s, d, date) and s.previous):
+        return s
+    release = d.releases[d.registry[s.source].get("release")]
+    lag = dt.date.fromisoformat(release.release_date) - period_end(s.latest)
+    cutoff = dt.date.fromisoformat(date)
+    kept = {p: v for p, v in s.values.items() if period_end(p) + lag <= cutoff}
+    return dataclasses.replace(s, values=kept) if len(kept) >= 2 else s
 
 
 def _test(claim_text: str, s: Series, mode: str, d: Data) -> str | None:
     """'consistent', 'inconsistent' or None for a claim about a series as it stood."""
+    claimed = claimed_direction(claim_text)
+    if mode == "growth":
+        actual = (s.last > 0) - (s.last < 0)
+    elif mode == "balance" and SIZE.search(claim_text):
+        actual = story.direction(s, s.previous, s.latest) * (1 if s.last > 0 else -1) if s.previous else None
+    else:
+        actual = story.direction(s, s.previous, s.latest) if s.previous else None
     stated = figures(claim_text)
-    for v, dp in stated:
-        if mode != "balance" and any(round(abs(s.values[p]), dp) == round(abs(v), dp) for p in s.periods[-3:]):
-            return "consistent"
-    # A figure that matches none of the series' recent values measures something else, such as a monthly or
-    # quarterly change beside an annual series, so the direction alone can't confirm it.
     if stated and mode != "balance":
-        return None
+        # A figure must be the latest value. One that isn't measures something else, such as a monthly change
+        # beside an annual series, so the sentence is shown with the data but not judged.
+        if not any(round(abs(s.last), dp) == round(abs(v), dp) for v, dp in stated):
+            return None
+        return "inconsistent" if claimed is not None and actual is not None and claimed != actual else "consistent"
     if ELEVATED.search(claim_text) and s.key.startswith("cpi_m_"):
         where = story.against_band(s.last, target_band(d))
         if where:
             return "consistent" if where == "above" else "inconsistent"
-    claimed = claimed_direction(claim_text)
-    if claimed is None or not s.previous:
+    if claimed is None or actual is None:
         return None
-    if mode == "growth":
-        actual = (s.last > 0) - (s.last < 0)
-    elif mode == "balance":
-        actual = story.direction(s, s.previous, s.latest) * (1 if s.last > 0 else -1)
-    else:
-        actual = story.direction(s, s.previous, s.latest)
     return "consistent" if actual == claimed else "inconsistent"
 
 
@@ -191,9 +213,10 @@ def check(q: Quote, d: Data, section: str | None = None) -> Verdict | None:
     said = predicate(q.text, end)
     if forecast and forecast.start() >= end:
         said = said[: max(0, forecast.start() - end)]
-    result = _test(said, then, mode, d) if said.strip() and not (forecast and forecast.start() < end) else None
+    testable = said.strip() and not (forecast and forecast.start() < end) and not TREND.search(q.text)
+    result = _test(said, then, mode, d) if testable else None
     # A figure stated anywhere before a forecast still counts, such as 'leave the cash rate target unchanged at 4.85'.
-    if result is None and not forecast:
+    if result is None and not forecast and not TREND.search(q.text):
         result = _test(q.text[end:], then, mode, d) if figures(q.text[end:]) else None
 
     parts = [story.sentence(reading(then))]

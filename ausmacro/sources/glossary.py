@@ -31,8 +31,9 @@ def _trim(text: str) -> str:
         if kept and sum(len(k) + 1 for k in kept) + len(piece) > MAX_CHARS:
             break
         kept.append(piece)
-    # A piece that introduces a list ends in a colon. Without its list it reads as unfinished, so it goes too.
-    while len(kept) > 1 and kept[-1].rstrip().endswith(":"):
+    # A piece that ends in a colon or a semicolon belongs to a list, and cut short it reads as unfinished, so the
+    # excerpt ends at the last full sentence.
+    while len(kept) > 1 and not kept[-1].rstrip().endswith("."):
         kept.pop()
     out = " ".join(kept)
     return out[:-1] + "." if out.endswith((";", ",")) else out

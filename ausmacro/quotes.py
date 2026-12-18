@@ -120,14 +120,22 @@ def collect(d: Data) -> dict[str, list[Quote]]:
     return out
 
 
-def treasury_document(d: Data) -> tuple[str, dict] | None:
-    """The newer of the Budget and the Mid-Year Economic and Fiscal Outlook that has text to quote."""
-    found = [(doc.get("release_date") or "", sid, doc) for sid in ("treasury_budget", "treasury_myefo")
-             if isinstance(doc := d.raw.get(sid), dict) and doc.get("sentences")]
+def newest_treasury(d: Data, field: str) -> tuple[str, dict] | None:
+    """The newer of the Budget and the Mid-Year Economic and Fiscal Outlook that has the given field. A document
+    is newer when its latest outcome year is later, since a Budget page may give no release date. Between two
+    documents with the same outcome year, the one with the later release date, or with none, is newer."""
+    found = [((max(doc.get("outcome_years") or [""]), doc.get("release_date") or "9999"), sid, doc)
+             for sid in ("treasury_budget", "treasury_myefo")
+             if isinstance(doc := d.raw.get(sid), dict) and doc.get(field)]
     if not found:
         return None
     _, sid, doc = max(found, key=lambda x: x[0])
     return sid, doc
+
+
+def treasury_document(d: Data) -> tuple[str, dict] | None:
+    """The newer Treasury document that has text to quote."""
+    return newest_treasury(d, "sentences")
 
 
 def economic(text: str) -> bool:

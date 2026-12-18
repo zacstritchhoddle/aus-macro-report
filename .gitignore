@@ -24,5 +24,3 @@ credentials*.json
 .vscode/
 .idea/
 
-# Node
-node_modules/

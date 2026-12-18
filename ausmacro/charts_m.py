@@ -2,8 +2,8 @@
 
 Each phone chart uses a 340-unit-wide viewBox, so one unit is about one CSS px on a phone
 (0.85 px at 320, 0.96 px at 360, 1.17 px at 430). Text sizes below are in viewBox units.
-The desktop chart is unchanged; dual() returns the desktop SVG followed by the phone SVG,
-and CSS shows one or the other at the 520 px breakpoint.
+The page carries the desktop SVG and the phone SVG together, and CSS shows one or the other at the
+520 px breakpoint.
 """
 from __future__ import annotations
 
