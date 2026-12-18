@@ -6,13 +6,13 @@ A live report on the Australian economy, built entirely from data published by t
 
 ## Purpose
 
-Australia's official statistics are authoritative but scattered. Inflation arrives in one release, jobs in another, the cash rate on a different website and the government's forecasts inside a PDF, each written in its publisher's own technical language. This report gathers them onto a single page, explains in plain words what has just changed and what such a change usually means, and sets what the RBA, Treasury and the ABS say about the economy beside what the data actually show.
+Australia's official statistics are authoritative but scattered. Inflation arrives in one release, jobs in another, the cash rate on a different website and the government's forecasts inside a PDF, each written in its publisher's own technical language. This report gathers them onto a single page, explains in plain words what has just changed, quotes the RBA's own explanation of what such a change means, and sets what the RBA, Treasury and the ABS say about the economy beside what the data actually show.
 
 No figure in the report is written by hand. Every figure, period, date, comparison and chart is computed from the publishers' latest data each time the page is built. Even the inflation target band drawn on the inflation chart is read from the wording of the RBA's latest statement, or failing that Treasury's latest update. When a publisher releases something new, the page changes to match, so the report describes the economy as it stands now rather than as it stood when the code was written.
 
 ## What the report shows
 
-Each section begins with what changed. A short lead states the latest move in plain language, how it compares with the series' own history, and what a move in that direction generally means for households and businesses. The detail follows beneath it.
+Each section begins with what changed. A short lead states the latest move in plain language, and how it compares with the series' own history. Beside it sits a sentence from the RBA's explainers on what a move in that direction means, quoted word for word and linked. The detail follows beneath it.
 
 | Section | Contents |
 |---|---|
@@ -46,13 +46,21 @@ A claim about the past is tested against the data as they stood when the documen
 
 The first use of each technical term in a section opens its definition, quoted from the issuing body's own glossary and linked to it. The glossaries are fetched live with everything else, so each definition is the publisher's current one. A term whose glossary entry cannot be found stops the build rather than appearing with a definition from anywhere else.
 
-### What is written once
+### What a move means, from the RBA's explainers
 
-Three things are written in the code rather than fetched, and the data decide how each is used.
+The RBA publishes plain-language explainers on inflation, unemployment, economic growth, the balance of payments, the terms of trade, the exchange rate and how interest rates work through the economy. They are fetched live with everything else, and each one is listed in `config/sources.toml` with the indicators it explains. For the direction of the latest move, `ausmacro/explain.py` quotes the first sentence that names the indicator moving that way and says what follows from it. When no sentence does, it quotes the sentence that says what the indicator is. Sentences that state figures, refer to a graph or lean on the sentence before them are passed over, and a section with no suitable sentence shows none.
 
-- The sentences explaining what a move generally means are written once per indicator, for a rise, a fall and no change, in `ausmacro/meanings.py`. The direction of the latest move chooses which one appears. None of them states a figure.
-- The term lists that file each quote under a section and tie each claim to an indicator live in `ausmacro/quotes.py` and `ausmacro/verdict.py`.
-- Forecast table row labels are the publishers' row names as the parsers in `ausmacro/sources/forecasts.py` match them.
+### How small and large are judged
+
+A move is called small when it is no bigger than the 25th percentile of the series' own earlier moves, and large when it is bigger than the 90th. The thresholds are read from each series' history at every build, so they shift as the data do. Earlier moves of zero are left out, and a series with fewer than eight earlier moves calls every move moderate.
+
+### What is written in the code
+
+The report contains no figures, dates, labels or explanations written by hand. What the code does hold is the means of reading the sources:
+
+- the word lists that file each quote under a section, tie each claim to an indicator and pick the explainer sentence, in `ausmacro/quotes.py`, `ausmacro/verdict.py` and `ausmacro/explain.py`
+- the two percentile cut points above
+- in `config/sources.toml`, which explainer covers which indicator, and in the report, the units shown beside each budget aggregate
 
 ## How it stays live
 
@@ -85,12 +93,13 @@ Some sources are found rather than addressed directly. The RBA's monetary policy
 
 | Path | Contents |
 |---|---|
-| `config/sources.toml` | Every source the report reads: ABS Data API queries, ABS release and methodology pages, the ABS Table 4 balance of payments workbook, RBA statistical tables, the cash rate page and monetary policy statement, the Statement on Monetary Policy and its feed, the RBA board meeting schedule, Treasury Budget and MYEFO documents, the RBA's Index of Commodity Prices releases, the Office of the Chief Economist's Resources and Energy Quarterly, and the RBA and ABS glossaries. It holds no figures, periods or dates |
+| `config/sources.toml` | Every source the report reads: ABS Data API queries, ABS release and methodology pages, the ABS Table 4 balance of payments workbook, RBA statistical tables, the cash rate page and monetary policy statement, the Statement on Monetary Policy and its feed, the RBA board meeting schedule, Treasury Budget and MYEFO documents, the RBA's Index of Commodity Prices releases, the Office of the Chief Economist's Resources and Energy Quarterly, the RBA's explainers, and the RBA and ABS glossaries. It holds no figures, periods or dates |
 | `config/terms.toml` | Each defined term, how it is written in the text, and the glossary entry that defines it |
 | `ausmacro/fetch.py` | Reads each source, saves what changed and maintains the manifest |
 | `ausmacro/sources/` | The HTTP client and the parsers for the ABS Data API (SDMX CSV), ABS workbooks, ABS and RBA pages, RBA statistical tables, Treasury documents and forecast tables, and glossaries |
 | `ausmacro/data.py` | Series built from `data/` |
-| `ausmacro/story.py`, `ausmacro/meanings.py` | Plain-language leads, and what a move in each indicator generally means |
+| `ausmacro/story.py` | Plain-language leads |
+| `ausmacro/explain.py` | What a move means, quoted from the RBA's explainers |
 | `ausmacro/quotes.py`, `ausmacro/verdict.py` | Official sentences filed by section, and the verdict on each |
 | `ausmacro/glossary.py` | Definitions from the publishers' glossaries |
 | `ausmacro/charts.py`, `ausmacro/charts_m.py` | SVG charts for desktop and phone |

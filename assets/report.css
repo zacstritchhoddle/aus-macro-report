@@ -266,6 +266,7 @@ nav.tabs a:focus-visible{outline:2px solid var(--link);outline-offset:-3px}
 h2.sec,h3.secsub,figure,section.panel{scroll-margin-top:64px}
 p.lede{font-size:21px;line-height:1.5;margin:8px 0 6px}
 p.lede2{font-size:17px;line-height:1.55;margin:0 0 6px;color:var(--ink)}
+.why{color:var(--ink2)}.why a{white-space:nowrap}
 .pn{max-width:920px;margin:48px auto 0;padding-top:14px;border-top:1px solid var(--ink);display:flex;gap:16px;font-family:var(--sans)}
 html:not(.tabbed) .pn{display:none}
 .pn a{display:flex;flex-direction:column;justify-content:flex-start;gap:3px;min-height:48px;max-width:48%;color:var(--ink);text-decoration:none;font-size:16px;font-weight:600;line-height:1.3}

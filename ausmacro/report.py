@@ -15,7 +15,7 @@ import re
 from dataclasses import dataclass, field
 from zoneinfo import ZoneInfo
 
-from . import PROJECT_ROOT, charts, glossary, quotes, story, verdict
+from . import PROJECT_ROOT, charts, explain, glossary, quotes, story, verdict
 from .data import Data, Series, freq, load, shift, target_band
 from .fmt import MINUS, esc, period_full
 
@@ -237,10 +237,10 @@ def lead(*sentences: str | None, more: tuple[str | None, ...] = ()) -> str:
     return out + (f'<p class="lede2">{rest}</p>' if rest else "")
 
 
-def first_move(s: Series) -> str:
-    """The latest move and what it generally means."""
-    d = story.direction(s, s.previous, s.latest) if s.previous else 0
-    return story.paragraph(story.sentence(change_text(s)), story.meaning(s.key, d))
+def first_move(d: Data, s: Series) -> str:
+    """The latest move and what the RBA's explainers say such a move means."""
+    way = story.direction(s, s.previous, s.latest) if s.previous else 0
+    return story.paragraph(story.sentence(change_text(s)), explain.quote(d, s.key, way))
 
 
 def data_sources(d: Data, *keys: str) -> list[tuple[str, str]]:
@@ -269,7 +269,7 @@ def inflation(d: Data) -> Panel:
     where = story.against_band(head.last, band)
     target = (f"That is {where} the RBA's {story.band_text(band)} target range" if where else None)
     dh = story.direction(head, head.previous, head.latest)
-    text = lead(story.sentence(change_text(head)), story.sentence(target), story.meaning(head.key, dh),
+    text = lead(story.sentence(change_text(head)), story.sentence(target), explain.quote(d, head.key, dh),
                 more=(story.sentence(change_text(tm)),
                       story.sentence(change_text(d["cpi_m_104104"])), story.sentence(change_text(d["cpi_m_104101"]))))
     body = line(d, "c-cpi", ["cpi_m_10001", "cpi_m_999902"], band=True)
@@ -279,7 +279,7 @@ def inflation(d: Data) -> Panel:
 
 def labour(d: Data) -> Panel:
     ur = d["unemployment_rate"]
-    text = lead(first_move(ur), more=(story.sentence(change_text(d["participation_rate"])),
+    text = lead(first_move(d, ur), more=(story.sentence(change_text(d["participation_rate"])),
                 story.sentence(change_text(d["wpi"])), story.sentence(growth_text(d["real_wpi"]))))
     body = line(d, "c-ur", ["unemployment_rate"]) + sampling(d) + line(d, "c-wpi", ["wpi", "cpi_q_999901"], years=5)
     return Panel("labour", "Labour", "Jobs and wages", text, body,
@@ -312,7 +312,7 @@ def activity(d: Data) -> Panel:
     q, y = d["gdp_q"], d["gdp_y"]
     dq = story.direction(q, q.previous, q.latest)
     text = lead(story.sentence(growth_text(q) + f", and {story.pct(y.last, y.decimals)} over the year"),
-                story.meaning("gdp_q", dq), more=(story.sentence(growth_text(d["gdppc_y"])),
+                explain.quote(d, "gdp_q", dq), more=(story.sentence(growth_text(d["gdppc_y"])),
                 story.sentence(change_text(d["saving_ratio"])), story.sentence(growth_text(d["business_investment_q"]))))
     body = bars(d, "c-gdp", "gdp_q") + line(d, "c-gdpy", ["gdp_y", "gdppc_y"], years=5)
     return Panel("activity", "Activity", "Economic activity", text, body,
@@ -323,7 +323,7 @@ def external(d: Data) -> Panel:
     goods, ca, aud = d["goods_balance"], d["current_account"], d["aud_usd"]
     daily = d["aud_usd_daily"]
     da = story.direction(goods, goods.previous, goods.latest)
-    text = lead(story.sentence(balance_text(goods)), story.meaning("goods_balance", da), more=(story.sentence(balance_text(ca)),
+    text = lead(story.sentence(balance_text(goods)), explain.quote(d, "goods_balance", da), more=(story.sentence(balance_text(ca)),
                 story.sentence(change_text(d["tot"])),
                 story.sentence(change_text(aud) + f", and was {story.value(daily, daily.last)} on {story.day(daily.latest)}")))
     body = bars(d, "c-goods", "goods_balance", years=3) + line(d, "c-aud", ["aud_usd"], years=3)
@@ -391,8 +391,8 @@ def commodities(d: Data) -> Panel | None:
                                    f"{story.pct(share, 0)} of Australia's goods exports in {story.period(p)}"))
         if all(ago in g.values for g in now):
             before = sum(g.values[ago] for g in now)
-            more.append(story.meaning("commodity_exports", (total > before) - (total < before)))
-    text = lead(story.sentence(first), story.sentence(year), story.meaning("icp", (m.rounded(m.last) > 0) - (m.rounded(m.last) < 0)),
+            more.append(explain.quote(d, "commodity_exports", (total > before) - (total < before)))
+    text = lead(story.sentence(first), story.sentence(year), explain.quote(d, "icp", (m.rounded(m.last) > 0) - (m.rounded(m.last) < 0)),
                 more=tuple(more))
     body = line(d, "c-icp", [k for k in ("icp_AI_SDR", "icp_AI_AD") if k in d.series], years=5)
     sub_y = [k.replace("icp_m_", "icp_y_") for k in (s.key for s in subs)][:len(COLOURS)]
@@ -431,7 +431,7 @@ def policy(d: Data) -> Panel:
     real = (f"The cash rate target is {story.num(abs(gap), 2)} percentage points {'above' if gap >= 0 else 'below'} "
             f"annual trimmed mean inflation of {story.pct(tm.last, tm.decimals)} in {story.period(tm.latest)}")
     text = lead(story.sentence(f"On {when} the {board} {act} {story.pct(last[2], 2)}"), story.sentence(so_far),
-                story.paragraph(story.sentence(real), story.meaning("real_cash_rate", real_direction(d))),
+                story.paragraph(story.sentence(real), explain.quote(d, "real_cash_rate", real_direction(d))),
                 more=(story.sentence(change_text(d["mortgage_rate_outstanding"])),
                       story.sentence(change_text(d["credit_housing"])), story.sentence(growth_text(d["new_loans_q"]))))
     body = (line(d, "c-cash", ["cash_rate"], years=4, step=True)
@@ -535,7 +535,7 @@ def summary(d: Data, panels: list[Panel], keys: list[str]) -> Panel:
     movers = [d[k] for k in keys if d[k].previous]
     top = max(movers, key=lambda s: abs(story.standardised_change(s)))
     focus = (f'<div class="qlab">In focus</div><h2 class="q">{esc(story.sentence(phrase(top)).rstrip("."))}</h2>'
-             f'<p class="answer">{first_move(top)}</p>')
+             f'<p class="answer">{first_move(d, top)}</p>')
     rows = []
     for s in [d[k] for k in keys]:
         compare = [f"{period_full(p)}: {amount(s, s.values[p])}" for p in (s.previous, s.year_ago()) if p]
