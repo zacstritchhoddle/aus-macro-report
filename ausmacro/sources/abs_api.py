@@ -1,40 +1,46 @@
-"""ABS Data API (SDMX 2.1) fetcher and parser."""
+"""ABS Data API (SDMX REST): query addresses and the SDMX-CSV response format."""
 from __future__ import annotations
 
-import datetime as dt
-import xml.etree.ElementTree as ET
-from pathlib import Path
-from typing import Callable
+import csv
+import io
 
-from .. import archive
-from ..registry import Source
-from . import http
-
-SDMX_GENERIC = "application/vnd.sdmx.genericdata+xml;version=2.1"
-NS = {"generic": "http://www.sdmx.org/resources/sdmxml/schemas/v2_1/data/generic"}
+BASE = "https://data.api.abs.gov.au/rest/data"
+ACCEPT = "application/vnd.sdmx.data+csv;version=1.0.0"
+NON_DIMENSIONS = {"DATAFLOW", "TIME_PERIOD", "OBS_VALUE", "UNIT_MEASURE", "UNIT_MULT", "OBS_STATUS",
+                  "OBS_COMMENT", "DECIMALS", "BASE_PERIOD"}
 
 
-def query_url(source: Source, updated_after: str | None = None) -> str:
-    url = source.url + ("&" if "?" in source.url else "?") + "dimensionAtObservation=AllDimensions"
-    if updated_after:
-        url += "&updatedAfter=" + updated_after.replace(":", "%3A").replace("+", "%2B")
-    return url
+def query_url(dataflow: str, key: str, start: str | None = None) -> str:
+    url = f"{BASE}/ABS,{dataflow}/{key}"
+    return url + (f"?startPeriod={start}" if start else "")
 
 
-def fetch(source: Source, vintage: str | None = None, get: Callable[..., bytes] = http.get,
-          now: Callable[[], dt.datetime] = lambda: dt.datetime.now(dt.timezone.utc)) -> Path:
-    data = get(query_url(source), accept=SDMX_GENERIC)
-    stamp = now().strftime("%Y-%m-%dT%H:%M:%SZ")
-    return archive.store(source.id, "response.xml", data, url=query_url(source), retrieved_at=stamp,
-                         vintage=vintage, method="http")
+def parse_csv(data: bytes) -> list[dict[str, str]]:
+    """One dict per observation, with every column of the response."""
+    text = data.decode("utf-8-sig")
+    return [row for row in csv.DictReader(io.StringIO(text)) if row.get("OBS_VALUE", "") != ""]
 
 
-def parse_generic_xml(data: bytes) -> list[dict[str, str]]:
-    """Each observation as a dict of its dimension values plus TIME_PERIOD and OBS_VALUE."""
-    root = ET.fromstring(data)
-    rows = []
-    for obs in root.iter(f"{{{NS['generic']}}}Obs"):
-        row = {v.get("id"): v.get("value") for v in obs.find("generic:ObsKey", NS)}
-        row["OBS_VALUE"] = obs.find("generic:ObsValue", NS).get("value")
-        rows.append(row)
-    return rows
+def series(rows: list[dict[str, str]], **where: str) -> dict[str, float]:
+    """Observations whose dimensions match every value given, as {period: value} in period order.
+
+    Values stay in the unit the ABS publishes them in, which UNIT_MEASURE and UNIT_MULT describe.
+    Raises KeyError when nothing matches, so a missing series stops the build instead of going blank.
+    """
+    out = {}
+    for r in rows:
+        if all(r.get(k) == v for k, v in where.items()):
+            if r["TIME_PERIOD"] in out:
+                raise ValueError(f"more than one observation for {where} in {r['TIME_PERIOD']}")
+            out[r["TIME_PERIOD"]] = float(r["OBS_VALUE"])
+    if not out:
+        raise KeyError(f"no observations for {where}")
+    return dict(sorted(out.items()))
+
+
+def unit(rows: list[dict[str, str]], **where: str) -> tuple[str, int]:
+    """UNIT_MEASURE and UNIT_MULT (a power of ten) of the matching observations."""
+    for r in rows:
+        if all(r.get(k) == v for k, v in where.items()):
+            return r.get("UNIT_MEASURE", ""), int(r.get("UNIT_MULT") or 0)
+    raise KeyError(f"no observations for {where}")
