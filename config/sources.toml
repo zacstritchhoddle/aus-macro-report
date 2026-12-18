@@ -254,39 +254,52 @@ kind = "treasury_index"
 url = "https://budget.gov.au/content/bp1/index.htm"
 document = "bp1"
 
-# Definition pages, cited where a term is first explained.
-[sources.rba_target_explainer]
+# Glossaries. Each term's definition is read from the issuing body's own glossary.
+[sources.rba_glossary]
 publisher = "RBA"
-title = "The Dual Mandate of Monetary Policy, explainer (inflation target of 2 to 3 per cent)"
-kind = "reference"
-url = "https://www.rba.gov.au/education/resources/explainers/dual-mandate-of-monetary-policy.html"
+title = "Glossary"
+kind = "glossary"
+format = "rba"
+url = "https://www.rba.gov.au/glossary/"
 
-[sources.abs_underlying_inflation]
+[sources.abs_cpi_glossary]
 publisher = "ABS"
-title = "Underlying Inflation Measures: Explaining the Trimmed Mean and Weighted Median"
-kind = "reference"
-url = "https://www.abs.gov.au/statistics/research/underlying-inflation-measures-explaining-trimmed-mean-and-weighted-median"
+title = "Consumer Price Index: Concepts, Sources and Methods, Glossary"
+kind = "glossary"
+format = "abs"
+url = "https://www.abs.gov.au/statistics/detailed-methodology-information/concepts-sources-methods/consumer-price-index-concepts-sources-and-methods/2025/glossary"
 
-[sources.abs_lf_framework]
+[sources.abs_lf_glossary]
 publisher = "ABS"
-title = "Labour Statistics: Concepts, Sources and Methods, 2023, The labour force framework"
-kind = "reference"
-url = "https://www.abs.gov.au/statistics/detailed-methodology-information/concepts-sources-methods/labour-statistics-concepts-sources-and-methods/2023/concepts-and-sources/labour-force-framework"
+title = "Labour Force, Australia methodology, Glossary"
+kind = "glossary"
+format = "abs"
+url = "https://www.abs.gov.au/methodologies/labour-force-australia-methodology/latest-release"
 
-[sources.abs_time_series_terms]
+[sources.abs_wpi_glossary]
 publisher = "ABS"
-title = "Statistical Language, Time Series Data (seasonally adjusted and trend)"
-kind = "reference"
-url = "https://www.abs.gov.au/websitedbs/D3310114.nsf/home/statistical+language+-+time+series+data"
-
-[sources.abs_real_income]
-publisher = "ABS"
-title = "Australian System of National Accounts: Concepts, Sources and Methods, 2020-21, Real income measures"
-kind = "reference"
-url = "https://www.abs.gov.au/statistics/detailed-methodology-information/concepts-sources-methods/australian-system-national-accounts-concepts-sources-and-methods/2020-21/chapter-20-analytical-measures/real-income-measures"
+title = "Wage Price Index, Australia methodology, Glossary"
+kind = "glossary"
+format = "abs"
+url = "https://www.abs.gov.au/methodologies/wage-price-index-australia-methodology/latest-release"
 
 [sources.abs_na_glossary]
 publisher = "ABS"
-title = "Australian System of National Accounts: Concepts, Sources and Methods, 2020-21, Glossary"
-kind = "reference"
-url = "https://www.abs.gov.au/statistics/detailed-methodology-information/concepts-sources-methods/australian-system-national-accounts-concepts-sources-and-methods/2020-21/glossary"
+title = "Australian National Accounts: National Income, Expenditure and Product methodology, Glossary"
+kind = "glossary"
+format = "abs"
+url = "https://www.abs.gov.au/methodologies/australian-national-accounts-national-income-expenditure-and-product-methodology/latest-release"
+
+[sources.abs_bop_glossary]
+publisher = "ABS"
+title = "Balance of Payments and International Investment Position, Australia methodology, Glossary"
+kind = "glossary"
+format = "abs"
+url = "https://www.abs.gov.au/methodologies/balance-payments-and-international-investment-position-australia-methodology/latest-release"
+
+[sources.abs_lending_glossary]
+publisher = "ABS"
+title = "Lending Indicators methodology, Glossary"
+kind = "glossary"
+format = "abs"
+url = "https://www.abs.gov.au/methodologies/lending-indicators-methodology/latest-release"

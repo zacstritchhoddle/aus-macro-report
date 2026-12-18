@@ -26,16 +26,6 @@ jobs:
           python -m ausmacro.fetch --strict > inspect/fetch.log 2>&1 || echo "fetch reported failures" >> inspect/fetch.log
           cat inspect/fetch.log
           cp -r data inspect/data
-      - name: Save glossary pages
-        run: |
-          mkdir -p inspect/pages
-          i=0
-          for u in https://www.rba.gov.au/glossary/ \
-            $(python -c "import json,glob;[print(json.load(open(f))['methodology_url']) for f in sorted(glob.glob('data/abs_*_release.json'))]") \
-            $(python -c "from ausmacro import registry;[print(s.url) for s in registry.load().values() if s.kind=='reference']"); do
-            i=$((i+1)); echo "$i $u" >> inspect/pages/index.txt
-            curl -sSL --max-time 60 -A "Mozilla/5.0 (compatible; aus-macro-report)" -o "inspect/pages/$i.html" "$u" || echo "failed $u" >> inspect/pages/index.txt
-          done
       - name: Scan the results for secrets
         run: |
           if grep -rIlE '(AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|xox[abp]-[A-Za-z0-9-]+)' inspect; then
