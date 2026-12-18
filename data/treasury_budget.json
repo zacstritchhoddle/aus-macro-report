@@ -363,12 +363,23 @@
    3.75
   ]
  ],
+ "labels": {
+  "cpi": "Consumer price index",
+  "employment": "Employment",
+  "gross_debt": "Gross debt",
+  "net_debt": "Net debt",
+  "nominal_gdp": "Nominal GDP",
+  "real_gdp": "Real GDP",
+  "underlying_cash_balance": "Underlying cash balance",
+  "unemployment_rate": "Unemployment rate",
+  "wpi": "Wage price index"
+ },
  "outcome_years": [
   "2024-25"
  ],
  "pdf_url": "https://budget.gov.au/content/bp1/download/bp1_2026-27.pdf",
- "published": null,
- "release_date": null,
+ "published": "2026-05-12",
+ "release_date": "2026-05-12",
  "sentences": [
   "Contains information on the economic and fiscal outlook, together with information on the fiscal strategy.",
   "Provides a comprehensive statement on the budget payment and receipt measures in the 2026–27 Budget.",

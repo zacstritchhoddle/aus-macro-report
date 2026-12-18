@@ -273,6 +273,17 @@
    3.25
   ]
  ],
+ "labels": {
+  "cpi": "Consumer price index",
+  "employment": "Employment",
+  "gross_debt": "Gross debt",
+  "net_debt": "Net debt",
+  "nominal_gdp": "Nominal GDP",
+  "real_gdp": "Real GDP",
+  "underlying_cash_balance": "Underlying cash balance",
+  "unemployment_rate": "Unemployment rate",
+  "wpi": "Wage price index"
+ },
  "outcome_years": [
   "2025-26"
  ],

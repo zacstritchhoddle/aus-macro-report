@@ -427,12 +427,12 @@
   "reads": [
    {
     "url": "https://www.rba.gov.au/statistics/tables/csv/f11.1-data.csv",
-    "sha256": "d70e992d30a4624ef8a032e1dffb45d7eb483ef5b437243cbed7c30b682b8bab",
-    "bytes": 148293
+    "sha256": "fa29e17f66d8baeffd8d0cb62f9d4313f534259613a340c093dc729559c521a2",
+    "bytes": 148446
    }
   ],
-  "retrieved_at": "2026-12-18T05:31:56Z",
-  "content_sha256": "bcf5b4f3c8471650247769cd01cba3cae9ecca38dde8632bcba42bea793501bf"
+  "retrieved_at": "2026-12-18T05:42:00Z",
+  "content_sha256": "38e6da3486d71d32b180b2b659bec019d4b063cd8523cc7465594ff09cb015e7"
  },
  "rba_glossary": {
   "publisher": "RBA",
@@ -475,8 +475,8 @@
     "bytes": 101247
    }
   ],
-  "retrieved_at": "2026-12-18T05:33:17Z",
-  "content_sha256": "41b32d72bd599562533dde91281c04a019e76f3e19b2fd7beebe542448305cea"
+  "retrieved_at": "2026-12-18T05:42:03Z",
+  "content_sha256": "f11e907b4c632bc6ef3eb0412e142adceeed3e843e3486438a364c8a05d16ac9"
  },
  "rba_statement": {
   "publisher": "RBA",
@@ -511,8 +511,8 @@
     "bytes": 7336254
    }
   ],
-  "retrieved_at": "2026-12-18T05:32:16Z",
-  "content_sha256": "8cd5725054ac593df22af305999a8794452856eb79c2e26d95baf745192f8b3a"
+  "retrieved_at": "2026-12-18T05:42:23Z",
+  "content_sha256": "7dec2afe1bd284e40e7e01551b6b93b304396fab475132f43f675d3a97a6accb"
  },
  "treasury_myefo": {
   "publisher": "Treasury",
@@ -529,7 +529,7 @@
     "bytes": 454945
    }
   ],
-  "retrieved_at": "2026-12-18T05:32:00Z",
-  "content_sha256": "cc1829e5f4f8a4a18f8fb34366987806e328c559dcf7e7190a3d29662ff8c13a"
+  "retrieved_at": "2026-12-18T05:42:06Z",
+  "content_sha256": "f0d510feb16309bae1af7996c090459a2f322d839a0b9b5318b0476eed28acd2"
  }
 }
