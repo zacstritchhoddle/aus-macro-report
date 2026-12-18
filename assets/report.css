@@ -285,3 +285,33 @@ section.panel h2[tabindex]:focus:not(:focus-visible){outline:none}
  nav.tabs.atend .tabsmore{display:none}}
 @media (max-width:519.98px){p.lede{font-size:19px}.pn a{font-size:15px}nav.tabs{margin:0 -16px}.tabsin{padding:0 16px;scroll-padding-inline:16px}}
 @media print{.tabbed section.panel[hidden]{display:block}nav.tabs,.pn{display:none}}
+/* Compare: pickers, time range, readout, one chart per unit sharing the time axis */
+.cmp .s0{--c:var(--c-infl)}.cmp .s1{--c:var(--c-wage)}.cmp .s2{--c:var(--c-lab)}
+.cmp-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 16px;margin:18px 0 6px;font-family:var(--sans)}
+.cmp-slot{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink2);min-width:0}
+.cmp-key i,.cmp-row i,.cmp-src i{display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--c);vertical-align:middle;margin-right:7px}
+.cmp-slot select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--axis);border-radius:6px;padding:7px 8px;min-height:40px;width:100%;max-width:100%}
+.cmp-range{display:flex;flex-wrap:wrap;border:1px solid var(--axis);border-radius:6px;overflow:hidden;margin:10px 0 4px;width:fit-content;max-width:100%}
+.cmp-range button{font-family:var(--sans);font-size:13px;background:none;color:var(--ink2);border:0;padding:7px 12px;min-height:36px;cursor:pointer}
+.cmp-range button+button{border-left:1px solid var(--axis)}
+.cmp-range button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.cmp-range button:focus-visible{outline-offset:-3px}
+.cmp-fig{margin-top:14px}
+.cmp-read{font-family:var(--sans);font-size:13px;min-height:24px;margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.cmp-cap{font-size:12px;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.cmp-row{display:flex;align-items:baseline;gap:0 8px;line-height:1.4}
+.cmp-row i{flex:none;align-self:center;margin-right:0}
+.cmp-row b{font-family:var(--num);font-weight:600;font-size:15px;color:var(--ink);white-space:nowrap}
+.cmp-row span{color:var(--ink2);min-width:0}
+.cmp-plot{touch-action:pan-y;user-select:none;-webkit-user-select:none;border-radius:4px}
+.cmp-plot:focus-visible{outline:2px solid var(--link);outline-offset:4px}
+.cmp-panel+.cmp-panel{margin-top:8px}
+.cmp-unit{font-family:var(--sans);font-size:12px;color:var(--ink2);margin-bottom:2px}
+.cmpsvg{display:block;overflow:visible}
+.cmpsvg text{font-family:var(--num);font-size:12px;fill:var(--ink2)}.cmpsvg text.endlab{font-size:12px;fill:var(--ink)}
+@media (max-width:519.98px){.cmpsvg text,.cmpsvg text.endlab{font-size:13px}}
+.cmpsvg .ln{stroke:var(--c)}.cmpsvg .dot{fill:var(--c)}
+.cmpsvg .mk{fill:var(--c);stroke:var(--bg);stroke-width:2;opacity:0;pointer-events:none}
+.cmpsvg .xt{stroke:var(--axis)}
+.cmp-help{font-family:var(--sans);font-size:12px;color:var(--ink2);margin:6px 0 0}
+.cmp-src p{margin:6px 0 0}

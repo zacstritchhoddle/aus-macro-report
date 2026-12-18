@@ -15,7 +15,7 @@ import re
 from dataclasses import dataclass, field
 from zoneinfo import ZoneInfo
 
-from . import PROJECT_ROOT, charts, explain, glossary, quotes, story, verdict
+from . import PROJECT_ROOT, charts, compare, explain, glossary, quotes, story, verdict
 from .data import Data, Series, freq, load, shift, target_band
 from .fmt import MINUS, esc, period_full
 
@@ -574,6 +574,14 @@ def about(d: Data, built: dt.datetime) -> Panel:
     return Panel("about", "About", "About this report", "", f'{text}<ul class="working">{"".join(rows)}</ul>')
 
 
+def comparison(d: Data) -> Panel:
+    html, n = compare.body(d, label)
+    text = (f'<p class="lede">Choose up to three of the {n} monthly and quarterly indicators in this report and see '
+            f'them over time. Indicators measured in different units are drawn on separate charts that share the same '
+            f'dates, so each keeps its own scale.</p>')
+    return Panel("compare", "Compare", "Compare indicators", text, html)
+
+
 # ------------------------------------------------------------------ the page
 
 def render(p: Panel, G: glossary.Glossary, found: dict, d: Data, section: str | None, nav: str) -> str:
@@ -599,7 +607,8 @@ def build(d: Data | None = None, now: dt.datetime | None = None) -> str:
     keys = ["cpi_m_10001", "cpi_m_999902", "unemployment_rate", "wpi", "gdp_y", "goods_balance", "current_account",
             "cash_rate", "credit_housing", "aud_usd"]
     sections = [(p, sec) for p, sec in sections if p]
-    panels = [(summary(d, [p for p, _ in sections], keys), None)] + sections + [(about(d, now), None)]
+    panels = ([(summary(d, [p for p, _ in sections], keys), None), (comparison(d), None)] + sections
+              + [(about(d, now), None)])
 
     def pager(i: int) -> str:
         prev = (f'<a class="prev" href="#{panels[i - 1][0].id}"><span>Previous</span>{esc(panels[i - 1][0].title)}</a>'
