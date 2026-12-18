@@ -50,11 +50,3 @@ def parse(data: bytes) -> dict[str, dict]:
                 except ValueError:
                     pass  # ranges such as "17.00 to 17.50" in early cash rate rows
     return out
-
-
-def monthly(observations: dict[str, float]) -> dict[str, float]:
-    """End-of-month observations keyed YYYY-MM: the last observation in each month."""
-    out: dict[str, float] = {}
-    for day in sorted(observations):
-        out[day[:7]] = observations[day]
-    return out

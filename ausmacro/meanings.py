@@ -85,10 +85,10 @@ MEANINGS: dict[str, dict[str, str]] = {
         "down": "When new home lending grows more slowly or falls further, fewer or smaller mortgages are being taken out, which can take some heat out of the housing market.",
         "flat": "New home lending changing at a similar pace to before suggests appetite for housing loans, and the pressure it puts on house prices, has not shifted much.",
     },
-    "tot_q": {
-        "up": "A stronger quarter for the terms of trade means export prices fared better against import prices than before, which tends to lift national income and tax revenue.",
-        "down": "A weaker quarter for the terms of trade means export prices fared worse against import prices than before, which tends to slow the growth of national income.",
-        "flat": "Export and import prices moving against each other at much the same pace as before means trade prices are giving national income no fresh lift or knock.",
+    "tot": {
+        "up": "A rise in the terms of trade means export prices rose relative to import prices, which tends to lift national income and tax revenue.",
+        "down": "A fall in the terms of trade means export prices fell relative to import prices, which tends to slow the growth of national income.",
+        "flat": "Export and import prices moving together leaves trade prices giving national income no fresh lift or knock.",
     },
     "goods_balance": {
         "up": "A move towards surplus means the value of goods Australia sells abroad is rising relative to what it buys, which tends to add to national income from trade.",
@@ -127,7 +127,7 @@ MEANINGS: dict[str, dict[str, str]] = {
     },
     "real_cash_rate": {
         "up": "A higher real cash rate means interest rates have risen relative to underlying inflation, so borrowing costs more once price rises are allowed for and spending tends to slow.",
-        "down": "A lower real cash rate means interest rates have fallen relative to underlying inflation, so the Reserve Bank is easing off the brakes and loans are easier to carry.",
+        "down": "A lower real cash rate means interest rates have fallen relative to underlying inflation, so once price rises are allowed for, borrowing costs less and the brake on spending is lighter.",
         "flat": "A steady real cash rate means interest rates and underlying inflation are moving together, so the Reserve Bank's grip on spending has barely changed.",
     },
 }

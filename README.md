@@ -1,6 +1,6 @@
 # Australian Macroeconomic Report
 
-A live report on the Australian economy, built entirely from data published by the Australian Bureau of Statistics (ABS), the Reserve Bank of Australia (RBA), the Bank for International Settlements (BIS) and the Australian Treasury.
+A live report on the Australian economy, built entirely from data published by the Australian Bureau of Statistics (ABS), the Reserve Bank of Australia (RBA) and the Australian Treasury.
 
 **Read the report:** [zacstritchhoddle.github.io/aus-macro-report](https://zacstritchhoddle.github.io/aus-macro-report/)
 
@@ -22,7 +22,7 @@ Each section begins with what changed. A short lead states the latest move in pl
 | Economic activity | GDP growth, GDP per capita, the household saving ratio and business investment |
 | Trade, the current account and the dollar | The balance on goods, the current account, the terms of trade and the Australian dollar |
 | Interest rates and credit | The cash rate target and its decisions this year, the cash rate against underlying inflation, mortgage rates, credit growth and new housing loans |
-| Official forecasts | The RBA's forecast table from its latest Statement on Monetary Policy, and Treasury's economic forecasts and budget aggregates from the newer of the Budget and the Mid-Year Economic and Fiscal Outlook |
+| Official forecasts | The RBA's forecast table from its latest Statement on Monetary Policy, and Treasury's economic forecasts and budget aggregates from the newer of the Budget and the Mid-Year Economic and Fiscal Outlook, judged by the latest year each reports as an outcome |
 | Upcoming releases | The next release date of each ABS publication the report uses, and the next RBA monetary policy decision |
 | About | Every source, linked to the address read, with the date its content last changed |
 
@@ -84,10 +84,10 @@ Some sources are found rather than addressed directly. The RBA's monetary policy
 
 | Path | Contents |
 |---|---|
-| `config/sources.toml` | Every source the report reads: ABS Data API queries, ABS release and methodology pages, the ABS Table 4 balance of payments workbook, RBA statistical tables, the cash rate page and monetary policy statement, the Statement on Monetary Policy and its feed, the RBA board meeting schedule, BIS data API queries, Treasury Budget and MYEFO documents, and the RBA and ABS glossaries. It holds no figures, periods or dates |
+| `config/sources.toml` | Every source the report reads: ABS Data API queries, ABS release and methodology pages, the ABS Table 4 balance of payments workbook, RBA statistical tables, the cash rate page and monetary policy statement, the Statement on Monetary Policy and its feed, the RBA board meeting schedule, Treasury Budget and MYEFO documents, and the RBA and ABS glossaries. It holds no figures, periods or dates |
 | `config/terms.toml` | Each defined term, how it is written in the text, and the glossary entry that defines it |
 | `ausmacro/fetch.py` | Reads each source, saves what changed and maintains the manifest |
-| `ausmacro/sources/` | The HTTP client and the parsers for the ABS Data API (SDMX CSV), ABS workbooks, ABS and RBA pages, RBA statistical tables, BIS data, Treasury documents and forecast tables, and glossaries |
+| `ausmacro/sources/` | The HTTP client and the parsers for the ABS Data API (SDMX CSV), ABS workbooks, ABS and RBA pages, RBA statistical tables, Treasury documents and forecast tables, and glossaries |
 | `ausmacro/data.py` | Series built from `data/` |
 | `ausmacro/story.py`, `ausmacro/meanings.py` | Plain-language leads, and what a move in each indicator generally means |
 | `ausmacro/quotes.py`, `ausmacro/verdict.py` | Official sentences filed by section, and the verdict on each |
@@ -128,4 +128,4 @@ A source is one entry in `config/sources.toml`. A new kind of source also needs 
 
 ## Data
 
-The data are published by the Australian Bureau of Statistics, the Reserve Bank of Australia, the Bank for International Settlements and the Australian Treasury, and remain subject to each publisher's copyright and terms of use. The page links every source it reads, beside the sections that use it and in the About panel. This report is independent and is not produced or endorsed by any of these publishers.
+The data are published by the Australian Bureau of Statistics, the Reserve Bank of Australia and the Australian Treasury, and remain subject to each publisher's copyright and terms of use. The page links every source it reads, beside the sections that use it and in the About panel. This report is independent and is not produced or endorsed by any of these publishers.

@@ -2,7 +2,7 @@
 const PHONE=typeof matchMedia==='function'?matchMedia('(max-width:519.98px)'):{matches:false};
 const touch=e=>e.pointerType==='touch'||e.pointerType==='pen';
 const on=(t,f,o)=>{if(typeof addEventListener==='function')addEventListener(t,f,o);};
-// Chart readouts. Mouse: follows the pointer, as before. Touch and pen: tap or drag sideways across a chart;
+// Chart readouts. Mouse: follows the pointer. Touch and pen: tap or drag sideways across a chart;
 // the readout is pinned above the chart (never under the finger) and stays until a tap elsewhere, a scroll or a view change.
 const tip=document.getElementById('tip');
 let owner=null,lit=null;

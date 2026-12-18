@@ -1,7 +1,6 @@
 """Number and date formatting shared by the writer and charts."""
 from __future__ import annotations
 
-import datetime as dt
 import html
 
 MINUS = "−"
@@ -33,18 +32,5 @@ def period_full(k: str) -> str:
     return qlabel(k) + " quarter" if "-Q" in k else mlabel(k)
 
 
-def day(d: str) -> str:
-    x = dt.date.fromisoformat(d)
-    return f"{x:%A} {x.day} {x:%B %Y}"
-
-
 def esc(s) -> str:
     return html.escape(str(s), quote=True)
-
-
-WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
-
-
-def words(n: int) -> str:
-    """Small whole numbers in words, as the style guide asks."""
-    return WORDS[n] if 0 <= n < len(WORDS) else str(n)

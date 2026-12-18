@@ -4,13 +4,12 @@
 # kind:
 #   abs_data       ABS Data API query (SDMX), dataflow and key below
 #   abs_release    ABS latest release page: title, reference period, release dates
+#   abs_table      a series from a spreadsheet linked from an ABS release page
 #   abs_page       other ABS page read by a parser
 #   rba_table      RBA statistical table (CSV)
 #   rba_page       RBA page read by a parser
-#   rba_feed       RBA RSS feed
-#   bis_data       BIS data API query (CSV)
 #   treasury_index Treasury index page that links to the latest PDFs
-#   reference      definition page, cited where a term is first explained
+#   glossary       the publisher's own glossary, quoted where a term is first explained
 
 [sources.abs_cpi_monthly]
 publisher = "ABS"
@@ -41,19 +40,10 @@ release = "abs_cpi_release"
 
 [sources.abs_labour_force]
 publisher = "ABS"
-title = "Labour Force, seasonally adjusted: employed, unemployed, participation, unemployment, employment to population, underemployment and underutilisation rates"
+title = "Labour Force, seasonally adjusted: employed, unemployed, participation, unemployment and employment to population rates"
 kind = "abs_data"
 dataflow = "LF"
 key = "M3+M6+M12+M13+M16.3.1599.20.AUS.M"
-start = "2023-01"
-release = "abs_lf_release"
-
-[sources.abs_labour_force_trend]
-publisher = "ABS"
-title = "Labour Force, trend: unemployment rate"
-kind = "abs_data"
-dataflow = "LF"
-key = "M13.3.1599.30.AUS.M"
 start = "2023-01"
 release = "abs_lf_release"
 
@@ -205,30 +195,18 @@ kind = "rba_page"
 url = "https://www.rba.gov.au/statistics/cash-rate/"
 found_from = "rba_cash_rate"
 
-[sources.rba_smp_feed]
-publisher = "RBA"
-title = "Statement on Monetary Policy RSS feed"
-kind = "rba_feed"
-url = "https://www.rba.gov.au/rss/rss-cb-smp.xml"
-
 [sources.rba_smp]
 publisher = "RBA"
 title = "Statement on Monetary Policy, Outlook, detailed forecast table"
 kind = "rba_page"
 url = "https://www.rba.gov.au/publications/smp/"
-found_from = "rba_smp_feed"
+feed = "https://www.rba.gov.au/rss/rss-cb-smp.xml"
 
 [sources.rba_board_schedule]
 publisher = "RBA"
 title = "Monetary Policy Board meeting schedules"
 kind = "rba_page"
 url = "https://www.rba.gov.au/schedules-events/board-meeting-schedules.html"
-
-[sources.bis_aud_usd]
-publisher = "BIS"
-title = "Bank for International Settlements data API, Australian dollars per US dollar, monthly average (WS_XRU M.AU.AUD.A)"
-kind = "bis_data"
-url = "https://stats.bis.org/api/v1/data/WS_XRU/M.AU.AUD.A?format=csv&startPeriod=2024-01"
 
 [sources.treasury_myefo]
 publisher = "Treasury"
@@ -244,6 +222,7 @@ title = "Budget Paper No. 1, Budget Strategy and Outlook, latest"
 kind = "treasury_index"
 url = "https://budget.gov.au/content/bp1/index.htm"
 document = "bp1"
+sentences = true
 
 # Glossaries. Each term's definition is read from the issuing body's own glossary. An ABS methodology
 # is published under a dated address, so it is found through the link on the matching release page. Concepts,

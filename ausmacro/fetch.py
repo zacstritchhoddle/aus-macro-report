@@ -1,7 +1,7 @@
 """Fetches every source in the registry, parses it, and saves what changed.
 
 For each source the parsed content is written to data/<source_id>.json, beside data/manifest.json, which records
-the address read, the time it was read, the SHA-256 of the raw response and the time the content last changed.
+each address read with the SHA-256 of its raw response, and the time the content last changed.
 A source whose parsed content is unchanged is left as it is, so the data folder only changes when a publisher
 releases something new. The repository's history is the record of every earlier version.
 """
@@ -20,7 +20,7 @@ from urllib.parse import urljoin
 
 from . import PROJECT_ROOT, registry
 from .registry import Source
-from .sources import abs_api, abs_xlsx, bis, forecasts, glossary, http, pages, rba_csv
+from .sources import abs_api, abs_xlsx, forecasts, glossary, http, pages, rba_csv
 
 DATA_ROOT = PROJECT_ROOT / "data"
 Get = Callable[..., bytes]
@@ -117,7 +117,7 @@ def _rba_statement(src: Source, get: Get, f: Fetched) -> object:
 
 
 def _rba_smp(src: Source, get: Get, f: Fetched) -> object:
-    feed = registry.load()[src.get("found_from")]
+    feed = src.get("feed")
     issue = forecasts.latest_smp_url(_text(f.get(get, feed.url)))
     if not re.search(r"/smp/\d{4}/[a-z]{3}/?$", issue):
         issue = _latest_smp_issue(_text(f.get(get, src.url)), src.url)
@@ -137,16 +137,8 @@ def _latest_smp_issue(index_html: str, base: str) -> str:
     return urljoin(base, found[max(found)])
 
 
-def _rba_feed(src: Source, get: Get, f: Fetched) -> object:
-    return {"latest": forecasts.latest_smp_url(_text(f.get(get, src.url)))}
-
-
 def _rba_board_schedule(src: Source, get: Get, f: Fetched) -> object:
     return pages.board_meetings(_text(f.get(get, src.url)))
-
-
-def _bis_data(src: Source, get: Get, f: Fetched) -> object:
-    return bis.parse(f.get(get, src.url))
 
 
 def _treasury(src: Source, get: Get, f: Fetched) -> object:
@@ -211,9 +203,7 @@ HANDLERS: dict[str, Callable[[Source, Get, Fetched], object]] = {
     "rba_cash_rate": _rba_cash_rate,
     "rba_statement": _rba_statement,
     "rba_smp": _rba_smp,
-    "rba_feed": _rba_feed,
     "rba_board_schedule": _rba_board_schedule,
-    "bis_data": _bis_data,
     "treasury_index": _treasury,
     "glossary": _glossary,
 }
@@ -227,6 +217,19 @@ def canonical(content: object) -> str:
     return json.dumps(content, indent=1, ensure_ascii=False, sort_keys=True) + "\n"
 
 
+def _once(get: Get) -> Get:
+    """Wrap get so a URL read by more than one source is requested once per run."""
+    seen: dict[str, object] = {}
+
+    def cached(url: str, *args, **kwargs):
+        if args or kwargs:
+            return get(url, *args, **kwargs)
+        if url not in seen:
+            seen[url] = get(url)
+        return seen[url]
+    return cached
+
+
 def run(only: list[str] | None = None, root: Path = DATA_ROOT, get: Get = http.get,
         now: Callable[[], dt.datetime] = lambda: dt.datetime.now(dt.timezone.utc)) -> dict:
     """Fetch, parse and save. Returns {"changed": [...], "unchanged": [...], "failed": {source_id: error}}."""
@@ -234,6 +237,7 @@ def run(only: list[str] | None = None, root: Path = DATA_ROOT, get: Get = http.g
     manifest_path = root / "manifest.json"
     manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
     result = {"changed": [], "unchanged": [], "failed": {}}
+    get = _once(get)
     for src in registry.load().values():
         handler = handler_for(src)
         if handler is None or (only and src.id not in only):

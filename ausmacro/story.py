@@ -125,7 +125,7 @@ def size(s: Series, a: str, b: str) -> str:
     typical = s.typical_change()
     if typical == 0:
         return "moderate"
-    z = abs(s.diff(a, b)) / typical
+    z = round(abs(s.diff(a, b)) / typical, 6)
     return "small" if z < SMALL else ("large" if z > LARGE else "moderate")
 
 
@@ -174,7 +174,7 @@ def highest_since(s: Series, b: str | None = None) -> str | None:
         if n_back >= (4 if freq(b) == "Q" else 12):
             if last:
                 return f"the {word} since {period(last)}"
-            return f"the {word} since the series began in {period(keys[0])}" if keys else None
+            return f"the {word} since at least {period(keys[0])}" if keys else None
     return None
 
 
