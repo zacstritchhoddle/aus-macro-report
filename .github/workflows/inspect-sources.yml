@@ -1,44 +1,25 @@
-name: Inspect sources
-
+name: Probe codes
 on:
-  workflow_dispatch:
   push:
-    branches: [live-sources]
-    paths: ["ausmacro/**", "config/**", ".github/workflows/inspect-sources.yml"]
-
+    branches: [probe-codes]
 permissions:
-  contents: write
-
+  contents: read
 jobs:
-  inspect:
+  probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Install the PDF reader
-        run: pip install -r requirements.txt
-      - name: Fetch every source
+      - name: Probe
         run: |
-          mkdir -p inspect
-          python -m ausmacro.fetch --strict > inspect/fetch.log 2>&1 || echo "fetch reported failures" >> inspect/fetch.log
-          cat inspect/fetch.log
-          cp -r data inspect/data
-      - name: Scan the results for secrets
-        run: |
-          if grep -rIlE '(AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|xox[abp]-[A-Za-z0-9-]+)' inspect; then
-            echo "Possible secret found"; exit 1
-          fi
-      - name: Save the results to the inspect-results branch
-        run: |
-          mv inspect "$RUNNER_TEMP/inspect"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git switch --orphan inspect-results
-          git clean -fdxq
-          cp -r "$RUNNER_TEMP/inspect/." .
-          git add -A
-          git commit -qm "Source inspection from run $GITHUB_RUN_ID"
-          git push -f origin inspect-results
+          A='Accept: application/vnd.sdmx.data+csv;labels=both;version=1.0.0'
+          B=https://data.api.abs.gov.au/rest/data/ABS
+          curl -sS -H "$A" "$B,CPI/3..50.M?startPeriod=2026-10&endPeriod=2026-10" | cut -c1-400
+          echo ====LF
+          curl -sS -H "$A" "$B,LF/.3.1599.20.AUS.M?startPeriod=2026-11&endPeriod=2026-11" | cut -c1-400
+          echo ====CPIQ
+          curl -sS -H "$A" "$B,CPI_Q/3..50.Q?startPeriod=2026-Q3&endPeriod=2026-Q3" | cut -c1-300
+          echo ====ANA
+          curl -sS -H "$A" "$B,ANA_AGG/M1+M5+M7.GPM+GPM_PCA+NNDI_PCA+HSR+TTR+GPM_HRW.20.AUS.Q?startPeriod=2026-Q3" | cut -c1-400
+          echo ====LEND
+          curl -sS -H "$A" "$B,LEND_HOUSING/FIN_VAL.NEWCOMMITS.DV8368.TOTDWELL.TOT.TOT+DV5167+DV5168.20.AUS.Q?startPeriod=2026-Q3" | head -5
+          echo ====OTHER
+          for k in "WPI/3.THRPEB.7.TOT.20.AUS.Q" "BOP/1.100.20.Q" "ITGS/M1.170.20.AUS.M" "ANA_EXP/VCH.GFC_PBI.PSS.20.AUS.Q"; do curl -sS -H "$A" "$B,$k?startPeriod=2026-Q3" | head -2; done
