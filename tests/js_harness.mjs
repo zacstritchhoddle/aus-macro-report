@@ -47,10 +47,10 @@ for (const f of spec.figures) {
 const terms = (spec.terms || []).map(t => { const b = doc.add(new El("button", { "aria-controls": t.target, "aria-expanded": "false" })); b.cls = "term"; b.dataset.g = t.gid; return b; });
 const pops = {};
 for (const g of spec.popovers || []) { const p = doc.add(new El("div")); p.id = "g-" + g; pops[p.id] = p; p.add(new El("a")); }
-const document = { getElementById: id => id === "tip" ? tip : (pops[id] || null), querySelectorAll: s => doc.querySelectorAll(s),
+const document = { documentElement: { clientWidth: 1200 }, getElementById: id => id === "tip" ? tip : (pops[id] || null), querySelectorAll: s => doc.querySelectorAll(s),
   createElement: t => new El(t), listeners: {}, addEventListener(t, f) { (this.listeners[t] ||= []).push(f); },
   fire(t, e) { (this.listeners[t] || []).forEach(f => f(e)); } };
-vm.runInNewContext(spec.script, { document, innerWidth: 1200, innerHeight: 800 });
+vm.runInNewContext(spec.script, { document, innerWidth: 1200, innerHeight: 800, scrollX: 0, scrollY: 0 });
 
 const out = { hover_checked: 0, hover_failed: [], toggles_checked: 0, toggle_failed: [] };
 for (const f of spec.figures) {
@@ -90,7 +90,7 @@ const placed = p => typeof p.style.left === "string" && p.style.left.endsWith("p
   const copyPops = {}; for (const id in pops) { const c = new El("div"); c.id = id; copyPops[id] = c; }
   d2.getElementById = id => id === "tip" ? tip : (copyPops[id] || null);
   d2.querySelectorAll = s => s === "button.term" ? copyTerms : document.querySelectorAll(s);
-  vm.runInNewContext(spec.script, { document: d2, innerWidth: 1200, innerHeight: 800, HTMLElement });
+  vm.runInNewContext(spec.script, { document: d2, innerWidth: 1200, innerHeight: 800, scrollX: 0, scrollY: 0, HTMLElement });
   for (const b of copyTerms) {
     const p = copyPops[b.attrs["aria-controls"]];
     if (!p) { out.term_failed.push("native no popover " + b.dataset.g); continue; }

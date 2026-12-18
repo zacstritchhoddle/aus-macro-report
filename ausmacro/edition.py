@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import datetime as dt
 import html
+import re
 
 from . import checks, glossary, registry, series, transforms
 from .sections import borrowing, treasury, world
@@ -14,6 +15,9 @@ from .sections._kit import Kit, fdec
 from .charts import hbar_chart, line_chart, table, vbar_chart
 from .fmt import MON, MONTH, esc, f1, fsign, mlabel, qlabel, words
 from .sources.abs_release import number
+
+CITE_ASIDE = re.compile(r'<aside class="cite">(.*?)</aside>', re.S)
+CITE_ITEM = re.compile(r'<details class="src">.*?</details>|<p>.*?</p>', re.S)
 
 EDITION_DATE = "2026-12-16"
 
@@ -218,7 +222,7 @@ def build() -> tuple[str, dict]:
     C_SMP = ("RBA, Statement on Monetary Policy, November 2026, Outlook, forecast table", RBA_SMP)
     C_SCHED = ("RBA, Schedules and Events", RBA_SCHED)
     C_BOARD = ("RBA, Monetary Policy Board meeting schedules", RBA_BOARD)
-    DER = '<span class="der">Derived by code</span>'
+    DER = '<span class="der">Calculated</span>'
     C_DTARGET = ("RBA, The Dual Mandate of Monetary Policy, explainer: the inflation target of 2 to 3% a year, measured by the CPI", D_TARGET)
     C_DTRIM = ("ABS, Underlying Inflation Measures: Explaining the Trimmed Mean and Weighted Median", D_TRIM)
     C_DLFF = ("ABS, Labour Statistics: Concepts, Sources and Methods, 2023, the labour force framework", D_LFF)
@@ -620,7 +624,20 @@ def build() -> tuple[str, dict]:
     tabs_nav = ('<nav class="tabs" aria-label="Report sections"><div class="tabsin">'
                 + "".join(f'<a href="#{pid}"{" aria-current=\"page\"" if i == 0 else ""}>{lab}</a>' for i, (pid, lab, _) in enumerate(TABS))
                 + "</div></nav>")
-    panels = "".join(f'<section class="panel" id="{pid}" aria-label="{esc(title)}">{content[pid]}{pager(i)}</section>'
+    def with_sources_below(html):
+        """Moves each row's sources into one list at the bottom of the section."""
+        items = []
+        for inner in CITE_ASIDE.findall(html):
+            for piece in CITE_ITEM.findall(inner):
+                if piece not in items:
+                    items.append(piece)
+        html = CITE_ASIDE.sub("", html)
+        if not items:
+            return html
+        return (html + '<section class="row srcs" aria-label="Sources"><div class="main cite">'
+                '<h3 class="srchead">Sources</h3><div class="srclist">' + "".join(items) + "</div></div></section>")
+
+    panels = "".join(f'<section class="panel" id="{pid}" aria-label="{esc(title)}">{with_sources_below(content[pid])}{pager(i)}</section>'
                      for i, (pid, _, title) in enumerate(TABS))
 
     body = f'''
@@ -657,9 +674,11 @@ a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
 .kicker{font-family:var(--sans);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
 h1{font-family:var(--serif);font-weight:600;font-size:44px;margin:6px 0 4px;line-height:1.1}
 .dateline{font-family:var(--sans);font-size:13px;color:var(--ink2)}
-.row{display:grid;grid-template-columns:minmax(0,600px) 240px;gap:44px;justify-content:center;max-width:920px;margin:0 auto}
+.row{display:grid;grid-template-columns:minmax(0,1fr);max-width:720px;margin:0 auto}
 .main{min-width:0}
-.cite{font-family:var(--sans);font-size:12px;line-height:1.45;color:var(--ink2);padding-top:6px}
+.cite{font-family:var(--sans);font-size:13px;line-height:1.45;color:var(--ink2);padding-top:6px}
+.srcs{margin-top:28px;padding-top:14px;border-top:1px solid var(--rule)}
+.srclist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));column-gap:28px}
 .cite p{margin:0 0 8px}.der{display:inline-block;font-weight:600;color:var(--ink)}
 .lead{padding-top:34px}
 .qlab{font-family:var(--sans);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
@@ -767,8 +786,8 @@ button.term{font:inherit;color:inherit;background:none;border:0;padding:0;margin
 button.term:hover,button.term[aria-expanded=true]{color:var(--link)}
 .fsub button.term{padding-block:2px;margin-block:-2px}
 button.term:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:2px}
-/* definition pop up: floating card from 520px up, bottom sheet below */
-.gpop{display:none;position:fixed;inset:auto;margin:0;z-index:20;max-width:min(340px,calc(100vw - 24px));padding:12px 44px 12px 14px;
+/* definition pop up: a card placed under its term that scrolls with the page */
+.gpop{display:none;position:absolute;inset:auto;margin:0;z-index:20;max-width:min(340px,calc(100vw - 24px));padding:12px 44px 12px 14px;
  border:1px solid var(--axis);border-radius:8px;background:var(--sheet);color:var(--ink);font-family:var(--sans);font-size:15px;
  line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.18);text-align:left}
 .gpop.open{display:block}
@@ -781,7 +800,7 @@ button.term:focus-visible{outline:2px solid var(--link);outline-offset:2px;borde
 #tip{position:fixed;left:0;top:0;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--axis);border-radius:4px;padding:5px 8px;font-family:var(--sans);font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.12);opacity:0;z-index:9;max-width:calc(100vw - 16px)}
 
 /* ---------- 520 to 899: one column (as before) */
-@media (max-width:899.98px){.row{grid-template-columns:minmax(0,1fr);gap:4px}.cite{border-left:2px solid var(--rule);padding-left:10px;margin-bottom:10px}
+@media (max-width:899.98px){
  .cite:empty{display:none}
  h1{font-size:34px}h2.q{font-size:28px}body{font-size:18px}
  ol.watch li{grid-template-columns:1fr}.wdate{grid-row:auto}}
@@ -827,7 +846,7 @@ button.term:focus-visible{outline:2px solid var(--link);outline-offset:2px;borde
  .intro{font-size:16px;line-height:1.5}
  ul.findings{padding-left:20px}ul.findings li{margin:0 0 12px}
  /* side citations: a compact block after the text */
- .cite{font-size:14px;line-height:1.4;margin:6px 0 18px;padding:2px 0 2px 12px}
+ .cite{font-size:14px;line-height:1.4}
  .srchead{font-size:12px;margin-bottom:2px}
  details.src{margin:0}
  details.src summary{display:flex;align-items:baseline;min-height:36px;padding:8px 0 4px;line-height:1.3}
@@ -882,11 +901,7 @@ button.term:focus-visible{outline:2px solid var(--link);outline-offset:2px;borde
  .fnow{font-size:20px}.fwas{display:block;font-size:14px;line-height:1.35}
  ul.working{font-size:16px;line-height:1.55}
  footer{font-size:13px}
- /* definition pop up as a bottom sheet */
- .gpop{inset:auto 0 0 0;width:auto;max-width:none;max-height:min(72vh,560px);overflow:auto;overscroll-behavior:contain;
-  padding:20px 20px calc(20px + env(safe-area-inset-bottom));border-width:1px 0 0;border-radius:16px 16px 0 0;
-  font-size:17px;line-height:1.5;box-shadow:0 -8px 32px rgba(0,0,0,.24)}
- .gpop::backdrop{background:var(--scrim)}
+ .gpop{font-size:16px;line-height:1.5;padding:14px 48px 14px 16px}
  .gterm{font-size:18px;line-height:1.3;margin:0 48px 8px 0}
  .gpop p{margin:0 0 10px}
  .gpop a{font-size:15px;display:inline-block;padding:6px 0}
@@ -986,18 +1001,17 @@ document.querySelectorAll('figure .seg').forEach(seg=>{
 });
 // Definitions: each term button opens its popover. Native popovers handle Esc and tapping outside.
 // Browsers without the Popover API get the same behaviour from the fallback below.
-// Below 520px the pop up is a bottom sheet (CSS); place() then only scrolls the term clear of the sheet.
+// The pop up is placed in page coordinates under its term (above it when there is no room below), so it scrolls with the text.
 const NATIVE=typeof HTMLElement!=='undefined'&&Object.prototype.hasOwnProperty.call(HTMLElement.prototype,'popover');
 const terms=document.querySelectorAll('button.term');
 let openPop=null;
 function place(b,p){
- if(PHONE.matches){p.style.left='';p.style.top='';
-  const r=b.getBoundingClientRect(),top=innerHeight-p.offsetHeight;
-  if(r.bottom>top-12||r.top<0)scrollBy({top:r.bottom-top+24,behavior:'instant'});
-  return;}
- const r=b.getBoundingClientRect();const w=p.offsetWidth,h=p.offsetHeight;
- const x=Math.max(12,Math.min(r.left,innerWidth-w-12));let y=r.bottom+8;if(y+h>innerHeight-12)y=Math.max(12,r.top-h-8);
- p.style.left=x+'px';p.style.top=y+'px';}
+ const r=b.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight,vw=document.documentElement.clientWidth;
+ const x=Math.max(12,Math.min(r.left,vw-w-12));let y=r.bottom+8,shift=0;
+ if(y+h>innerHeight-12){if(r.top-h-8>=12)y=r.top-h-8;else shift=Math.min(y+h-(innerHeight-12),r.top-12);}
+ p.style.left=(x+scrollX)+'px';p.style.top=(y+scrollY)+'px';
+ // with no room above or below, scroll just enough to show the whole definition and keep the term in view
+ if(shift>0)scrollBy({top:shift,behavior:'instant'});}
 function sync(p,open){terms.forEach(t=>{if(t.getAttribute('aria-controls')===p.id)t.setAttribute('aria-expanded',open?'true':'false');});}
 function shut(p){p.classList.remove('open');sync(p,false);if(openPop===p)openPop=null;}
 terms.forEach(b=>{
@@ -1018,11 +1032,11 @@ if(!NATIVE){
   if(c||!openPop.contains(e.target)){const p=openPop;shut(p);if(c&&p._from)p._from.focus();}});
 }
 // keep an open pop up in place when the phone rotates or the window is resized
-on('resize',()=>{if(PHONE.matches)return;const p=NATIVE?document.querySelector('.gpop:popover-open'):openPop;if(p&&p._from)place(p._from,p);});
+on('resize',()=>{const p=NATIVE?document.querySelector('.gpop:popover-open'):openPop;if(p&&p._from)place(p._from,p);});
     }"""
 
-    DESCRIPTION = ("Sample December 2026 edition of an Australian macroeconomic report built from official ABS, RBA, Treasury and BIS data. "
-              "It asks whether the cost of living is still outrunning pay, with a scoreboard and sections on prices, jobs, wages, growth "
+    DESCRIPTION = ("December 2026 edition of an Australian macroeconomic report built from official ABS, RBA, Treasury and BIS data, "
+              "covering wages growth against inflation, with key indicators and sections on prices, jobs, wages, growth "
               "and Treasury's forecasts, borrowing and credit, and trade, the current account and the dollar. Claims from the RBA and "
               "Treasury are checked against the data, and every technical term opens a short official definition.")
 
