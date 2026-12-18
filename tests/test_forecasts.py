@@ -79,6 +79,10 @@ class TreasuryMyefoTests(unittest.TestCase):
         cls.text = fixture("myefo_2026-27_part1_excerpt.txt")
         cls.result = forecasts.treasury_forecasts(cls.text)
 
+    def test_row_labels_as_printed(self):
+        self.assertEqual(self.result.labels["cpi"], "Consumer price index")
+        self.assertEqual(self.result.labels["gross_debt"], "Gross debt")
+
     def test_major_economic_parameters(self):
         self.assertEqual(self.result.economic, MYEFO_ECONOMIC)
         self.assertEqual(self.result.outcome_years, ("2025-26",))
@@ -216,6 +220,11 @@ class TreasuryIndexTests(unittest.TestCase):
             forecasts.treasury_pdf_links(fixture("treasury_budget_2026-27_index_excerpt.html"),
                                          "https://budget.gov.au/")
 
+    def test_budget_cover_date_joined_to_one_line(self):
+        cover = [["Budget Paper No. 1"], ["For the information of honourable members on the occasion of the "
+                                         "Budget 2026\u201327 12 May 2026"]]
+        self.assertEqual(forecasts._publication_date(cover, 0), "2026-05-12")
+
     def test_release_date(self):
         self.assertEqual(forecasts.treasury_release_date(fixture("treasury_myefo_2026-27_index_excerpt.html")),
                          "2026-12-11")
@@ -226,6 +235,10 @@ class SmpTests(unittest.TestCase):
     def setUpClass(cls):
         cls.html = fixture("rba_smp_2026-11_outlook_excerpt.html")
         cls.result = forecasts.smp_forecasts(cls.html)
+
+    def test_row_labels_as_printed(self):
+        self.assertEqual(self.result.labels["unemployment_rate"], "Unemployment rate (quarterly, %)")
+        self.assertEqual(self.result.labels["cash_rate"], "Cash rate (%)")
 
     def test_forecast_table(self):
         v = self.result.values

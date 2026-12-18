@@ -123,7 +123,7 @@ def _rba_smp(src: Source, get: Get, f: Fetched) -> object:
         issue = _latest_smp_issue(_text(f.get(get, src.url)), src.url)
     url = urljoin(issue.rstrip("/") + "/", "outlook.html")
     smp = forecasts.smp_forecasts(_text(f.get(get, url)))
-    return {"url": url, "issue": smp.issue, "actual_periods": list(smp.actual_periods),
+    return {"url": url, "issue": smp.issue, "actual_periods": list(smp.actual_periods), "labels": smp.labels,
             "values": [[k[0], k[1], v] for k, v in sorted(smp.values.items())]}
 
 
@@ -149,8 +149,11 @@ def _treasury(src: Source, get: Get, f: Fetched) -> object:
         raise ValueError(f"no {src.get('document')} PDF on {src.url}: found {sorted(links)}")
     text = _pdf_text(f.get(get, pdf_url))
     fc = forecasts.treasury_forecasts(text)
-    return {"pdf_url": pdf_url, "release_date": forecasts.treasury_release_date(index), "published": fc.published,
-            "outcome_years": list(fc.outcome_years),
+    # The index page may not state a release date (the Budget's does not). The date on the document's cover is then
+    # the release date, when it gives a day.
+    released = forecasts.treasury_release_date(index) or (fc.published if fc.published and len(fc.published) == 10 else None)
+    return {"pdf_url": pdf_url, "release_date": released, "published": fc.published,
+            "outcome_years": list(fc.outcome_years), "labels": fc.labels,
             "economic": [[k[0], k[1], v] for k, v in sorted(fc.economic.items())],
             "aggregates": [[k[0], k[1], v] for k, v in sorted(fc.aggregates.items())],
             "sentences": forecasts.treasury_sentences(text) if src.get("sentences") else []}
