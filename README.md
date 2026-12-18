@@ -1,6 +1,6 @@
 # Australian Macroeconomic Report
 
-A live report on the Australian economy, built entirely from data published by the Australian Bureau of Statistics (ABS), the Reserve Bank of Australia (RBA) and the Australian Treasury.
+A live report on the Australian economy, built entirely from data published by the Australian Bureau of Statistics (ABS), the Reserve Bank of Australia (RBA), the Australian Treasury and the Office of the Chief Economist.
 
 **Read the report:** [zacstritchhoddle.github.io/aus-macro-report](https://zacstritchhoddle.github.io/aus-macro-report/)
 
@@ -21,6 +21,7 @@ Each section begins with what changed. A short lead states the latest move in pl
 | Jobs and wages | Unemployment, participation, wage growth and real wage growth, and whether the month's change in employment is larger than the ABS's own confidence interval for sampling error |
 | Economic activity | GDP growth, GDP per capita, the household saving ratio and business investment |
 | Trade, the current account and the dollar | The balance on goods, the current account, the terms of trade and the Australian dollar |
+| Commodity prices and exports | The RBA's Index of Commodity Prices in SDR and Australian dollar terms, its spot price measure and subindices, the ABS's monthly exports of each commodity group and their share of goods exports, and statements from the RBA's latest index release and the Office of the Chief Economist's latest Resources and Energy Quarterly |
 | Interest rates and credit | The cash rate target and its decisions this year, the cash rate against underlying inflation, mortgage rates, credit growth and new housing loans |
 | Official forecasts | The RBA's forecast table from its latest Statement on Monetary Policy, and Treasury's economic forecasts and budget aggregates from the newer of the Budget and the Mid-Year Economic and Fiscal Outlook, judged by the latest year each reports as an outcome |
 | Upcoming releases | The next release date of each ABS publication the report uses, and the next RBA monetary policy decision |
@@ -30,7 +31,7 @@ Every chart is drawn separately for desktop and phone screens, gives a readout o
 
 ### Official statements, tested against the data
 
-Each section quotes, word for word, sentences from the RBA's latest monetary policy statement, Treasury's latest Mid-Year Economic and Fiscal Outlook, and the key statistics and commentary of each ABS release. Every quote is cited and dated, and is filed under the section whose terms it uses most. Beside each one sits a verdict that tests the sentence against the data.
+Each section quotes, word for word, sentences from the RBA's latest monetary policy statement, Treasury's latest Mid-Year Economic and Fiscal Outlook, the key statistics and commentary of each ABS release, the RBA's latest Index of Commodity Prices release and the overview of the Office of the Chief Economist's latest Resources and Energy Quarterly. The last two are filed under the commodities section only. Every quote is cited and dated, and is filed under the section whose terms it uses most. Beside each one sits a verdict that tests the sentence against the data.
 
 | Verdict | Meaning |
 |---|---|
@@ -76,7 +77,7 @@ config/sources.toml -> ausmacro.fetch -> data/*.json -> ausmacro.data -> ausmacr
 
 **Fetch.** `ausmacro.fetch` reads every source in `config/sources.toml` through one HTTP client with retries, parses it, and writes the result to `data/<source_id>.json` only when the parsed content has changed. The data folder therefore changes only when a publisher releases something new, and the repository's history is the record of every earlier version. `data/manifest.json` records, for each source, every address read with the SHA-256 and size of its raw response, the SHA-256 of the parsed content, and the time that content last changed.
 
-Some sources are found rather than addressed directly. The RBA's monetary policy statement is followed from its link on the cash rate page, the Statement on Monetary Policy from its RSS feed, the ABS balance of payments workbook from its link on the latest release page, ABS glossaries from the methodology link on each matching release page, and Treasury's PDFs from the Budget and MYEFO index pages. This keeps the report on the current edition of each document without any dated address in the configuration.
+Some sources are found rather than addressed directly. The RBA's monetary policy statement is followed from its link on the cash rate page, the Statement on Monetary Policy from its RSS feed, the ABS balance of payments workbook from its link on the latest release page, ABS glossaries from the methodology link on each matching release page, Treasury's PDFs from the Budget and MYEFO index pages, the latest Index of Commodity Prices release from the RBA's commodity prices page, and the latest Resources and Energy Quarterly edition from its publication page. This keeps the report on the current edition of each document without any dated address in the configuration.
 
 **Model.** `ausmacro.data` turns the stored content into named series with their units and bases, and derives the few series that are calculations on published ones, such as real wage growth and the end-of-month cash rate.
 
@@ -84,7 +85,7 @@ Some sources are found rather than addressed directly. The RBA's monetary policy
 
 | Path | Contents |
 |---|---|
-| `config/sources.toml` | Every source the report reads: ABS Data API queries, ABS release and methodology pages, the ABS Table 4 balance of payments workbook, RBA statistical tables, the cash rate page and monetary policy statement, the Statement on Monetary Policy and its feed, the RBA board meeting schedule, Treasury Budget and MYEFO documents, and the RBA and ABS glossaries. It holds no figures, periods or dates |
+| `config/sources.toml` | Every source the report reads: ABS Data API queries, ABS release and methodology pages, the ABS Table 4 balance of payments workbook, RBA statistical tables, the cash rate page and monetary policy statement, the Statement on Monetary Policy and its feed, the RBA board meeting schedule, Treasury Budget and MYEFO documents, the RBA's Index of Commodity Prices releases, the Office of the Chief Economist's Resources and Energy Quarterly, and the RBA and ABS glossaries. It holds no figures, periods or dates |
 | `config/terms.toml` | Each defined term, how it is written in the text, and the glossary entry that defines it |
 | `ausmacro/fetch.py` | Reads each source, saves what changed and maintains the manifest |
 | `ausmacro/sources/` | The HTTP client and the parsers for the ABS Data API (SDMX CSV), ABS workbooks, ABS and RBA pages, RBA statistical tables, Treasury documents and forecast tables, and glossaries |
@@ -128,4 +129,4 @@ A source is one entry in `config/sources.toml`. A new kind of source also needs 
 
 ## Data
 
-The data are published by the Australian Bureau of Statistics, the Reserve Bank of Australia and the Australian Treasury, and remain subject to each publisher's copyright and terms of use. The page links every source it reads, beside the sections that use it and in the About panel. This report is independent and is not produced or endorsed by any of these publishers.
+The data are published by the Australian Bureau of Statistics, the Reserve Bank of Australia, the Australian Treasury and the Office of the Chief Economist (Department of Industry, Science and Resources), and remain subject to each publisher's copyright and terms of use. The page links every source it reads, beside the sections that use it and in the About panel. This report is independent and is not produced or endorsed by any of these publishers.

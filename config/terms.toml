@@ -266,3 +266,15 @@ term = "Appreciation"
 match = "\\bappreciat"
 source = "rba_glossary"
 entry = "appreciation"
+
+[index_of_commodity_prices]
+term = "Index of Commodity Prices"
+match = "index of commodity prices"
+source = "rba_glossary"
+entry = "index of commodity prices"
+
+[sdr]
+term = "SDR"
+match = "\\bSDR\\b"
+source = "rba_glossary"
+entry = "sdr"

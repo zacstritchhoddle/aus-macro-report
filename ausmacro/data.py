@@ -207,6 +207,7 @@ def load(root: Path = DATA_ROOT) -> Data:
     _national_accounts(d)
     _external(d)
     _finance(d)
+    _commodities(d)
     return d
 
 
@@ -369,6 +370,46 @@ def _finance(d: Data) -> None:
         m = shift(m, 1)
     _add(d, Series("cash_rate", "Cash rate target", step_series(changes, months), "%",
                    "end of month, per cent", "rba_cash_rate", "pp", 2))
+
+
+ICP_ID = re.compile(r"GRCP([A-Z]{2}S?)(SDR|AD)")
+
+
+def _icp_name(title: str) -> tuple[str, str]:
+    """An RBA Index of Commodity Prices series title, such as 'Commodity prices – SDR', split into its name and the
+    currency it is measured in."""
+    m = re.match(r"(.*?)\s*[–\-;,]\s*(SDR|A\$|US\$)\s*$", title.strip())
+    return (m.group(1), m.group(2)) if m else (title.strip(), "")
+
+
+def _commodities(d: Data) -> None:
+    """The RBA's Index of Commodity Prices and its subindices, as index levels and as monthly and annual changes,
+    and the ABS's monthly exports of each commodity group. Left out when their sources have not been read."""
+    for sid, s in (d.raw.get("rba_commodity_prices") or {}).items():
+        m = ICP_ID.fullmatch(sid)
+        if not m:
+            continue
+        name, currency = _icp_name(s["title"])
+        group, cur = m.groups()
+        label = f"{name}, {currency}" if currency else name
+        terms = f"{currency} terms, " if currency else ""
+        values = month_end(s["observations"])
+        _add(d, Series(f"icp_{group}_{cur}", label, values, "index",
+                       f"{s['units'].lower()}, {terms}monthly", "rba_commodity_prices", "pct", places(values.values())))
+        for lag, word in ((1, "monthly"), (12, "year-ended")):
+            _add(d, Series(f"icp_{'m' if lag == 1 else 'y'}_{group}_{cur}", label, growth(values, lag), "%",
+                           f"{word} % change, {terms}monthly", "rba_commodity_prices"))
+    if "abs_commodity_exports" in d.raw:
+        rows = _abs(d, "abs_commodity_exports")
+        lab = d.labels["abs_commodity_exports"]
+        basis = f"{lab['MEASURE']['M1'].lower()}, {lab['TSEST']['20'].lower()}, monthly"
+        for code in sorted(lab["DATA_ITEM"]):
+            _, mult = abs_api.unit(rows, DATA_ITEM=code)
+            values = {k: v * 10 ** mult / 1e6 for k, v in abs_api.series(rows, DATA_ITEM=code).items()}
+            name = lab["DATA_ITEM"][code].split("; ", 1)[-1]
+            _add(d, Series(f"exports_{code}", name, values, "$m", f"$ million, {basis}", "abs_commodity_exports", "pct", 0))
+            _add(d, Series(f"exports_y_{code}", name, growth(values, 12), "%", f"year-ended % change, {basis}",
+                           "abs_commodity_exports"))
 
 
 def target_band(d: Data) -> tuple[float, float] | None:

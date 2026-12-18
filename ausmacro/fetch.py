@@ -12,6 +12,7 @@ import datetime as dt
 import hashlib
 import io
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -95,7 +96,11 @@ def _rba_table(src: Source, get: Get, f: Fetched) -> object:
     table = rba_csv.parse(f.get(get, src.url))
     start = src.get("start", "")
     out = {}
-    for sid in src.get("series", []):
+    pattern = src.get("series_match")
+    wanted = [sid for sid in table if re.fullmatch(pattern, sid)] if pattern else src.get("series", [])
+    if not wanted:
+        raise ValueError(f"no series matching {pattern} in the table")
+    for sid in wanted:
         s = table[sid]  # KeyError: the RBA has renamed or dropped the series
         s["observations"] = {d: v for d, v in s["observations"].items() if d >= start}
         if not s["observations"]:
@@ -135,6 +140,28 @@ def _latest_smp_issue(index_html: str, base: str) -> str:
     if not found:
         raise ValueError("no Statement on Monetary Policy issue linked from the index page")
     return urljoin(base, found[max(found)])
+
+
+def _rba_icp_release(src: Source, get: Get, f: Fetched) -> object:
+    """The newest monthly release linked from the Index of Commodity Prices page, or from its newest year page."""
+    index = _text(f.get(get, src.url))
+    url = pages.latest_icp_url(index, src.url)
+    for year in ([] if url else pages.icp_year_urls(index, src.url)):
+        url = pages.latest_icp_url(_text(f.get(get, year)), year)
+        if url:
+            break
+    if not url:
+        raise ValueError("no Index of Commodity Prices release linked from the index page")
+    release = pages.icp_release(_text(f.get(get, url)))
+    release["url"] = url
+    return release
+
+
+def _oce_req(src: Source, get: Get, f: Fetched) -> object:
+    url = pages.latest_req_url(_text(f.get(get, src.url)), src.url)
+    edition = pages.req_overview(_text(f.get(get, url)))
+    edition["url"] = url
+    return edition
 
 
 def _rba_board_schedule(src: Source, get: Get, f: Fetched) -> object:
@@ -211,6 +238,8 @@ HANDLERS: dict[str, Callable[[Source, Get, Fetched], object]] = {
     "rba_statement": _rba_statement,
     "rba_smp": _rba_smp,
     "rba_board_schedule": _rba_board_schedule,
+    "rba_icp_release": _rba_icp_release,
+    "oce_page": _oce_req,
     "treasury_index": _treasury,
     "glossary": _glossary,
     "explainer": _explainer,
@@ -281,6 +310,8 @@ def main(argv: list[str] | None = None) -> int:
     print(f"unchanged: {len(result['unchanged'])}")
     for sid, err in result["failed"].items():
         print(f"failed: {sid}: {err}", file=sys.stderr)
+        if os.environ.get("GITHUB_ACTIONS"):  # shown on the workflow run's summary page
+            print(f"::error title=Source not read: {sid}::{err.replace('%', '%25').replace(chr(10), '%0A')}")
     return 1 if args.strict and result["failed"] else 0
 
 

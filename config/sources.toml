@@ -9,6 +9,7 @@
 #   rba_table      RBA statistical table (CSV)
 #   rba_page       RBA page read by a parser
 #   treasury_index Treasury index page that links to the latest PDFs
+#   oce_page       Office of the Chief Economist page read by a parser
 #   glossary       the publisher's own glossary, quoted where a term is first explained
 #   explainer      an RBA explainer, quoted where a section says what a move in an indicator means
 
@@ -102,6 +103,15 @@ key = "1.100.20.Q"
 start = "2023-Q1"
 release = "abs_bop_release"
 
+[sources.abs_commodity_exports]
+publisher = "ABS"
+title = "International Trade in Goods, goods credits (exports) by commodity group, seasonally adjusted, current prices"
+kind = "abs_data"
+dataflow = "ITGS"
+key = "M1.1000+1100+1400+1450+1500+1550+1900.20.AUS.M"
+start = "2019-01"
+release = "abs_itgs_release"
+
 [sources.abs_cpi_release]
 publisher = "ABS"
 title = "Consumer Price Index, Australia"
@@ -183,6 +193,14 @@ url = "https://www.rba.gov.au/statistics/tables/csv/f11.1-data.csv"
 series = ["FXRUSD", "FXRTWI"]
 start = "2024-01-01"
 
+[sources.rba_commodity_prices]
+publisher = "RBA"
+title = "Index of Commodity Prices (Table I2): all items and subindices, SDR and Australian dollar terms, monthly"
+kind = "rba_table"
+url = "https://www.rba.gov.au/statistics/tables/csv/i2-data.csv"
+series_match = "GRCP[A-Z]{2}S?(SDR|AD)"
+start = "2015-01-01"
+
 [sources.rba_cash_rate]
 publisher = "RBA"
 title = "Cash Rate Target, table of decisions"
@@ -202,6 +220,12 @@ title = "Statement on Monetary Policy, Outlook, detailed forecast table"
 kind = "rba_page"
 url = "https://www.rba.gov.au/publications/smp/"
 feed = "https://www.rba.gov.au/rss/rss-cb-smp.xml"
+
+[sources.rba_icp_release]
+publisher = "RBA"
+title = "Index of Commodity Prices, latest monthly release"
+kind = "rba_page"
+url = "https://www.rba.gov.au/statistics/frequency/commodity-prices/"
 
 [sources.rba_board_schedule]
 publisher = "RBA"
@@ -224,6 +248,12 @@ kind = "treasury_index"
 url = "https://budget.gov.au/content/bp1/index.htm"
 document = "bp1"
 sentences = true
+
+[sources.oce_req]
+publisher = "Office of the Chief Economist"
+title = "Resources and Energy Quarterly, latest edition, overview"
+kind = "oce_page"
+url = "https://www.industry.gov.au/publications/resources-and-energy-quarterly"
 
 # Glossaries. Each term's definition is read from the issuing body's own glossary. An ABS methodology
 # is published under a dated address, so it is found through the link on the matching release page. Concepts,

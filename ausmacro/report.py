@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import datetime as dt
 import math
+import re
 from dataclasses import dataclass, field
 from zoneinfo import ZoneInfo
 
@@ -211,7 +212,10 @@ def statements(section: str, found: dict[str, list[quotes.Quote]], d: Data, G: g
     if not items:
         return ""
     pairs = "".join(quote_pair(q, verdict.check(q, d, section), d, G) for q in items)
-    return f'<h3 class="secsub">What the RBA, Treasury and the ABS said</h3><div class="qpairs">{pairs}</div>'
+    names = list(dict.fromkeys(q.publisher for q in items))
+    names = [n if n == "Treasury" else f"the {n}" for n in names]
+    who = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+    return f'<h3 class="secsub">What {esc(who)} said</h3><div class="qpairs">{pairs}</div>'
 
 
 # ------------------------------------------------------------------ sections
@@ -326,6 +330,82 @@ def external(d: Data) -> Panel:
     return Panel("external", "External", "Trade, the current account and the dollar", text, body,
                  release_sources(d, "abs_itgs_release", "abs_bop_release")
                  + data_sources(d, "goods_balance", "current_account", "aud_usd", "aud_usd_daily"))
+
+
+def _terms(s: Series) -> str:
+    """'SDR terms' or 'A$ terms', from the series' basis."""
+    m = re.search(r"([^,]+ terms)", s.basis)
+    return m.group(1).strip() if m else ""
+
+
+def _change(s: Series, p: str) -> str:
+    """'fell 3.0%', 'rose 0.6%' or 'was unchanged' for a % change series."""
+    v = s.rounded(s.values[p])
+    return "was unchanged" if v == 0 else f"{'rose' if v > 0 else 'fell'} {story.pct(abs(v), s.decimals)}"
+
+
+def commodities(d: Data) -> Panel | None:
+    """The RBA's Index of Commodity Prices and the ABS's monthly commodity exports. Left out until the index is read."""
+    if "icp_m_AI_SDR" not in d.series:
+        return None
+    m, y = d["icp_m_AI_SDR"], d["icp_y_AI_SDR"]
+    first = f"The RBA's Index of Commodity Prices {_change(m, m.latest)} in {_terms(m)} in {story.period(m.latest)}"
+    if m.previous:
+        first += f", after it {_change(m, m.previous)} in {story.pair(m.previous, m.latest)[0]}"
+    record = story.highest_since(m)
+    if record and (m.last > 0) == record.startswith("the highest"):
+        first += f", its largest monthly {'rise' if m.last > 0 else 'fall'} since {record.split(' since ', 1)[1]}"
+    year = f"Over the year to {story.period(y.latest)} it {_change(y, y.latest)} in {_terms(y)}"
+    if "icp_y_AI_AD" in d.series:
+        a = d["icp_y_AI_AD"]
+        other = _change(a, a.latest)
+        if other.split()[0] == _change(y, y.latest).split()[0]:
+            other = other.split(" ", 1)[-1]
+        year += f" and {other} in {_terms(a)}"
+    more = []
+    if "icp_m_AIS_SDR" in d.series:
+        sm, sy = d["icp_m_AIS_SDR"], d["icp_y_AIS_SDR"]
+        more.append(story.sentence(f"measured with spot prices, the index {_change(sm, sm.latest)} in "
+                                   f"{story.period(sm.latest)} and {_change(sy, sy.latest)} over the year"))
+    subs = sorted((d[k] for k in d.series if re.fullmatch(r"icp_m_[A-Z]{2}_SDR", k) and k != "icp_m_AI_SDR"
+                   and d[k].latest == m.latest), key=lambda s: -s.last)
+    if subs:
+        parts = [f"{story.mid(s.name.rsplit(', ', 1)[0])} {_change(s, s.latest)}" for s in subs]
+        more.append(story.sentence(f"among the subindices in {_terms(m)}, " + ", ".join(parts[:-1])
+                                   + (" and " if len(parts) > 1 else "") + parts[-1]))
+    groups = [d[k] for k in d.series if re.fullmatch(r"exports_\d+", k) and k != "exports_1000"]
+    if groups and "exports_1000" in d.series:
+        p = d["exports_1000"].latest
+        now = [g for g in groups if p in g.values]
+        top = max(now, key=lambda g: g.values[p])
+        ago = shift(p, -1, years=True)
+        text = (f"the largest commodity export in {story.period(p)} was {story.mid(top.name)}, "
+                f"worth {story.money(top.values[p])}")
+        if ago in top.values:
+            change = top.diff(ago, p)
+            text += f", {story.pct(abs(change))} {'more' if change > 0 else 'less'} than a year earlier"
+        more.append(story.sentence(text))
+        total = sum(g.values[p] for g in now)
+        share = total / d["exports_1000"].values[p] * 100
+        more.append(story.sentence(f"the {story.count_word(len(now))} commodity export groups tracked here made up "
+                                   f"{story.pct(share, 0)} of Australia's goods exports in {story.period(p)}"))
+        if all(ago in g.values for g in now):
+            before = sum(g.values[ago] for g in now)
+            more.append(story.meaning("commodity_exports", (total > before) - (total < before)))
+    text = lead(story.sentence(first), story.sentence(year), story.meaning("icp", (m.rounded(m.last) > 0) - (m.rounded(m.last) < 0)),
+                more=tuple(more))
+    body = line(d, "c-icp", [k for k in ("icp_AI_SDR", "icp_AI_AD") if k in d.series], years=5)
+    sub_y = [k.replace("icp_m_", "icp_y_") for k in (s.key for s in subs)][:len(COLOURS)]
+    if sub_y:
+        body += line(d, "c-icpsub", sub_y, years=5)
+    if groups:
+        ranked = sorted(groups, key=lambda g: -g.last)[:len(COLOURS)]
+        body += line(d, "c-cexp", [g.key for g in ranked], years=5)
+    sources = [(f"{d.publisher(sid)}, {r['title']}" + (f", released {story.day(r['date'])}" if r.get("date") else ""),
+                r["url"]) for sid in ("rba_icp_release", "oce_req") if isinstance(r := d.raw.get(sid), dict)]
+    sources += release_sources(d, "abs_itgs_release")
+    sources += data_sources(d, *[k for k in ("icp_AI_SDR", "exports_1000") if k in d.series])
+    return Panel("commodities", "Commodities", "Commodity prices and exports", text, body, sources)
 
 
 def policy(d: Data) -> Panel:
@@ -514,9 +594,11 @@ def build(d: Data | None = None, now: dt.datetime | None = None) -> str:
     G = glossary.Glossary(glossary.definitions(d.raw, d.registry))
     found = quotes.collect(d)
     sections = [(inflation(d), "inflation"), (labour(d), "labour"), (activity(d), "activity"),
-                (external(d), "external"), (policy(d), "policy"), (outlook(d), "budget"), (upcoming(d, now.date()), None)]
+                (external(d), "external"), (commodities(d), "commodities"), (policy(d), "policy"),
+                (outlook(d), "budget"), (upcoming(d, now.date()), None)]
     keys = ["cpi_m_10001", "cpi_m_999902", "unemployment_rate", "wpi", "gdp_y", "goods_balance", "current_account",
             "cash_rate", "credit_housing", "aud_usd"]
+    sections = [(p, sec) for p, sec in sections if p]
     panels = [(summary(d, [p for p, _ in sections], keys), None)] + sections + [(about(d, now), None)]
 
     def pager(i: int) -> str:

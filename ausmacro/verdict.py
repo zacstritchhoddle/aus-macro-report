@@ -40,6 +40,23 @@ SUBJECTS: list[tuple[str, str, str]] = [
     (r"cash rate", "cash_rate", "level"),
 ]
 
+# In the commodities section 'the index' is the RBA's Index of Commodity Prices, which the RBA reports in SDR terms
+# unless it says otherwise. Export groups are shown for context only: the documents speak of financial years or
+# single commodities, which the ABS's monthly groups don't measure exactly.
+COMMODITY_SUBJECTS: list[tuple[str, str, str]] = [
+    (r"spot prices", "icp_m_AIS_SDR", "growth"),
+    (r"over the (past )?year", "icp_y_AI_SDR", "growth"),
+    (r"australian dollar terms|a\$ terms", "icp_m_AI_AD", "growth"),
+    (r"\bthe index\b|commodity prices", "icp_m_AI_SDR", "growth"),
+    (r"iron ore|metal ores", "exports_1400", "context"),
+    (r"\bcoal\b", "exports_1450", "context"),
+    (r"\blng\b|\bgas\b|mineral fuels", "exports_1500", "context"),
+    (r"\bgold\b", "exports_1900", "context"),
+    (r"\bmetals\b", "exports_1550", "context"),
+    (r"rural", "exports_1100", "context"),
+    (r"export earnings|export values", "exports_1000", "context"),
+]
+
 FORECAST = re.compile(r"(?<!than )(?<!previously )\b(expected|forecast|projected|will|is set to|are set to|outlook|"
                       r"anticipated|likely to|by the end of|next year|in coming)\b", re.I)
 TREND = re.compile(r"\btrend terms\b", re.I)
@@ -68,17 +85,17 @@ class Verdict:
                 "forecast": "A forecast: not testable yet", "context": "Latest data"}[self.kind]
 
 
-def subject(text: str, d: Data) -> tuple[Series, str, int] | None:
+def subject(text: str, d: Data, section: str | None = None) -> tuple[Series, str, int] | None:
     """The first indicator the sentence names, how to read it, and where its name ends in the sentence."""
     low = text.lower()
     hits = []
-    for pattern, key, mode in SUBJECTS:
+    for pattern, key, mode in (COMMODITY_SUBJECTS if section == "commodities" else []) + SUBJECTS:
         m = re.search(pattern, low)
         if m and key in d.series:
             hits.append((m.start(), m.end(), key, mode))
     if not hits:
         return None
-    _, end, key, mode = min(hits)
+    _, end, key, mode = min(hits, key=lambda h: h[0])
     return d.series[key], mode, end
 
 
@@ -117,13 +134,21 @@ def latest_text(s: Series, mode: str) -> str:
     if mode == "balance":
         v = s.last
         return f"{story.mid(s.name)} was a {'surplus' if v > 0 else 'deficit'} of {story.money(v)} in {story.period(s.latest)}"
+    if mode == "context" and s.unit == "$m":
+        text = f"{story.mid(s.name)} came to {story.money(s.last)} in {story.period(s.latest)}"
+        ago = s.year_ago()
+        if ago:
+            change = s.diff(ago, s.latest)
+            text += f", {story.pct(abs(change))} {'more' if change > 0 else 'less'} than a year earlier"
+        return text
     return story.moved(s)
 
 
 def _growth_words(s: Series, p: str) -> str:
     v = s.values[p]
     word = "grew" if v > 0 else ("fell" if v < 0 else "was flat")
-    return f"{word} {story.pct(abs(v), s.decimals)} in {story.period(p)}" if v else f"was flat in {story.period(p)}"
+    when = f"over the year to {story.period(p)}" if s.basis.startswith("year-ended") else f"in {story.period(p)}"
+    return f"{word} {story.pct(abs(v), s.decimals)} {when}" if v else f"was flat {when}"
 
 
 def claimed_direction(text: str) -> int | None:
@@ -162,6 +187,8 @@ def as_at(s: Series, d: Data, date: str | None) -> Series:
 
 def _test(claim_text: str, s: Series, mode: str, d: Data) -> str | None:
     """'consistent', 'inconsistent' or None for a claim about a series as it stood."""
+    if mode == "context":
+        return None
     claimed = claimed_direction(claim_text)
     if mode == "growth":
         actual = (s.last > 0) - (s.last < 0)
@@ -194,7 +221,7 @@ def check(q: Quote, d: Data, section: str | None = None) -> Verdict | None:
     """
     if section == "budget":
         return None
-    found = subject(q.text, d)
+    found = subject(q.text, d, section)
     if found is None:
         return None
     s, mode, end = found
