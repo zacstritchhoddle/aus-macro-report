@@ -107,7 +107,7 @@ def vbar_chart_d(cid, data, ylo, yhi, ystep, col, xlabels_at, labelled, fmt=lamb
     return "".join(out)
 
 def table(head, rows):
-    t = ["<details class='tbl'><summary>Show the numbers</summary><table><thead><tr>"]
+    t = ["<details class='tbl'><summary>Data table</summary><table><thead><tr>"]
     t += [f"<th>{esc(h)}</th>" for h in head]
     t.append("</tr></thead><tbody>")
     for r in rows:

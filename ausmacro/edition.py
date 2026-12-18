@@ -455,7 +455,7 @@ def build() -> tuple[str, dict]:
             ("inflation", "Inflation", "Inflation"),
             ("policy", "Policy", "Monetary policy and financial conditions"),
             ("outlook", "Outlook", "Economic outlook"),
-            ("statements", "Fact check", "Policy statements checked against the data"),
+            ("statements", "Policy statements", "Policy statements checked against the data"),
             ("about", "About", "About this report")]
 
     summary = f'''
@@ -467,7 +467,7 @@ def build() -> tuple[str, dict]:
 
     <section class="row"><div class="main">
       <div class="qlab">In focus</div>
-      <h2 class="q">Is inflation still outpacing wages growth?</h2>
+      <h2 class="q">Wages growth and inflation</h2>
       <p class="answer">{q_answer}</p>
     </div>{cite(DER, C_WPI, C_CPIQ_API, C_CPI)}</section>
 
@@ -581,7 +581,7 @@ def build() -> tuple[str, dict]:
           f"The RBA’s November forecasts, made before the October CPI, have inflation back inside the target range at {SMP_CPI_DEC27}% by the December quarter of 2027. "
           f"On 8 December the Board said inflation “will remain above 3 per cent for most of 2027”.", C_MYEFO, C_SMP, C_MR)}
     {treasury.build(kit, tsy)}
-    <h3 class="secsub" id="watch">What to watch</h3>
+    <h3 class="secsub" id="watch">Upcoming releases</h3>
     <section class="row"><div class="main">{watch_html()}</div>{cite(C_SCHED, C_BOARD)}</section>'''
 
     G.scope()
@@ -631,7 +631,7 @@ def build() -> tuple[str, dict]:
       <div class="dateline">Data as at 16 December 2026</div>
     </header>
     {panels}
-    <footer>Sample edition built from official data on 16 December 2026.</footer>
+    <footer>Built from official data published up to 16 December 2026.</footer>
     {G.popovers()}
     '''
 
@@ -853,7 +853,7 @@ button.term:focus-visible{outline:2px solid var(--link);outline-offset:2px;borde
  text.barlab.m{paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
  .sm{grid-template-columns:minmax(0,1fr);gap:6px}
  .smt{font-size:14px;margin:10px 0 0}
- /* "Show the numbers" */
+ /* Data tables */
  details.tbl{font-size:15px;margin-top:4px}
  details.tbl summary{min-height:44px;width:auto}
  details.tbl table{width:100%;font-size:15px;margin-top:2px}
