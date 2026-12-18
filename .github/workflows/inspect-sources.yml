@@ -33,7 +33,7 @@ jobs:
           curl -sSL -A "Mozilla/5.0" -o inspect/pages/bop_latest.html "$page"
           grep -oE 'href="[^"]+\.xlsx"' inspect/pages/bop_latest.html | sed 's/href="//;s/"$//' | sort -u > inspect/pages/bop_xlsx.txt
           cat inspect/pages/bop_xlsx.txt
-          grep -E '/53020[12]\.xlsx$' inspect/pages/bop_xlsx.txt | while read -r u; do
+          grep -E '/53020[14]\.xlsx$' inspect/pages/bop_xlsx.txt | while read -r u; do
             case "$u" in http*) ;; *) u="https://www.abs.gov.au$u";; esac
             curl -sSL -A "Mozilla/5.0" -o "inspect/pages/$(basename "$u")" "$u"
           done
