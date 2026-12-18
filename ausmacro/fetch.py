@@ -1,0 +1,230 @@
+"""Fetches every source in the registry, parses it, and saves what changed.
+
+For each source the parsed content is written to data/<source_id>.json, beside data/manifest.json, which records
+the address read, the time it was read, the SHA-256 of the raw response and the time the content last changed.
+A source whose parsed content is unchanged is left as it is, so the data folder only changes when a publisher
+releases something new. The repository's history is the record of every earlier version.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import hashlib
+import io
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Callable
+from urllib.parse import urljoin
+
+from . import PROJECT_ROOT, registry
+from .registry import Source
+from .sources import abs_api, bis, forecasts, http, pages, rba_csv
+
+DATA_ROOT = PROJECT_ROOT / "data"
+Get = Callable[..., bytes]
+
+
+class Fetched:
+    """What one source returned: parsed content plus each address read and the SHA-256 of its raw response."""
+
+    def __init__(self) -> None:
+        self.reads: list[dict] = []
+        self.content: object = None
+
+    def get(self, get: Get, url: str, accept: str = "*/*") -> bytes:
+        data = get(url, accept=accept)
+        self.reads.append({"url": url, "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)})
+        return data
+
+
+def _text(data: bytes) -> str:
+    return data.decode("utf-8", errors="replace")
+
+
+def _pdf_text(data: bytes) -> str:
+    from pypdf import PdfReader  # used only for Treasury documents, which are published as PDF
+
+    reader = PdfReader(io.BytesIO(data))
+    return "\n".join(f"\f{page.extract_text() or ''}" for page in reader.pages)
+
+
+def _abs_data(src: Source, get: Get, f: Fetched) -> object:
+    url = abs_api.query_url(src.get("dataflow"), src.get("key"), src.get("start"))
+    rows = abs_api.parse_csv(f.get(get, url, abs_api.ACCEPT))
+    keep = [k for k in rows[0] if k not in ("DATAFLOW", "OBS_STATUS", "OBS_COMMENT", "DECIMALS", "BASE_PERIOD")] if rows else []
+    return [{k: r[k] for k in keep} for r in rows]
+
+
+def _abs_release(src: Source, get: Get, f: Fetched) -> object:
+    html = _text(f.get(get, src.url))
+    release = pages.abs_release(html)
+    method = re.search(r'href="([^"#]*/methodologies/[^"#]+)"', html)
+    release["methodology_url"] = urljoin(src.url, method.group(1)) if method else None
+    return release
+
+
+def _abs_lf_methodology(src: Source, get: Get, f: Fetched) -> object:
+    # The release page links the methodology page for the same reference month.
+    release = _text(f.get(get, registry.load()["abs_lf_release"].url))
+    link = re.search(r'href="([^"#]*/methodologies/labour-force-australia-methodology/[^"#]+)"', release)
+    url = urljoin(src.url, link.group(1)) if link else src.url
+    out = pages.lf_sampling_error(_text(f.get(get, url)))
+    out["url"] = url
+    return out
+
+
+def _abs_calendar(src: Source, get: Get, f: Fetched) -> object:
+    return pages.abs_calendar(_text(f.get(get, src.url)), src.url)
+
+
+def _rba_table(src: Source, get: Get, f: Fetched) -> object:
+    table = rba_csv.parse(f.get(get, src.url))
+    start = src.get("start", "")
+    out = {}
+    for sid in src.get("series", []):
+        s = table[sid]  # KeyError: the RBA has renamed or dropped the series
+        s["observations"] = {d: v for d, v in s["observations"].items() if d >= start}
+        if not s["observations"]:
+            raise ValueError(f"{sid} has no observations since {start}")
+        out[sid] = s
+    return out
+
+
+def _rba_cash_rate(src: Source, get: Get, f: Fetched) -> object:
+    html = _text(f.get(get, src.url))
+    return {"changes": pages.cash_rate_changes(html), "latest": pages.latest_policy_decision(html, src.url)}
+
+
+def _rba_statement(src: Source, get: Get, f: Fetched) -> object:
+    decision = pages.latest_policy_decision(_text(f.get(get, src.url)), src.url)
+    statement = pages.policy_statement(_text(f.get(get, decision["media_release_url"])))
+    statement["url"] = statement.get("url") or decision["media_release_url"]
+    return statement
+
+
+def _rba_smp(src: Source, get: Get, f: Fetched) -> object:
+    feed = registry.load()[src.get("found_from")]
+    issue = forecasts.latest_smp_url(_text(f.get(get, feed.url)))
+    if not re.search(r"/smp/\d{4}/[a-z]{3}/?$", issue):
+        issue = _latest_smp_issue(_text(f.get(get, src.url)), src.url)
+    url = urljoin(issue.rstrip("/") + "/", "outlook.html")
+    smp = forecasts.smp_forecasts(_text(f.get(get, url)))
+    return {"url": url, "issue": smp.issue, "actual_periods": list(smp.actual_periods),
+            "values": [[k[0], k[1], v] for k, v in sorted(smp.values.items())]}
+
+
+def _latest_smp_issue(index_html: str, base: str) -> str:
+    """The newest issue linked from the Statement on Monetary Policy index page."""
+    months = {m: i for i, m in enumerate(("feb", "may", "aug", "nov"))}
+    found = {(int(y), months[m]): f"/publications/smp/{y}/{m}/"
+             for y, m in re.findall(r'href="[^"]*/publications/smp/(\d{4})/(feb|may|aug|nov)/"', index_html)}
+    if not found:
+        raise ValueError("no Statement on Monetary Policy issue linked from the index page")
+    return urljoin(base, found[max(found)])
+
+
+def _rba_feed(src: Source, get: Get, f: Fetched) -> object:
+    return {"latest": forecasts.latest_smp_url(_text(f.get(get, src.url)))}
+
+
+def _rba_schedules(src: Source, get: Get, f: Fetched) -> object:
+    return pages.rba_minutes_dates(_text(f.get(get, src.url)))
+
+
+def _rba_board_schedule(src: Source, get: Get, f: Fetched) -> object:
+    return pages.board_meetings(_text(f.get(get, src.url)))
+
+
+def _bis_data(src: Source, get: Get, f: Fetched) -> object:
+    return bis.parse(f.get(get, src.url))
+
+
+def _treasury(src: Source, get: Get, f: Fetched) -> object:
+    index = _text(f.get(get, src.url))
+    links = forecasts.treasury_pdf_links(index, src.url)
+    pdf_url = links.get(src.get("document")) or links.get("full")
+    if pdf_url is None:
+        raise ValueError(f"no {src.get('document')} PDF on {src.url}: found {sorted(links)}")
+    text = _pdf_text(f.get(get, pdf_url))
+    fc = forecasts.treasury_forecasts(text)
+    return {"pdf_url": pdf_url, "release_date": forecasts.treasury_release_date(index), "published": fc.published,
+            "outcome_years": list(fc.outcome_years),
+            "economic": [[k[0], k[1], v] for k, v in sorted(fc.economic.items())],
+            "aggregates": [[k[0], k[1], v] for k, v in sorted(fc.aggregates.items())],
+            "sentences": forecasts.treasury_sentences(text)}
+
+
+HANDLERS: dict[str, Callable[[Source, Get, Fetched], object]] = {
+    "abs_data": _abs_data,
+    "abs_release": _abs_release,
+    "abs_lf_methodology": _abs_lf_methodology,
+    "abs_calendar": _abs_calendar,
+    "rba_table": _rba_table,
+    "rba_cash_rate": _rba_cash_rate,
+    "rba_statement": _rba_statement,
+    "rba_smp": _rba_smp,
+    "rba_feed": _rba_feed,
+    "rba_schedules": _rba_schedules,
+    "rba_board_schedule": _rba_board_schedule,
+    "bis_data": _bis_data,
+    "treasury_index": _treasury,
+}
+
+
+def handler_for(src: Source) -> Callable[[Source, Get, Fetched], object] | None:
+    return HANDLERS.get(src.id) or HANDLERS.get(src.kind)
+
+
+def canonical(content: object) -> str:
+    return json.dumps(content, indent=1, ensure_ascii=False, sort_keys=True) + "\n"
+
+
+def run(only: list[str] | None = None, root: Path = DATA_ROOT, get: Get = http.get,
+        now: Callable[[], dt.datetime] = lambda: dt.datetime.now(dt.timezone.utc)) -> dict:
+    """Fetch, parse and save. Returns {"changed": [...], "unchanged": [...], "failed": {source_id: error}}."""
+    root.mkdir(parents=True, exist_ok=True)
+    manifest_path = root / "manifest.json"
+    manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
+    result = {"changed": [], "unchanged": [], "failed": {}}
+    for src in registry.load().values():
+        handler = handler_for(src)
+        if handler is None or (only and src.id not in only):
+            continue
+        f = Fetched()
+        try:
+            content = handler(src, get, f)
+        except Exception as exc:  # a failed source keeps its last good data; the run reports it
+            result["failed"][src.id] = f"{type(exc).__name__}: {exc}"
+            continue
+        text = canonical(content)
+        digest = hashlib.sha256(text.encode()).hexdigest()
+        path = root / f"{src.id}.json"
+        if path.exists() and manifest.get(src.id, {}).get("content_sha256") == digest:
+            result["unchanged"].append(src.id)
+            continue
+        stamp = now().strftime("%Y-%m-%dT%H:%M:%SZ")
+        path.write_text(text)
+        manifest[src.id] = {"publisher": src.publisher, "title": src.title, "reads": f.reads,
+                            "retrieved_at": stamp, "content_sha256": digest}
+        result["changed"].append(src.id)
+    manifest_path.write_text(json.dumps(dict(sorted(manifest.items())), indent=1, ensure_ascii=False) + "\n")
+    return result
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Fetch every registry source and save what changed.")
+    ap.add_argument("sources", nargs="*", help="source ids to fetch (default: all)")
+    ap.add_argument("--strict", action="store_true", help="exit 1 if any source fails")
+    args = ap.parse_args(argv)
+    result = run(args.sources or None)
+    print(f"changed: {', '.join(result['changed']) or 'none'}")
+    print(f"unchanged: {len(result['unchanged'])}")
+    for sid, err in result["failed"].items():
+        print(f"failed: {sid}: {err}", file=sys.stderr)
+    return 1 if args.strict and result["failed"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

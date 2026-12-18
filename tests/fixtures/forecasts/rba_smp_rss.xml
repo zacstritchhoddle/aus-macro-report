@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:cb="http://www.cbwiki.net/wiki/index.php/Specification_1.2/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://purl.org/rss/1.0/" xsi:schemaLocation="http://www.w3.org/1999/02/22-rdf-syntax-ns#rdf.xsd">
+  <channel rdf:about="https://www.rba.gov.au/rss/rss-cb-smp.xml">
+    <title>Reserve Bank of Australia | Statements on Monetary Policy</title>
+    <link>https://www.rba.gov.au/publications/smp/index.html</link>
+    <description>The Reserve Bank issues a Statement on Monetary Policy four times a year. These Statements assess current economic conditions and the prospects for inflation and output growth.</description>
+    <items>
+      <rdf:Seq>
+        <rdf:li rdf:resource="https://www.rba.gov.au/publications/smp/2026/nov/"/>
+      </rdf:Seq>
+    </items>
+    <dc:date>2026-11-03T14:30+11:00</dc:date>
+    <dc:publisher>Reserve Bank of Australia</dc:publisher>
+    <dc:language>en-AU</dc:language>
+  </channel>
+  <item rdf:about="https://www.rba.gov.au/publications/smp/2026/nov/">
+    <title>Statements on Monetary Policy</title>
+    <link>https://www.rba.gov.au/publications/smp/2026/nov/</link>
+    <description>The Statement on Monetary Policy sets out the Bank's assessment of current economic conditions, both domestic and international, along with the outlook for Australian inflation and output growth. A number of boxes on topics of special interest are also published. The Statement is issued four times a year.</description>
+    <dc:date>2026-11-03T14:30+11:00</dc:date>
+    <cb:paper rdf:parseType="Resource">
+      <rdf:type rdf:resource="http://www.cbwiki.net/wiki/index.php/RSS-CB_1.2_RDF_Schema#smp"/>
+      <cb:simpleTitle>Statements on Monetary Policy</cb:simpleTitle>
+      <cb:occurrenceDate>2026-11-03</cb:occurrenceDate>
+      <cb:resource rdf:parseType="Resource">
+        <rdf:type rdf:resource="http://www.cbwiki.net/wiki/index.php/RSS-CB_1.2_RDF_Schema#smp"/>
+        <cb:title>Statements on Monetary Policy</cb:title>
+        <cb:link>https://www.rba.gov.au/publications/smp/2026/nov/pdf/statement-on-monetary-policy-2026-11.pdf</cb:link>
+        <cb:description>PDF version</cb:description>
+      </cb:resource>
+      <cb:publicationDate>November 2026</cb:publicationDate>
+      <cb:publication>Reserve Bank of Australia Statements on Monetary Policy</cb:publication>
+      <cb:issue>November 2026</cb:issue>
+    </cb:paper>
+   </item>
+</rdf:RDF>
