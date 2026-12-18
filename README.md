@@ -17,6 +17,7 @@ Each section begins with what changed. A short lead states the latest move in pl
 | Section | Contents |
 |---|---|
 | Summary | The indicator that moved most relative to its usual size of move, a one-line account of each section's main change, and a table of key indicators with the previous period and a year earlier |
+| Compare | Up to three of the report's monthly and quarterly indicators, chosen by the reader, over one, three, five or ten years or their full history, with a readout of each value on hover, tap or the arrow keys, and a data table. Indicators in different units are drawn on separate charts that share the time axis, so no chart has two scales |
 | Inflation | Monthly CPI and trimmed mean inflation against the RBA's target band, with goods and services inflation |
 | Jobs and wages | Unemployment, participation, wage growth and real wage growth, and whether the month's change in employment is larger than the ABS's own confidence interval for sampling error |
 | Economic activity | GDP growth, GDP per capita, the household saving ratio and business investment |
@@ -103,6 +104,7 @@ Some sources are found rather than addressed directly. The RBA's monetary policy
 | `ausmacro/quotes.py`, `ausmacro/verdict.py` | Official sentences filed by section, and the verdict on each |
 | `ausmacro/glossary.py` | Definitions from the publishers' glossaries |
 | `ausmacro/charts.py`, `ausmacro/charts_m.py` | SVG charts for desktop and phone |
+| `ausmacro/compare.py` | The Compare section: every monthly and quarterly series, rounded as the report prints it, carried on the page as JSON for `assets/report.js` to chart |
 | `ausmacro/report.py` | Builds `index.html` |
 | `assets/` | Stylesheet and script inlined into the page |
 | `data/` | The latest parsed content of every source, and the manifest |

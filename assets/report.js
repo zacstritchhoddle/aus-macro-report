@@ -102,3 +102,154 @@ d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest(
  e.preventDefault();if(location.hash!=='#'+t.id)history.pushState(null,'','#'+t.id);route(true)});
 addEventListener('popstate',function(){route(true)});addEventListener('hashchange',function(){route(true)});
 route(false)})();
+// Compare: the reader picks up to three indicators and sees them over time. Indicators in different units get
+// separate charts that share the time axis, so no chart has two scales. Every value comes from the JSON the build
+// writes from the same series as the rest of the page. Names are set with textContent, never as markup.
+(function(){
+var root=document.getElementById('cmp'),blob=document.getElementById('cmp-data');if(!root||!blob)return;
+var D=JSON.parse(blob.textContent),S={},SRC=D.sources,NS='http://www.w3.org/2000/svg',MINUS='\u2212';
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var plot=root.querySelector('.cmp-plot'),read=root.querySelector('.cmp-read'),title=document.getElementById('cmp-t'),range=document.getElementById('cmp-r');
+var sels=[].slice.call(root.querySelectorAll('select')),years=5,width=0,state=null;
+var phone=typeof matchMedia==='function'?matchMedia('(max-width:519.98px)'):{matches:false};
+function next(p){if(p.indexOf('-Q')>0){var y=+p.slice(0,4),q=+p.slice(-1);return q===4?(y+1)+'-Q1':y+'-Q'+(q+1)}
+ var y2=+p.slice(0,4),m=+p.slice(5);return m===12?(y2+1)+'-01':y2+'-'+(m<9?'0':'')+(m+1)}
+function tOf(p){var y=+p.slice(0,4);return p.indexOf('-Q')>0?y+(3*p.slice(-1)-1.5)/12:y+(p.slice(5)-0.5)/12}
+function full(p){return p.indexOf('-Q')>0?MON[p.slice(-1)*3-1]+' '+p.slice(0,4)+' quarter':MON[p.slice(5)-1]+' '+p.slice(0,4)}
+function short(p){return p.indexOf('-Q')>0?MON[p.slice(-1)*3-1]+' '+p.slice(0,4):MON[p.slice(5)-1]+' '+p.slice(0,4)}
+function grp(n,d){var s=Math.abs(n).toFixed(d).split('.');s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');return s.join('.')}
+function sign(v,d){return v<0&&+Math.abs(v).toFixed(d)!==0?MINUS:''}
+// as the report's own tables print a value (story.value), with a sign for negative amounts
+function fmt(s,v){var a=Math.abs(v);
+ if(s.u==='%')return sign(v,s.d)+grp(v,s.d)+'%';
+ if(s.u==='$m')return sign(v,0)+(a>=1000?'$'+grp(a/1000,1)+' billion':'$'+grp(a,0)+' million');
+ if(s.u==='persons')return a>=1e6?(a/1e6).toFixed(2)+' million':grp(a,0);
+ if(s.u==='rate')return 'US$'+v.toFixed(2);
+ return sign(v,s.d)+grp(v,s.d)}
+// shorter, for axis ticks, with as many decimals as the gridline step needs
+function dec(x){return (String(+x.toFixed(6)).split('.')[1]||'').length}
+function brief(u,v,step){var a=Math.abs(v),m=v<0?MINUS:'';
+ if(u==='$m'&&step>=100)return m+'$'+grp(a/1000,dec(step/1000))+'b';
+ if(u==='$m')return m+'$'+grp(a,dec(step))+'m';
+ if(u==='persons'&&step>=1e4)return grp(a/1e6,dec(step/1e6))+'m';
+ return m+grp(a,dec(step))+(u==='%'?'%':'')}
+// the label at the end of each line, at the precision of the report's own figures
+function endLab(s,v){var a=Math.abs(v);
+ if(s.u==='$m')return sign(v,0)+(a>=1000?'$'+grp(a/1000,1)+'b':'$'+grp(a,0)+'m');
+ if(s.u==='persons')return a>=1e6?(a/1e6).toFixed(2)+'m':grp(a,0);
+ if(s.u==='rate')return v.toFixed(2);
+ return sign(v,s.d)+grp(v,s.d)+(s.u==='%'?'%':'')}
+D.series.forEach(function(s){var p=s.s;s.pts=[];
+ s.v.forEach(function(v){if(v!==null)s.pts.push({p:p,t:tOf(p),v:v});p=next(p)});S[s.k]=s});
+// the picker: indicators grouped by the publication they come from
+var groups=[],byHead={};
+D.series.forEach(function(s){var h=SRC[s.src].p+', '+SRC[s.src].h;if(!byHead[h]){byHead[h]=[];groups.push(h)}byHead[h].push(s)});
+sels.forEach(function(sel,i){
+ if(i){var o=document.createElement('option');o.value='';o.textContent='None';sel.appendChild(o)}
+ groups.forEach(function(h){var g=document.createElement('optgroup');g.label=h;
+  byHead[h].forEach(function(s){var o=document.createElement('option');o.value=s.k;o.textContent=s.n;g.appendChild(o)});sel.appendChild(g)});
+ sel.value=D['default'][i]||'';
+ sel.addEventListener('change',draw)});
+[].forEach.call(root.querySelectorAll('.cmp-range button'),function(b){b.addEventListener('click',function(){
+ years=+b.dataset.years;[].forEach.call(root.querySelectorAll('.cmp-range button'),function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});draw()})});
+function chosen(){var seen={},out=[];sels.forEach(function(sel,i){var k=sel.value;if(k&&S[k]&&!seen[k]){seen[k]=1;out.push({s:S[k],c:i})}});return out}
+function nice(lo,hi){if(lo>hi){var x=lo;lo=hi;hi=x}var span=(hi-lo)||Math.abs(hi)||1,best=null;
+ for(var e=-3;e<9;e++)[1,2,2.5,5].forEach(function(b){var st=b*Math.pow(10,e);if(span/st<=5&&(best===null||st<best))best=st});
+ var a=[Math.floor(lo/best+1e-9)*best,Math.ceil(hi/best-1e-9)*best,best];if(a[0]===a[1]){a[0]-=best;a[1]+=best}return a}
+function el(n,a,p){var x=document.createElementNS(NS,n);for(var k in a)x.setAttribute(k,a[k]);if(p)p.appendChild(x);return x}
+function unitName(g,u,step){if(u==='%')return 'Per cent';if(u==='$m')return step>=100?'$ billion':'$ million';
+ if(u==='persons')return step>=1e4?'Persons, million':'Persons';if(u==='rate')return 'US$ per A$';
+ return 'Index'+(g.indexOf('=100')>0?', '+g.slice(6):'')}
+function draw(){
+ var picks=chosen();width=plot.clientWidth;if(!width||!picks.length)return;
+ var last=Math.max.apply(null,picks.map(function(x){return x.s.pts[x.s.pts.length-1].t}));
+ var first=Math.min.apply(null,picks.map(function(x){return x.s.pts[0].t}));
+ var from=years?Math.max(first,last-years+1e-6):first;
+ picks.forEach(function(x){x.in=x.s.pts.filter(function(q){return q.t>=from-1e-9})});
+ picks=picks.filter(function(x){return x.in.length});
+ var x0=Math.min.apply(null,picks.map(function(x){return x.in[0].t})),x1=last;if(x1-x0<1/12){x0-=1/24;x1+=1/24}
+ var gs=[],gi={};picks.forEach(function(x){if(!(x.s.g in gi)){gi[x.s.g]=gs.length;gs.push({g:x.s.g,u:x.s.u,lines:[]})}gs[gi[x.s.g]].lines.push(x)});
+ var ph=phone.matches,H=gs.length>1?(ph?170:190):(ph?230:270),MT=10,MB=24,CW=ph?8:7.2;
+ var MR=14+CW*Math.max.apply(null,picks.map(function(x){return endLab(x.s,x.in[x.in.length-1].v).length}));
+ gs.forEach(function(g){var vs=[];g.lines.forEach(function(x){x.in.forEach(function(q){vs.push(q.v)})});
+  g.ax=nice(Math.min.apply(null,vs),Math.max.apply(null,vs));g.ticks=[];
+  for(var v=g.ax[0];v<=g.ax[1]+g.ax[2]/1e6;v+=g.ax[2])g.ticks.push(Math.round(v*1e6)/1e6);
+  g.tl=g.ticks.map(function(v){return brief(g.u,v,g.ax[2])})});
+ var ML=8+CW*Math.max.apply(null,gs.map(function(g){return Math.max.apply(null,g.tl.map(function(s){return s.length}))}));
+ var pw=width-ML-MR,X=function(t){return ML+pw*(t-x0)/(x1-x0)};
+ var yrs=[];for(var y=Math.ceil(x0);y<=Math.floor(x1);y++)yrs.push(y);
+ var every=Math.max(1,Math.ceil(yrs.length/(ph?4:6)));yrs=yrs.filter(function(y,i){return (yrs.length-1-i)%every===0});
+ plot.textContent='';
+ gs.forEach(function(g){
+  var ph2=H-MT-MB,Y=function(v){return MT+ph2*(g.ax[1]-v)/(g.ax[1]-g.ax[0])};g.Y=Y;
+  var wrap=document.createElement('div');wrap.className='cmp-panel';
+  var head=document.createElement('div');head.className='cmp-unit';head.textContent=unitName(g.g,g.u,g.ax[2]);wrap.appendChild(head);
+  var svg=el('svg',{viewBox:'0 0 '+width+' '+H,width:width,height:H,role:'img',class:'cmpsvg'},wrap);
+  svg.setAttribute('aria-label',head.textContent+'. '+g.lines.map(function(x){var q=x.in[x.in.length-1];
+   return x.s.n+', '+fmt(x.s,x.in[0].v)+' in '+full(x.in[0].p)+' and '+fmt(x.s,q.v)+' in '+full(q.p)}).join('. '));
+  g.ticks.forEach(function(v,i){el('line',{class:'grid',x1:ML,x2:ML+pw,y1:Y(v),y2:Y(v)},svg);
+   el('text',{class:'ytick',x:ML-6,y:Y(v)+4},svg).textContent=g.tl[i]});
+  if(g.ax[0]<0&&g.ax[1]>0)el('line',{class:'axis',x1:ML,x2:ML+pw,y1:Y(0),y2:Y(0)},svg);
+  yrs.forEach(function(y){var x=X(y);el('line',{class:'xt',x1:x,x2:x,y1:MT+ph2,y2:MT+ph2+4},svg);
+   el('text',{class:'xtick',x:x,y:H-6,'text-anchor':'middle'},svg).textContent=y});
+  var ends=[];
+  g.lines.forEach(function(x){var d='',prev=null;
+   x.in.forEach(function(q){d+=(prev&&next(prev.p)===q.p?' L':'M')+X(q.t).toFixed(1)+','+Y(q.v).toFixed(1);prev=q});
+   el('path',{class:'ln s'+x.c,d:d},svg);
+   x.in.forEach(function(q,i){var a=x.in[i-1],b=x.in[i+1];  // a point with no neighbour on either side has no line to show it
+    if(!(a&&next(a.p)===q.p)&&!(b&&next(q.p)===b.p))el('circle',{class:'dot s'+x.c,cx:X(q.t),cy:Y(q.v),r:2.5},svg)});
+   var q=x.in[x.in.length-1];el('circle',{class:'dot s'+x.c,cx:X(q.t),cy:Y(q.v),r:3.5},svg);
+   ends.push({y:Y(q.v),x:X(q.t),t:endLab(x.s,q.v)})});
+  ends.sort(function(a,b){return a.y-b.y});for(var i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<14)ends[i].y=ends[i-1].y+14;
+  ends.forEach(function(e){el('text',{class:'endlab',x:ML+pw+8,y:e.y+4},svg).textContent=e.t});
+  g.xh=el('line',{class:'xh',x1:0,x2:0,y1:MT,y2:MT+ph2},svg);g.marks=g.lines.map(function(x){return el('circle',{class:'mk s'+x.c,r:4.5,cx:-9,cy:-9},svg)});
+  plot.appendChild(wrap)});
+ var ts={};picks.forEach(function(x){x.in.forEach(function(q){ts[q.t.toFixed(4)]=q.t})});
+ state={picks:picks,gs:gs,X:X,x0:x0,x1:x1,ML:ML,pw:pw,targets:Object.keys(ts).map(function(k){return ts[k]}).sort(function(a,b){return a-b}),at:-1};
+ title.textContent=picks.map(function(x){return x.s.n}).join(' vs ');
+ range.textContent=short(picks.map(function(x){return x.in[0]}).sort(function(a,b){return a.t-b.t})[0].p)+' to '+
+  short(picks.map(function(x){return x.in[x.in.length-1]}).sort(function(a,b){return b.t-a.t})[0].p);
+ readout(-1);table(picks);sources(picks)}
+// the value of each indicator in the period that contains time T, or its latest value when T is -1
+function at(x,T){if(T<0)return x.in[x.in.length-1];var half=x.s.s.indexOf('-Q')>0?1/8:1/24,best=null;
+ x.in.forEach(function(q){if(Math.abs(q.t-T)<=half+1e-6&&(!best||Math.abs(q.t-T)<Math.abs(best.t-T)))best=q});return best}
+function readout(i){if(!state)return;state.at=i;var T=i<0?-1:state.targets[i];read.textContent='';
+ var cap=document.createElement('div');cap.className='cmp-cap';cap.textContent=i<0?'Latest':'At the date marked';read.appendChild(cap);
+ state.picks.forEach(function(x){var q=at(x,T),row=document.createElement('div'),k=document.createElement('i'),b=document.createElement('b'),n=document.createElement('span');
+  row.className='cmp-row';k.className='s'+x.c;b.textContent=q?fmt(x.s,q.v):'No figure';n.textContent=x.s.n+(q?', '+full(q.p):'');
+  row.appendChild(k);row.appendChild(b);row.appendChild(n);read.appendChild(row)});
+ state.gs.forEach(function(g){g.xh.style.opacity=i<0?0:1;if(i>=0){var x=state.X(T);g.xh.setAttribute('x1',x);g.xh.setAttribute('x2',x)}
+  g.lines.forEach(function(x,j){var q=i<0?null:at(x,T),m=g.marks[j];
+   if(q){m.setAttribute('cx',state.X(q.t));m.setAttribute('cy',g.Y(q.v));m.style.opacity=1}else m.style.opacity=0})})}
+function nearest(clientX){var svg=plot.querySelector('svg');if(!svg||!state)return -1;var r=svg.getBoundingClientRect();
+ var T=state.x0+(clientX-r.left-state.ML)/state.pw*(state.x1-state.x0),b=0;
+ state.targets.forEach(function(t,i){if(Math.abs(t-T)<Math.abs(state.targets[b]-T))b=i});return b}
+function table(picks){var box=root.querySelector('.cmp-tbl div'),rows={},keys=[];box.textContent='';
+ picks.forEach(function(x,c){x.in.forEach(function(q){if(!rows[q.p]){rows[q.p]={t:q.t,v:{}};keys.push(q.p)}rows[q.p].v[c]=fmt(x.s,q.v)})});
+ keys.sort(function(a,b){return rows[b].t-rows[a].t});
+ var t=document.createElement('table'),hr=t.createTHead().insertRow(),tb=t.createTBody();
+ ['Period'].concat(picks.map(function(x){return x.s.n})).forEach(function(h){var th=document.createElement('th');th.textContent=h;hr.appendChild(th)});
+ keys.forEach(function(p){var tr=tb.insertRow();tr.insertCell().textContent=full(p);picks.forEach(function(x,c){tr.insertCell().textContent=rows[p].v[c]||''})});
+ box.appendChild(t)}
+function sources(picks){var box=root.querySelector('.cmp-src'),seen={};box.textContent='';
+ picks.forEach(function(x){var p=document.createElement('p'),k=document.createElement('i');k.className='s'+x.c;p.appendChild(k);
+  p.appendChild(document.createTextNode(x.s.n+': '+x.s.b+'. '));
+  var a=document.createElement('a'),src=SRC[x.s.src];a.href=src.u;a.textContent=src.p+', '+src.t;p.appendChild(a);box.appendChild(p)})}
+var touchHeld=false;
+plot.addEventListener('pointermove',function(e){if(e.pointerType==='mouse'||touchHeld)readout(nearest(e.clientX))});
+plot.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'){touchHeld=true;readout(nearest(e.clientX))}});
+plot.addEventListener('pointerup',function(){touchHeld=false});
+plot.addEventListener('pointercancel',function(){touchHeld=false});
+plot.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')readout(-1)});
+document.addEventListener('pointerdown',function(e){if(state&&state.at>=0&&!plot.contains(e.target))readout(-1)});
+plot.addEventListener('focus',function(){read.setAttribute('aria-live','polite')});
+plot.addEventListener('blur',function(){read.setAttribute('aria-live','off')});read.setAttribute('aria-live','off');
+plot.addEventListener('keydown',function(e){if(!state)return;var n=state.targets.length,i=state.at;
+ if(e.key==='ArrowRight')i=i<0?n-1:Math.min(n-1,i+1);else if(e.key==='ArrowLeft')i=i<0?n-1:Math.max(0,i-1);
+ else if(e.key==='Home')i=0;else if(e.key==='End')i=n-1;else if(e.key==='Escape')i=-1;else return;e.preventDefault();readout(i)});
+if(typeof ResizeObserver==='function')new ResizeObserver(function(){if(plot.clientWidth&&plot.clientWidth!==width)draw()}).observe(plot);
+else addEventListener('resize',draw);
+// the section starts hidden behind its tab, so draw it once it is shown
+addEventListener('hashchange',function(){setTimeout(draw)});addEventListener('popstate',function(){setTimeout(draw)});
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('a[href="#compare"]'))setTimeout(draw)});
+draw()})();
