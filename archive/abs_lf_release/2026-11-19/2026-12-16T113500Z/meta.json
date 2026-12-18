@@ -1,0 +1,9 @@
+{
+  "source_id": "abs_lf_release",
+  "url": "https://www.abs.gov.au/statistics/labour/employment-and-unemployment/labour-force-australia/oct-2026",
+  "filename": "facts.txt",
+  "retrieved_at": "2026-12-16T11:35:00Z",
+  "vintage": "2026-11-19",
+  "method": "fetch_tool_transcript",
+  "sha256": "ec8b24c73a4419c7a33f4e18ee919628357e8434a3d1b0b1fd9700d6c535d8d5"
+}

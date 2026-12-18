@@ -1,0 +1,9 @@
+{
+  "source_id": "rba_statement",
+  "url": "https://www.rba.gov.au/media-releases/2026/mr-26-33.html",
+  "filename": "phrase_check.txt",
+  "retrieved_at": "2026-12-16T11:24:00Z",
+  "vintage": "2026-12-08",
+  "method": "fetch_tool_transcript",
+  "sha256": "2e7116dc7617354903f4eb8dc5c5c27f1d7530cf43c5a8c334d76fa7a90ab20a"
+}

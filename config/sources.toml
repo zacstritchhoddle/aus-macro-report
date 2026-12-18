@@ -1,0 +1,367 @@
+# Source registry. One entry per feed, API query or release page the report reads.
+# Every URL here was opened on 16 December 2026.
+#
+# kind:          abs_sdmx (ABS Data API), release_facts (figures read from an official release page),
+#                rba_cash_rate, rba_statement, rba_schedule, rss
+# update_signal: live (API or feed reports changes), dated (published next release date), page (page check only)
+
+[sources.abs_cpi_monthly_api]
+publisher = "ABS"
+title = "Consumer Price Index, monthly, all groups, annual change, Australia"
+kind = "abs_sdmx"
+dataflow = "CPI"
+key = "3.10001.10.50.M"
+start = "2025-04"
+url = "https://data.api.abs.gov.au/rest/data/ABS,CPI/3.10001.10.50.M?startPeriod=2025-04"
+unit = "percent, change on same month a year earlier"
+release_page = "abs_cpi_release"
+update_signal = "live"
+signal_detail = "ABS Data API updatedAfter parameter, from 11:30am Canberra time on release day"
+
+[sources.abs_cpi_quarterly_api]
+publisher = "ABS"
+title = "Consumer Price Index, quarterly, seasonally adjusted annual change: CPI (999901), trimmed mean (999902), weighted median (999903)"
+kind = "abs_sdmx"
+dataflow = "CPI_Q"
+key = "3.999901+999902+999903.20.50.Q"
+start = "2019-Q1"
+url = "https://data.api.abs.gov.au/rest/data/ABS,CPI_Q/3.999901+999902+999903.20.50.Q?startPeriod=2019-Q1"
+unit = "percent, change on same quarter a year earlier"
+release_page = "abs_cpi_release"
+update_signal = "live"
+signal_detail = "ABS Data API updatedAfter parameter"
+
+[sources.abs_lf_api]
+publisher = "ABS"
+title = "Labour Force, seasonally adjusted: participation rate (M12), unemployment rate (M13), employment to population ratio (M16)"
+kind = "abs_sdmx"
+dataflow = "LF"
+key = "M12+M13+M16.3.1599.20.AUS.M"
+start = "2023-01"
+url = "https://data.api.abs.gov.au/rest/data/ABS,LF/M12+M13+M16.3.1599.20.AUS.M?startPeriod=2023-01"
+unit = "percent of civilian population aged 15 and over"
+release_page = "abs_lf_release"
+update_signal = "live"
+signal_detail = "ABS Data API updatedAfter parameter"
+
+[sources.abs_cpi_release]
+publisher = "ABS"
+title = "Consumer Price Index, Australia, October 2026"
+kind = "release_facts"
+url = "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/consumer-price-index-australia/oct-2026"
+release_date = "2026-11-25"
+next_release = "2027-01-06"
+next_release_title = "Monthly CPI, November 2026"
+update_signal = "dated"
+
+[sources.abs_lf_release]
+publisher = "ABS"
+title = "Labour Force, Australia, October 2026"
+kind = "release_facts"
+url = "https://www.abs.gov.au/statistics/labour/employment-and-unemployment/labour-force-australia/oct-2026"
+release_date = "2026-11-19"
+next_release = "2026-12-17"
+next_release_title = "Labour Force, November 2026"
+update_signal = "dated"
+
+[sources.abs_lf_methodology]
+publisher = "ABS"
+title = "Labour Force, Australia methodology, October 2026"
+kind = "release_facts"
+url = "https://www.abs.gov.au/methodologies/labour-force-australia-methodology/oct-2026"
+release_date = "2026-11-19"
+update_signal = "dated"
+
+[sources.abs_wpi_release]
+publisher = "ABS"
+title = "Wage Price Index, Australia, September 2026"
+kind = "release_facts"
+url = "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/wage-price-index-australia/sep-2026"
+release_date = "2026-11-18"
+next_release = "2027-02-23"
+next_release_title = "Wage Price Index, December quarter 2026"
+update_signal = "dated"
+
+[sources.abs_na_release]
+publisher = "ABS"
+title = "Australian National Accounts: National Income, Expenditure and Product, September 2026, released 2 December 2026"
+kind = "release_facts"
+url = "https://www.abs.gov.au/statistics/economy/national-accounts/australian-national-accounts-national-income-expenditure-and-product/sep-2026"
+release_date = "2026-12-02"
+next_release = "2027-03-03"
+next_release_title = "National accounts, December quarter 2026"
+update_signal = "dated"
+
+[sources.rba_statement]
+publisher = "RBA"
+title = "Statement by the Monetary Policy Board: Monetary Policy Decision, 8 December 2026"
+kind = "rba_statement"
+url = "https://www.rba.gov.au/media-releases/2026/mr-26-33.html"
+release_date = "2026-12-08"
+update_signal = "live"
+signal_detail = "rba_media_rss"
+
+[sources.rba_cash_rate]
+publisher = "RBA"
+title = "Cash Rate Target, table of changes"
+kind = "rba_cash_rate"
+url = "https://www.rba.gov.au/statistics/cash-rate/"
+update_signal = "live"
+signal_detail = "rba_tables_rss"
+
+[sources.rba_smp_2026_nov]
+publisher = "RBA"
+title = "Statement on Monetary Policy, November 2026, Outlook, forecast table"
+kind = "release_facts"
+url = "https://www.rba.gov.au/publications/smp/2026/nov/outlook.html"
+release_date = "2026-11"
+update_signal = "live"
+signal_detail = "rba_media_rss"
+
+[sources.rba_schedules]
+publisher = "RBA"
+title = "Schedules and Events"
+kind = "rba_schedule"
+url = "https://www.rba.gov.au/schedules-events/"
+update_signal = "page"
+
+[sources.rba_board_schedule]
+publisher = "RBA"
+title = "Monetary Policy Board meeting schedules"
+kind = "rba_schedule"
+url = "https://www.rba.gov.au/schedules-events/board-meeting-schedules.html"
+update_signal = "page"
+
+[sources.rba_media_rss]
+publisher = "RBA"
+title = "RBA media releases RSS feed"
+kind = "rss"
+url = "https://www.rba.gov.au/rss/rss-cb-media-releases.xml"
+update_signal = "live"
+
+[sources.rba_tables_rss]
+publisher = "RBA"
+title = "RBA changes to statistical tables RSS feed"
+kind = "rss"
+url = "https://www.rba.gov.au/rss/rss-cb-changes-to-tables.xml"
+update_signal = "live"
+
+# Release calendar for "What to watch next". Dates read from the pages above on 16 December 2026.
+[sources.bis_cbpol]
+publisher = "BIS"
+title = "Bank for International Settlements data API, central bank policy rates, Australia, monthly, end of period (WS_CBPOL M.AU), sourced from the Reserve Bank of Australia"
+kind = "bis_csv"
+url = "https://stats.bis.org/api/v1/data/WS_CBPOL/M.AU?format=csv&startPeriod=2022-12"
+update_signal = "live"
+
+[sources.bis_xru_m]
+publisher = "BIS"
+title = "Australian dollars per US dollar, monthly average, Bank for International Settlements (WS_XRU M.AU.AUD.A)"
+kind = "bis_csv"
+url = "https://stats.bis.org/api/v1/data/WS_XRU/M.AU.AUD.A?format=csv&startPeriod=2024-01"
+update_signal = "live"
+
+[sources.bis_xru_d]
+publisher = "BIS"
+title = "Bank for International Settlements data API, Australian dollars per US dollar, daily (WS_XRU D.AU.AUD.A)"
+kind = "bis_csv"
+url = "https://stats.bis.org/api/v1/data/WS_XRU/D.AU.AUD.A?format=csv&startPeriod=2026-11-20"
+update_signal = "live"
+
+[[calendar]]
+date = "2026-12-17"
+title = "Labour Force, November"
+why = "Shows whether October's rise in unemployment holds or was survey noise."
+source = "abs_lf_release"
+
+[[calendar]]
+date = "2026-12-22"
+title = "Minutes of Monetary Policy Meeting, December"
+why = "The options the Board considered on 8 December and why it held the rate."
+source = "rba_schedules"
+
+[[calendar]]
+date = "2027-01-06"
+title = "Monthly CPI, November"
+why = "Whether annual inflation keeps climbing from 4.9%."
+source = "abs_cpi_release"
+
+[[calendar]]
+date = "2027-02-09"
+title = "Monetary Policy Board decision"
+why = "The first decision of 2027, at the end of the 8 and 9 February meeting."
+source = "rba_board_schedule"
+
+[[calendar]]
+date = "2027-02-23"
+title = "Wage Price Index, December quarter"
+why = "The next read on whether pay is catching up with prices. RBA minutes of the February meeting come out the same day."
+source = "abs_wpi_release"
+
+[[calendar]]
+date = "2027-03-03"
+title = "Australian National Accounts, December quarter"
+why = "Growth, income per person and household saving."
+source = "abs_na_release"
+
+# Definition pages, cited where a term is first explained. Opened 16 December 2026.
+[sources.rba_target_explainer]
+publisher = "RBA"
+title = "The Dual Mandate of Monetary Policy, explainer (inflation target of 2 to 3 per cent)"
+kind = "reference"
+url = "https://www.rba.gov.au/education/resources/explainers/dual-mandate-of-monetary-policy.html"
+update_signal = "page"
+
+[sources.abs_underlying_inflation]
+publisher = "ABS"
+title = "Underlying Inflation Measures: Explaining the Trimmed Mean and Weighted Median"
+kind = "reference"
+url = "https://www.abs.gov.au/statistics/research/underlying-inflation-measures-explaining-trimmed-mean-and-weighted-median"
+update_signal = "page"
+
+[sources.abs_lf_framework]
+publisher = "ABS"
+title = "Labour Statistics: Concepts, Sources and Methods, 2023, The labour force framework"
+kind = "reference"
+url = "https://www.abs.gov.au/statistics/detailed-methodology-information/concepts-sources-methods/labour-statistics-concepts-sources-and-methods/2023/concepts-and-sources/labour-force-framework"
+update_signal = "page"
+
+[sources.abs_time_series_terms]
+publisher = "ABS"
+title = "Statistical Language, Time Series Data (seasonally adjusted and trend)"
+kind = "reference"
+url = "https://www.abs.gov.au/websitedbs/D3310114.nsf/home/statistical+language+-+time+series+data"
+update_signal = "page"
+
+[sources.abs_real_income]
+publisher = "ABS"
+title = "Australian System of National Accounts: Concepts, Sources and Methods, 2020-21, Real income measures"
+kind = "reference"
+url = "https://www.abs.gov.au/statistics/detailed-methodology-information/concepts-sources-methods/australian-system-national-accounts-concepts-sources-and-methods/2020-21/chapter-20-analytical-measures/real-income-measures"
+update_signal = "page"
+
+[sources.abs_na_glossary]
+publisher = "ABS"
+title = "Australian System of National Accounts: Concepts, Sources and Methods, 2020-21, Glossary"
+kind = "reference"
+url = "https://www.abs.gov.au/statistics/detailed-methodology-information/concepts-sources-methods/australian-system-national-accounts-concepts-sources-and-methods/2020-21/glossary"
+update_signal = "page"
+
+# Sources for the borrowing, world and Treasury sections. Every URL opened on 16 December 2026.
+# The RBA statistical table files (F5, F6, D1, F11) are not parsed yet, so these sections use the
+# latest figures published on the release pages.
+
+[sources.rba_lending_rates]
+publisher = "RBA"
+title = "Lenders' Interest Rates, Housing Lending Rates (Table F6), October 2026"
+kind = "release_facts"
+url = "https://www.rba.gov.au/statistics/interest-rates/"
+update_signal = "dated"
+signal_detail = "RBA schedule of releases"
+
+[sources.rba_fin_agg]
+publisher = "RBA"
+title = "Financial Aggregates, October 2026, released 30 November 2026"
+kind = "release_facts"
+url = "https://www.rba.gov.au/statistics/frequency/fin-agg/2026/fin-agg-1026.html"
+release_date = "2026-11-30"
+update_signal = "dated"
+signal_detail = "Next release Monday 21 December 2026, 11.30 am (RBA schedule of releases)"
+
+[sources.abs_lending_release]
+publisher = "ABS"
+title = "Lending Indicators, September quarter 2026, released 11 November 2026"
+kind = "release_facts"
+url = "https://www.abs.gov.au/statistics/economy/finance/lending-indicators/latest-release"
+release_date = "2026-11-11"
+update_signal = "dated"
+
+[sources.abs_itgs_release]
+publisher = "ABS"
+title = "International Trade in Goods, October 2026, released 3 December 2026"
+kind = "release_facts"
+url = "https://www.abs.gov.au/statistics/economy/international-trade/international-trade-goods/latest-release"
+release_date = "2026-12-03"
+update_signal = "dated"
+
+[sources.abs_itgs_api]
+publisher = "ABS"
+title = "International Trade in Goods, balance on goods, seasonally adjusted, current prices, $ million (ITGS M1.170.20.AUS.M)"
+kind = "abs_csv"
+dataflow = "ITGS"
+key = "M1.170.20.AUS.M"
+start = "2024-01"
+url = "https://data.api.abs.gov.au/rest/data/ABS,ITGS/M1.170.20.AUS.M?startPeriod=2024-01&format=jsondata"
+release_page = "abs_itgs_release"
+update_signal = "live"
+
+[sources.abs_bop_release]
+publisher = "ABS"
+title = "Balance of Payments and International Investment Position, Australia, September 2026, released 1 December 2026"
+kind = "release_facts"
+url = "https://www.abs.gov.au/statistics/economy/international-trade/balance-payments-and-international-investment-position-australia/latest-release"
+release_date = "2026-12-01"
+update_signal = "dated"
+
+[sources.abs_bop_api]
+publisher = "ABS"
+title = "Balance of Payments, current account, seasonally adjusted, current prices, $ million (BOP 1.100.20.Q)"
+kind = "abs_csv"
+dataflow = "BOP"
+key = "1.100.20.Q"
+start = "2023-Q1"
+url = "https://data.api.abs.gov.au/rest/data/ABS,BOP/1.100.20.Q?startPeriod=2023-Q1&format=jsondata"
+release_page = "abs_bop_release"
+update_signal = "live"
+
+[sources.rba_exchange_rates]
+publisher = "RBA"
+title = "Exchange Rates, daily at 4 pm Eastern Australian time"
+kind = "release_facts"
+url = "https://www.rba.gov.au/statistics/frequency/exchange-rates.html"
+update_signal = "live"
+signal_detail = "RBA exchange rates RSS feed"
+feed = "https://www.rba.gov.au/rss/rss-cb-exchange-rates.xml"
+
+[sources.treasury_myefo]
+publisher = "Treasury"
+title = "Mid-Year Economic and Fiscal Outlook 2026-27, released 11 December 2026"
+kind = "release_facts"
+url = "https://budget.gov.au/content/myefo/index.htm"
+release_date = "2026-12-11"
+update_signal = "page"
+part1 = "https://budget.gov.au/content/myefo/download/01_Part_1.pdf"
+part2 = "https://budget.gov.au/content/myefo/download/02_Part_2.pdf"
+part3 = "https://budget.gov.au/content/myefo/download/03_Part_3.pdf"
+
+[sources.treasury_budget_bp1]
+publisher = "Treasury"
+title = "Budget 2026-27, Budget Paper No. 1, Budget Strategy and Outlook, 12 May 2026"
+kind = "release_facts"
+url = "https://budget.gov.au/content/bp1/download/bp1_2026-27.pdf"
+release_date = "2026-05-12"
+update_signal = "page"
+
+[[calendar]]
+date = "2026-12-21"
+title = "RBA Financial Aggregates, November"
+why = "Whether housing and business credit keep growing despite higher rates."
+source = "rba_fin_agg"
+
+[[calendar]]
+date = "2027-01-11"
+title = "International Trade in Goods, November"
+why = "Whether the goods surplus keeps shrinking and fuel imports keep rising."
+source = "abs_itgs_release"
+
+[[calendar]]
+date = "2027-02-10"
+title = "Lending Indicators, December quarter"
+why = "Whether new home lending keeps falling after the September quarter drop."
+source = "abs_lending_release"
+
+[[calendar]]
+date = "2027-03-02"
+title = "Balance of Payments, December quarter"
+why = "The next read on the current account deficit."
+source = "abs_bop_release"

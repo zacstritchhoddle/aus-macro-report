@@ -1,0 +1,3 @@
+unemployment_dec2026=4.7
+cpi_dec2027=2.7
+trimmed_mean_dec2027=2.9

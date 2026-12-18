@@ -1,0 +1,6 @@
+employment_change=-43500
+employment_ci_low=-109500
+employment_ci_high=22500
+unemployment_rate_change=0.1
+unemployment_rate_ci_low=-0.1
+unemployment_rate_ci_high=0.3

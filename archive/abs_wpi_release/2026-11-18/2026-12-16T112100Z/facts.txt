@@ -1,0 +1,16 @@
+annual_Sep2023=4.0
+annual_Dec2023=4.3
+annual_Mar2024=4.0
+annual_Jun2024=4.1
+annual_Sep2024=3.5
+annual_Dec2024=3.2
+annual_Mar2025=3.5
+annual_Jun2025=3.4
+annual_Sep2025=3.4
+annual_Dec2025=3.5
+annual_Mar2026=3.3
+annual_Jun2026=3.2
+annual_Sep2026=3.5
+award_increase_percent=4.75
+release_date=18/11/2026
+next_release_date=23/02/2027

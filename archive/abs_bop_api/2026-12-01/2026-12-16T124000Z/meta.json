@@ -1,0 +1,9 @@
+{
+  "source_id": "abs_bop_api",
+  "url": "https://data.api.abs.gov.au/rest/data/ABS,BOP/1.100.20.Q?startPeriod=2023-Q1&format=jsondata",
+  "filename": "series.csv",
+  "retrieved_at": "2026-12-16T12:40:00Z",
+  "vintage": "2026-12-01",
+  "method": "fetch_tool_transcript",
+  "sha256": "1d640385fe713269886da2b5eadb63d86266c6618f418294891e62430505628f"
+}

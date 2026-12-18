@@ -1,0 +1,9 @@
+{
+  "source_id": "abs_wpi_release",
+  "url": "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/wage-price-index-australia/sep-2026",
+  "filename": "facts.txt",
+  "retrieved_at": "2026-12-16T11:21:00Z",
+  "vintage": "2026-11-18",
+  "method": "fetch_tool_transcript",
+  "sha256": "6d7146392877d2edb87b997b70eb6383234b1f34939be6cd487d1681de79bf4a"
+}

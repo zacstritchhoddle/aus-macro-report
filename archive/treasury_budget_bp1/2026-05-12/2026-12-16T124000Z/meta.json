@@ -1,0 +1,9 @@
+{
+  "source_id": "treasury_budget_bp1",
+  "url": "https://budget.gov.au/content/bp1/download/bp1_2026-27.pdf",
+  "filename": "facts.txt",
+  "retrieved_at": "2026-12-16T12:40:00Z",
+  "vintage": "2026-05-12",
+  "method": "fetch_tool_transcript",
+  "sha256": "a83d946d3fab87756b2f2b0dc37bdf3545595f2577ffa72f251b96f03d6d183a"
+}

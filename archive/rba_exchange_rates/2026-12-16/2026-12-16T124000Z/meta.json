@@ -1,0 +1,9 @@
+{
+  "source_id": "rba_exchange_rates",
+  "url": "https://www.rba.gov.au/statistics/frequency/exchange-rates.html",
+  "filename": "facts.txt",
+  "retrieved_at": "2026-12-16T12:40:00Z",
+  "vintage": "2026-12-16",
+  "method": "fetch_tool_transcript",
+  "sha256": "21f762b65aa51eba2d593e09df61e306f06685b921f867031f040c06fa672a5f"
+}

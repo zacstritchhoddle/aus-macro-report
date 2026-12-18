@@ -1,0 +1,9 @@
+{
+  "source_id": "bis_cbpol",
+  "url": "https://stats.bis.org/api/v1/data/WS_CBPOL/M.AU?format=csv&startPeriod=2022-12",
+  "filename": "series.csv",
+  "retrieved_at": "2026-12-16T12:40:00Z",
+  "vintage": "2026-11",
+  "method": "fetch_tool_transcript",
+  "sha256": "9f9915edb7150a1f8022bf55da90664836c8818d147b66b37fb67d876098850a"
+}

@@ -1,0 +1,9 @@
+{
+  "source_id": "rba_cash_rate",
+  "url": "https://www.rba.gov.au/statistics/cash-rate/",
+  "filename": "table.csv",
+  "retrieved_at": "2026-12-16T11:21:00Z",
+  "vintage": "2026-12-08",
+  "method": "fetch_tool_transcript",
+  "sha256": "55c4874ebd2f28fbe847c9bd217acd16e150b508165b8b633f91c8da33663eb9"
+}

@@ -1,0 +1,9 @@
+cbpol_url=https://stats.bis.org/api/v1/data/WS_CBPOL/M.AU?format=csv&startPeriod=2022-12
+cbpol_title=Central bank policy rates - Australia - Monthly - End of period
+cbpol_source_ref=Reserve Bank of Australia
+xru_m_url=https://stats.bis.org/api/v1/data/WS_XRU/M.AU.AUD.A?format=csv&startPeriod=2024-01
+xru_m_title=Exchange rates against USD Australia - Australian dollar - Monthly - Average of observations through period
+xru_m_unit=Australian dollars per US dollar
+xru_d_url=https://stats.bis.org/api/v1/data/WS_XRU/D.AU.AUD.A?format=csv&startPeriod=2026-11-20
+xru_d_title=Exchange rates against USD Australia - Australian dollar - Daily - Average of observations through period
+retrieved=2026-12-16T12:40:00Z

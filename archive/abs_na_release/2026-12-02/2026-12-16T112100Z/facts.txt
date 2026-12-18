@@ -1,0 +1,10 @@
+gdp_through_year=1.9
+gdp_per_capita_through_year=0.5
+rnndi_per_capita_through_year=0.1
+hours_worked_quarter_change=-0.6
+household_saving_ratio_sep2026=5.1
+household_saving_ratio_dec2025=6.5
+private_business_investment_quarter_change=6.6
+private_business_investment_through_year=14.2
+release_date=02/12/2026
+next_release_date=3/03/2027

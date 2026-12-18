@@ -1,0 +1,9 @@
+{
+  "source_id": "rba_fin_agg",
+  "url": "https://www.rba.gov.au/statistics/frequency/fin-agg/2026/fin-agg-1026.html",
+  "filename": "facts.txt",
+  "retrieved_at": "2026-12-16T13:20:00Z",
+  "vintage": "2026-11-30",
+  "method": "fetch_tool_transcript",
+  "sha256": "fd6042c37cfa4c39138aa83fd36eb62a597fe73f7057b2b0b85cdacc2212b956"
+}
