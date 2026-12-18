@@ -1,0 +1,306 @@
+{
+ "labels": {
+  "DATA_ITEM": {
+   "GFC_PBI": "Gross fixed capital formation - Total private business investment"
+  },
+  "FREQ": {
+   "Q": "Quarterly"
+  },
+  "MEASURE": {
+   "VCH": "Chain volume measures"
+  },
+  "REGION": {
+   "AUS": "Australia"
+  },
+  "SECTOR": {
+   "PSS": "Private"
+  },
+  "TSEST": {
+   "20": "Seasonally Adjusted"
+  },
+  "UNIT_MEASURE": {
+   "AUD": "Australian Dollars"
+  },
+  "UNIT_MULT": {
+   "6": "Millions"
+  }
+ },
+ "rows": [
+  {
+   "DATA_ITEM": "GFC_PBI",
+   "FREQ": "Q",
+   "MEASURE": "VCH",
+   "OBS_VALUE": "70599",
+   "REGION": "AUS",
+   "SECTOR": "PSS",
+   "TIME_PERIOD": "2021-Q1",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "6"
+  },
+  {
+   "DATA_ITEM": "GFC_PBI",
+   "FREQ": "Q",
+   "MEASURE": "VCH",
+   "OBS_VALUE": "71613",
+   "REGION": "AUS",
+   "SECTOR": "PSS",
+   "TIME_PERIOD": "2021-Q2",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "6"
+  },
+  {
+   "DATA_ITEM": "GFC_PBI",
+   "FREQ": "Q",
+   "MEASURE": "VCH",
+   "OBS_VALUE": "71835",
+   "REGION": "AUS",
+   "SECTOR": "PSS",
+   "TIME_PERIOD": "2021-Q3",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "6"
+  },
+  {
+   "DATA_ITEM": "GFC_PBI",
+   "FREQ": "Q",
+   "MEASURE": "VCH",
+   "OBS_VALUE": "73175",
+   "REGION": "AUS",
+   "SECTOR": "PSS",
+   "TIME_PERIOD": "2021-Q4",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "6"
+  },
+  {
+   "DATA_ITEM": "GFC_PBI",
+   "FREQ": "Q",
+   "MEASURE": "VCH",
+   "OBS_VALUE": "73811",
+   "REGION": "AUS",
+   "SECTOR": "PSS",
+   "TIME_PERIOD": "2022-Q1",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "6"
+  },
+  {
+   "DATA_ITEM": "GFC_PBI",
+   "FREQ": "Q",
+   "MEASURE": "VCH",
+   "OBS_VALUE": "75211",
+   "REGION": "AUS",
+   "SECTOR": "PSS",
+   "TIME_PERIOD": "2022-Q2",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "6"
+  },
+  {
+   "DATA_ITEM": "GFC_PBI",
+   "FREQ": "Q",
+   "MEASURE": "VCH",
+   "OBS_VALUE": "76655",
+   "REGION": "AUS",
+   "SECTOR": "PSS",
+   "TIME_PERIOD": "2022-Q3",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "6"
+  },
+  {
+   "DATA_ITEM": "GFC_PBI",
+   "FREQ": "Q",
+   "MEASURE": "VCH",
+   "OBS_VALUE": "76652",
+   "REGION": "AUS",
+   "SECTOR": "PSS",
+   "TIME_PERIOD": "2022-Q4",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "6"
+  },
+  {
+   "DATA_ITEM": "GFC_PBI",
+   "FREQ": "Q",
+   "MEASURE": "VCH",
+   "OBS_VALUE": "79074",
+   "REGION": "AUS",
+   "SECTOR": "PSS",
+   "TIME_PERIOD": "2023-Q1",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "6"
+  },
+  {
+   "DATA_ITEM": "GFC_PBI",
+   "FREQ": "Q",
+   "MEASURE": "VCH",
+   "OBS_VALUE": "80954",
+   "REGION": "AUS",
+   "SECTOR": "PSS",
+   "TIME_PERIOD": "2023-Q2",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "6"
+  },
+  {
+   "DATA_ITEM": "GFC_PBI",
+   "FREQ": "Q",
+   "MEASURE": "VCH",
+   "OBS_VALUE": "80516",
+   "REGION": "AUS",
+   "SECTOR": "PSS",
+   "TIME_PERIOD": "2023-Q3",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "6"
+  },
+  {
+   "DATA_ITEM": "GFC_PBI",
+   "FREQ": "Q",
+   "MEASURE": "VCH",
+   "OBS_VALUE": "82078",
+   "REGION": "AUS",
+   "SECTOR": "PSS",
+   "TIME_PERIOD": "2023-Q4",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "6"
+  },
+  {
+   "DATA_ITEM": "GFC_PBI",
+   "FREQ": "Q",
+   "MEASURE": "VCH",
+   "OBS_VALUE": "81513",
+   "REGION": "AUS",
+   "SECTOR": "PSS",
+   "TIME_PERIOD": "2024-Q1",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "6"
+  },
+  {
+   "DATA_ITEM": "GFC_PBI",
+   "FREQ": "Q",
+   "MEASURE": "VCH",
+   "OBS_VALUE": "81763",
+   "REGION": "AUS",
+   "SECTOR": "PSS",
+   "TIME_PERIOD": "2024-Q2",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "6"
+  },
+  {
+   "DATA_ITEM": "GFC_PBI",
+   "FREQ": "Q",
+   "MEASURE": "VCH",
+   "OBS_VALUE": "81182",
+   "REGION": "AUS",
+   "SECTOR": "PSS",
+   "TIME_PERIOD": "2024-Q3",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "6"
+  },
+  {
+   "DATA_ITEM": "GFC_PBI",
+   "FREQ": "Q",
+   "MEASURE": "VCH",
+   "OBS_VALUE": "82199",
+   "REGION": "AUS",
+   "SECTOR": "PSS",
+   "TIME_PERIOD": "2024-Q4",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "6"
+  },
+  {
+   "DATA_ITEM": "GFC_PBI",
+   "FREQ": "Q",
+   "MEASURE": "VCH",
+   "OBS_VALUE": "82840",
+   "REGION": "AUS",
+   "SECTOR": "PSS",
+   "TIME_PERIOD": "2025-Q1",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "6"
+  },
+  {
+   "DATA_ITEM": "GFC_PBI",
+   "FREQ": "Q",
+   "MEASURE": "VCH",
+   "OBS_VALUE": "83295",
+   "REGION": "AUS",
+   "SECTOR": "PSS",
+   "TIME_PERIOD": "2025-Q2",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "6"
+  },
+  {
+   "DATA_ITEM": "GFC_PBI",
+   "FREQ": "Q",
+   "MEASURE": "VCH",
+   "OBS_VALUE": "86387",
+   "REGION": "AUS",
+   "SECTOR": "PSS",
+   "TIME_PERIOD": "2025-Q3",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "6"
+  },
+  {
+   "DATA_ITEM": "GFC_PBI",
+   "FREQ": "Q",
+   "MEASURE": "VCH",
+   "OBS_VALUE": "86869",
+   "REGION": "AUS",
+   "SECTOR": "PSS",
+   "TIME_PERIOD": "2025-Q4",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "6"
+  },
+  {
+   "DATA_ITEM": "GFC_PBI",
+   "FREQ": "Q",
+   "MEASURE": "VCH",
+   "OBS_VALUE": "92722",
+   "REGION": "AUS",
+   "SECTOR": "PSS",
+   "TIME_PERIOD": "2026-Q1",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "6"
+  },
+  {
+   "DATA_ITEM": "GFC_PBI",
+   "FREQ": "Q",
+   "MEASURE": "VCH",
+   "OBS_VALUE": "92536",
+   "REGION": "AUS",
+   "SECTOR": "PSS",
+   "TIME_PERIOD": "2026-Q2",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "6"
+  },
+  {
+   "DATA_ITEM": "GFC_PBI",
+   "FREQ": "Q",
+   "MEASURE": "VCH",
+   "OBS_VALUE": "98614",
+   "REGION": "AUS",
+   "SECTOR": "PSS",
+   "TIME_PERIOD": "2026-Q3",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "6"
+  }
+ ]
+}

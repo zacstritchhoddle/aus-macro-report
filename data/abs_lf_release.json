@@ -1,0 +1,60 @@
+{
+ "commentary": [
+  {
+   "heading": "Main features",
+   "section": "Main features",
+   "text": "Estimates of changes throughout this release are calculated using un-rounded level estimates and may be different from, but are more accurate than, movements obtained from the rounded level estimates."
+  },
+  {
+   "heading": "Employment",
+   "section": "Employment",
+   "text": "In November 2026, employment increased by 17,900 people (0.1%) to 14,731,100 people in seasonally adjusted terms. Full-time employment decreased by 41,800 to 10,165,500 people, and part-time employment increased by 59,700 to 4,565,600 people."
+  },
+  {
+   "heading": "Employment-to-population ratio",
+   "section": "Employment",
+   "text": "In November 2026, the employment-to-population ratio remained at 63.3% in seasonally adjusted terms. The employment-to-population ratio decreased by 0.1pts to 66.6% for males, and increased by 0.1pts to 60.1% for females."
+  },
+  {
+   "heading": "Unemployment",
+   "section": "Unemployment",
+   "text": "In November 2026, the unemployment rate marginally decreased to 4.8% in seasonally adjusted terms, with the number of unemployed people decreasing by 4,200 to 747,800 people. The unemployment rate increased by 0.1pts to 5.1% for males and decreased by 0.2pts to 4.5% for females. The youth unemployment rate marginally decreased to 11.2%."
+  },
+  {
+   "heading": "Underemployment",
+   "section": "Underemployment",
+   "text": "In November 2026, the underemployment rate increased by 0.1pts to 6.3% and the underutilisation rate remained at 11.1% in seasonally adjusted terms."
+  },
+  {
+   "heading": "Participation",
+   "section": "Participation",
+   "text": "In November 2026, the participation rate remained at 66.5% in seasonally adjusted terms. The participation rate remained at 70.2% for males and remained at 63.0% for females."
+  },
+  {
+   "heading": "Hours worked",
+   "section": "Hours worked",
+   "text": "In November 2026, monthly hours worked in all jobs decreased by 4.8 million hours to 1,997 million hours in seasonally adjusted terms."
+  },
+  {
+   "heading": "Hours worked",
+   "section": "Hours worked",
+   "text": "In seasonally adjusted terms, monthly hours worked in all jobs decreased by 0.2%, while there was a 0.1% increase in employment."
+  }
+ ],
+ "frequency": "monthly",
+ "key_statistics": [
+  "In seasonally adjusted terms, in November 2026: the employment-to-population ratio remained at 63.3%.",
+  "In seasonally adjusted terms, in November 2026: the unemployment rate marginally decreased to 4.8%.",
+  "In trend terms, in November 2026: the employment-to-population ratio remained at 63.5%.",
+  "In trend terms, in November 2026: the unemployment rate remained at 4.8%."
+ ],
+ "methodology_url": "https://www.abs.gov.au/methodologies/labour-force-australia-methodology/nov-2026",
+ "next_release_date": "2027-01-21",
+ "next_release_title": "Labour Force, Australia, December 2026",
+ "period": "2026-11",
+ "reference_period": "November 2026",
+ "reference_period_text": "November 2026",
+ "release_date": "2026-12-17",
+ "title": "Labour Force, Australia",
+ "url": "https://www.abs.gov.au/statistics/labour/employment-and-unemployment/labour-force-australia/latest-release"
+}

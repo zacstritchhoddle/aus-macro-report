@@ -1,0 +1,405 @@
+{
+ "labels": {
+  "FREQ": {
+   "M": "Monthly"
+  },
+  "INDEX": {
+   "999902": "Trimmed Mean",
+   "999903": "Weighted Median"
+  },
+  "MEASURE": {
+   "3": "Percentage change from previous year"
+  },
+  "REGION": {
+   "50": "Australia"
+  },
+  "TSEST": {
+   "20": "Seasonally Adjusted"
+  },
+  "UNIT_MEASURE": {
+   "PCT": "Percent"
+  }
+ },
+ "rows": [
+  {
+   "FREQ": "M",
+   "INDEX": "999902",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.2",
+   "REGION": "50",
+   "TIME_PERIOD": "2025-04",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999902",
+   "MEASURE": "3",
+   "OBS_VALUE": "3",
+   "REGION": "50",
+   "TIME_PERIOD": "2025-05",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999902",
+   "MEASURE": "3",
+   "OBS_VALUE": "2.8",
+   "REGION": "50",
+   "TIME_PERIOD": "2025-06",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999902",
+   "MEASURE": "3",
+   "OBS_VALUE": "3",
+   "REGION": "50",
+   "TIME_PERIOD": "2025-07",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999902",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.1",
+   "REGION": "50",
+   "TIME_PERIOD": "2025-08",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999902",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.2",
+   "REGION": "50",
+   "TIME_PERIOD": "2025-09",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999902",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.3",
+   "REGION": "50",
+   "TIME_PERIOD": "2025-10",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999902",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.2",
+   "REGION": "50",
+   "TIME_PERIOD": "2025-11",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999902",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.3",
+   "REGION": "50",
+   "TIME_PERIOD": "2025-12",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999902",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.3",
+   "REGION": "50",
+   "TIME_PERIOD": "2026-01",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999902",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.3",
+   "REGION": "50",
+   "TIME_PERIOD": "2026-02",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999902",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.3",
+   "REGION": "50",
+   "TIME_PERIOD": "2026-03",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999902",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.4",
+   "REGION": "50",
+   "TIME_PERIOD": "2026-04",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999902",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.5",
+   "REGION": "50",
+   "TIME_PERIOD": "2026-05",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999902",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.6",
+   "REGION": "50",
+   "TIME_PERIOD": "2026-06",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999902",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.6",
+   "REGION": "50",
+   "TIME_PERIOD": "2026-07",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999902",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.6",
+   "REGION": "50",
+   "TIME_PERIOD": "2026-08",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999902",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.6",
+   "REGION": "50",
+   "TIME_PERIOD": "2026-09",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999902",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.8",
+   "REGION": "50",
+   "TIME_PERIOD": "2026-10",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999903",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.5",
+   "REGION": "50",
+   "TIME_PERIOD": "2025-04",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999903",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.4",
+   "REGION": "50",
+   "TIME_PERIOD": "2025-05",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999903",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.1",
+   "REGION": "50",
+   "TIME_PERIOD": "2025-06",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999903",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.2",
+   "REGION": "50",
+   "TIME_PERIOD": "2025-07",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999903",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.2",
+   "REGION": "50",
+   "TIME_PERIOD": "2025-08",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999903",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.4",
+   "REGION": "50",
+   "TIME_PERIOD": "2025-09",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999903",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.4",
+   "REGION": "50",
+   "TIME_PERIOD": "2025-10",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999903",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.4",
+   "REGION": "50",
+   "TIME_PERIOD": "2025-11",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999903",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.4",
+   "REGION": "50",
+   "TIME_PERIOD": "2025-12",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999903",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.5",
+   "REGION": "50",
+   "TIME_PERIOD": "2026-01",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999903",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.3",
+   "REGION": "50",
+   "TIME_PERIOD": "2026-02",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999903",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.3",
+   "REGION": "50",
+   "TIME_PERIOD": "2026-03",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999903",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.3",
+   "REGION": "50",
+   "TIME_PERIOD": "2026-04",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999903",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.5",
+   "REGION": "50",
+   "TIME_PERIOD": "2026-05",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999903",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.6",
+   "REGION": "50",
+   "TIME_PERIOD": "2026-06",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999903",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.6",
+   "REGION": "50",
+   "TIME_PERIOD": "2026-07",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999903",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.5",
+   "REGION": "50",
+   "TIME_PERIOD": "2026-08",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999903",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.4",
+   "REGION": "50",
+   "TIME_PERIOD": "2026-09",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  },
+  {
+   "FREQ": "M",
+   "INDEX": "999903",
+   "MEASURE": "3",
+   "OBS_VALUE": "3.4",
+   "REGION": "50",
+   "TIME_PERIOD": "2026-10",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PCT"
+  }
+ ]
+}
