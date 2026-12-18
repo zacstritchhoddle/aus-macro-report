@@ -160,12 +160,24 @@ def _treasury(src: Source, get: Get, f: Fetched) -> object:
             "sentences": forecasts.treasury_sentences(text) if src.get("sentences") else []}
 
 
+def _methodology_url(src: Source, get: Get, f: Fetched) -> str:
+    """The dated methodology page that the matching release page links to."""
+    release = _text(f.get(get, registry.load()[src.get("release")].url))
+    base = src.url.rsplit("/", 1)[0]
+    path = base.split("abs.gov.au", 1)[1]
+    link = re.search(r'href="([^"#]*%s/[^"#/]+)"' % re.escape(path), release)
+    if not link:
+        raise ValueError(f"no methodology link on the {src.get('release')} page")
+    return urljoin(src.url, link.group(1))
+
+
 def _glossary(src: Source, get: Get, f: Fetched) -> object:
-    page = _text(f.get(get, src.url))
+    url = _methodology_url(src, get, f) if src.get("release") else src.url
+    page = _text(f.get(get, url))
     entries = glossary.rba(page) if src.get("format") == "rba" else glossary.abs_headings(page)
     if not entries:
-        raise ValueError(f"no glossary entries on {src.url}")
-    return entries
+        raise ValueError(f"no glossary entries on {url}")
+    return {"url": url, "entries": entries}
 
 
 HANDLERS: dict[str, Callable[[Source, Get, Fetched], object]] = {

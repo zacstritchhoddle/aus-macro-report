@@ -254,7 +254,8 @@ kind = "treasury_index"
 url = "https://budget.gov.au/content/bp1/index.htm"
 document = "bp1"
 
-# Glossaries. Each term's definition is read from the issuing body's own glossary.
+# Glossaries. Each term's definition is read from the issuing body's own glossary. An ABS methodology
+# is published under a dated address, so it is found through the link on the matching release page.
 [sources.rba_glossary]
 publisher = "RBA"
 title = "Glossary"
@@ -275,6 +276,7 @@ title = "Labour Force, Australia methodology, Glossary"
 kind = "glossary"
 format = "abs"
 url = "https://www.abs.gov.au/methodologies/labour-force-australia-methodology/latest-release"
+release = "abs_lf_release"
 
 [sources.abs_wpi_glossary]
 publisher = "ABS"
@@ -282,6 +284,7 @@ title = "Wage Price Index, Australia methodology, Glossary"
 kind = "glossary"
 format = "abs"
 url = "https://www.abs.gov.au/methodologies/wage-price-index-australia-methodology/latest-release"
+release = "abs_wpi_release"
 
 [sources.abs_na_glossary]
 publisher = "ABS"
@@ -289,6 +292,7 @@ title = "Australian National Accounts: National Income, Expenditure and Product 
 kind = "glossary"
 format = "abs"
 url = "https://www.abs.gov.au/methodologies/australian-national-accounts-national-income-expenditure-and-product-methodology/latest-release"
+release = "abs_na_release"
 
 [sources.abs_bop_glossary]
 publisher = "ABS"
@@ -296,6 +300,7 @@ title = "Balance of Payments and International Investment Position, Australia me
 kind = "glossary"
 format = "abs"
 url = "https://www.abs.gov.au/methodologies/balance-payments-and-international-investment-position-australia-methodology/latest-release"
+release = "abs_bop_release"
 
 [sources.abs_lending_glossary]
 publisher = "ABS"
@@ -303,3 +308,4 @@ title = "Lending Indicators methodology, Glossary"
 kind = "glossary"
 format = "abs"
 url = "https://www.abs.gov.au/methodologies/lending-indicators-methodology/latest-release"
+release = "abs_lending_release"

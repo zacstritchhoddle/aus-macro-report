@@ -1,0 +1,206 @@
+"""Plain-language sentences generated from the data.
+
+Each section of the report opens with what changed in the latest release: which way, by how much, and what that
+means, before the level and the longer view. Every number, period and judgement word is computed here from the
+series themselves, so the words change when the data do.
+"""
+from __future__ import annotations
+
+import datetime as dt
+
+from . import meanings
+from .data import Data, Series, freq, shift
+from .fmt import MONTH, MINUS
+
+# How a change compares with the series' own typical period to period change.
+SMALL, LARGE = 0.6, 2.0
+
+
+# ------------------------------------------------------------------ numbers and periods
+
+def num(v: float, dp: int = 1) -> str:
+    s = f"{abs(v):,.{dp}f}"
+    return (MINUS if v < 0 and float(s.replace(",", "")) != 0 else "") + s
+
+
+def pct(v: float, dp: int = 1) -> str:
+    return num(v, dp) + "%"
+
+
+def money(v_millions: float) -> str:
+    """Millions of dollars as $x.x billion (or $x million under a billion), with no sign."""
+    v = abs(v_millions)
+    return f"${v / 1000:,.1f} billion" if v >= 1000 else f"${v:,.0f} million"
+
+
+def people(v: float) -> str:
+    v = abs(v)
+    if v >= 1e6:
+        return f"{v / 1e6:.2f} million"
+    return f"{round(v, -2):,.0f}"
+
+
+def value(s: Series, v: float) -> str:
+    if s.unit == "%":
+        return pct(v, s.decimals)
+    if s.unit == "$m":
+        return money(v)
+    if s.unit == "persons":
+        return people(v)
+    if s.unit == "rate":
+        return f"US{num(v, 2)}" if False else f"US${v:.2f}"
+    return num(v, s.decimals)
+
+
+def period(p: str, year: bool = True) -> str:
+    """2026-10 is October 2026, 2026-Q3 the September quarter 2026, 2026-12-17 is 17 December 2026."""
+    if "-Q" in p:
+        y, q = p.split("-Q")
+        return f"the {MONTH[int(q) * 3 - 1]} quarter" + (f" {y}" if year else "")
+    if len(p) == 7:
+        return MONTH[int(p[5:]) - 1] + (f" {p[:4]}" if year else "")
+    d = dt.date.fromisoformat(p)
+    return f"{d.day} {MONTH[d.month - 1]}" + (f" {d.year}" if year else "")
+
+
+def day(d: str, year: bool = True) -> str:
+    x = dt.date.fromisoformat(d)
+    return f"{x.day} {MONTH[x.month - 1]}" + (f" {x.year}" if year else "")
+
+
+def weekday(d: str) -> str:
+    x = dt.date.fromisoformat(d)
+    return f"{x:%A} {x.day} {MONTH[x.month - 1]} {x.year}"
+
+
+def pair(a: str, b: str) -> tuple[str, str]:
+    """Labels for two periods, naming the year once when both fall in the same year."""
+    same = a[:4] == b[:4]
+    return period(a, year=not same), period(b)
+
+
+def count_word(n: int) -> str:
+    words = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
+    return words[n] if 0 <= n < len(words) else str(n)
+
+
+def times(n: int) -> str:
+    return {1: "once", 2: "twice"}.get(n, f"{count_word(n)} times")
+
+
+# ------------------------------------------------------------------ describing a change
+
+def direction(s: Series, a: str, b: str) -> int:
+    """+1, -1 or 0, judged at the precision the report shows the values."""
+    x, y = s.rounded(s.values[a]), s.rounded(s.values[b])
+    return (y > x) - (y < x)
+
+
+def size(s: Series, a: str, b: str) -> str:
+    """'small', 'moderate' or 'large' against the series' own typical change."""
+    typical = s.typical_change()
+    if typical == 0:
+        return "moderate"
+    z = abs(s.diff(a, b)) / typical
+    return "small" if z < SMALL else ("large" if z > LARGE else "moderate")
+
+
+def verb(s: Series, a: str, b: str, up="rose", down="fell") -> str:
+    d, z = direction(s, a, b), size(s, a, b)
+    if d == 0:
+        return "was unchanged"
+    word = up if d > 0 else down
+    if z == "small":
+        return ("edged up" if d > 0 else "edged down") if up == "rose" else f"{word} slightly"
+    return f"{word} sharply" if z == "large" else word
+
+
+def moved(s: Series, a: str | None = None, b: str | None = None, name: str | None = None) -> str:
+    """'The unemployment rate rose from 4.3% in October to 4.5% in November', or 'held at 4.3% in November'."""
+    b = b or s.latest
+    a = a or s.previous
+    name = name or s.name
+    la, lb = pair(a, b)
+    if direction(s, a, b) == 0:
+        return f"{name} held at {value(s, s.values[b])} in {lb}"
+    return f"{name} {verb(s, a, b)} from {value(s, s.values[a])} in {la} to {value(s, s.values[b])} in {lb}"
+
+
+def over_year(s: Series, b: str | None = None) -> str | None:
+    """'up from 3.8% a year earlier', or None when the series has no value a year before."""
+    b = b or s.latest
+    a = shift(b, -1, years=True) if freq(b) != "D" else None
+    if a not in s.values:
+        return None
+    d = direction(s, a, b)
+    if d == 0:
+        return f"the same as a year earlier"
+    return f"{'up' if d > 0 else 'down'} from {value(s, s.values[a])} a year earlier"
+
+
+def highest_since(s: Series, b: str | None = None) -> str | None:
+    """'the highest since March 2024' when the latest value is the highest or lowest in more than a year."""
+    b = b or s.latest
+    keys = [k for k in s.periods if k < b]
+    v = s.rounded(s.values[b])
+    for word, test in (("highest", lambda x: x >= v), ("lowest", lambda x: x <= v)):
+        earlier = [k for k in keys if test(s.rounded(s.values[k]))]
+        last = earlier[-1] if earlier else None
+        n_back = len(keys) - (keys.index(last) + 1 if last else 0)
+        if n_back >= (4 if freq(b) == "Q" else 12):
+            if last:
+                return f"the {word} since {period(last)}"
+            return f"the {word} since this series begins in {period(keys[0])}" if keys else None
+    return None
+
+
+def run_length(s: Series, b: str | None = None) -> tuple[int, int]:
+    """How many periods in a row the series has moved the same way to b, and which way."""
+    b = b or s.latest
+    keys = s.periods[: s.periods.index(b) + 1]
+    d = direction(s, keys[-2], keys[-1]) if len(keys) > 1 else 0
+    n = 0
+    for x, y in zip(reversed(keys[:-1]), reversed(keys[1:])):
+        if d != 0 and direction(s, x, y) == d:
+            n += 1
+        else:
+            break
+    return n, d
+
+
+def against_band(v: float, band: tuple[float, float] | None) -> str | None:
+    if not band:
+        return None
+    lo, hi = band
+    if v > hi:
+        return "above"
+    if v < lo:
+        return "below"
+    return "within"
+
+
+def band_text(band: tuple[float, float]) -> str:
+    return f"{num(band[0], 0) if band[0] == int(band[0]) else num(band[0])} to {num(band[1], 0) if band[1] == int(band[1]) else num(band[1])}%"
+
+
+def standardised_change(s: Series) -> float:
+    typical = s.typical_change()
+    if not s.previous or typical == 0:
+        return 0.0
+    return s.diff(s.previous, s.latest) / typical
+
+
+def meaning(key: str, d: int, **kw) -> str:
+    """The plain-language meaning of a move, from the wording in meanings.py."""
+    text = meanings.MEANINGS.get(key, {}).get({1: "up", -1: "down", 0: "flat"}[d])
+    return text.format(**kw) if text else ""
+
+
+def sentence(*parts: str | None) -> str:
+    """Joins clauses into one sentence, skipping empty ones, with a capital and a full stop."""
+    text = ", ".join(p for p in parts if p)
+    return (text[0].upper() + text[1:] + ("" if text.endswith(".") else ".")) if text else ""
+
+
+def paragraph(*sentences: str | None) -> str:
+    return " ".join(s for s in sentences if s)

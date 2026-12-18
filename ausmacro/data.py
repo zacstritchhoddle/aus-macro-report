@@ -141,6 +141,8 @@ class Release:
     next_release_date: str | None
     next_release_title: str | None
     methodology_url: str | None
+    key_statistics: list[str] = field(default_factory=list)
+    commentary: list[dict] = field(default_factory=list)
 
 
 @dataclass
@@ -198,7 +200,8 @@ def load(root: Path = DATA_ROOT) -> Data:
             r = raw[sid]
             d.releases[sid] = Release(sid, r["title"], r["url"], r["period"], r["reference_period"],
                                       r.get("release_date"), r.get("next_release_date"), r.get("next_release_title"),
-                                      r.get("methodology_url"))
+                                      r.get("methodology_url"), r.get("key_statistics") or [],
+                                      r.get("commentary") or [])
     _cpi(d)
     _labour(d)
     _wages(d)
