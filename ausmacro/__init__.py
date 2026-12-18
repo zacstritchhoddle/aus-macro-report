@@ -1,7 +1,7 @@
-"""Australian macro report pipeline.
+"""Australian macro report.
 
-Stages, each depending only on the ones before it:
-registry -> sources (fetchers) -> archive -> series -> transforms -> checks -> charts -> edition
+fetch reads every source named in config/sources.toml into data/, data turns the stored content into series,
+and report builds index.html from them, with quotes, verdicts, definitions and charts.
 """
 from pathlib import Path
 

@@ -1,9 +1,0 @@
-{
-  "source_id": "bis_xru_d",
-  "url": "https://stats.bis.org/api/v1/data/WS_XRU/D.AU.AUD.A?format=csv&startPeriod=2026-11-20",
-  "filename": "series.csv",
-  "retrieved_at": "2026-12-16T12:40:00Z",
-  "vintage": "2026-12-10",
-  "method": "fetch_tool_transcript",
-  "sha256": "8a4ef97200f049cc71eac4c10c7b9c39ff9a1ff8ea3891970249964a012caab1"
-}

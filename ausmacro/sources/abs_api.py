@@ -6,8 +6,6 @@ import io
 
 BASE = "https://data.api.abs.gov.au/rest/data"
 ACCEPT = "application/vnd.sdmx.data+csv;labels=both;version=1.0.0"
-NON_DIMENSIONS = {"DATAFLOW", "TIME_PERIOD", "OBS_VALUE", "UNIT_MEASURE", "UNIT_MULT", "OBS_STATUS",
-                  "OBS_COMMENT", "DECIMALS", "BASE_PERIOD"}
 
 
 def query_url(dataflow: str, key: str, start: str | None = None) -> str:

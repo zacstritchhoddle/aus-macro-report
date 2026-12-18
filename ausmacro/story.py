@@ -10,7 +10,7 @@ import datetime as dt
 import re
 
 from . import meanings
-from .data import Data, Series, freq, shift
+from .data import Series, freq, shift
 from .fmt import MONTH, MINUS
 
 # How a change compares with the series' own typical period to period change.
@@ -158,7 +158,7 @@ def over_year(s: Series, b: str | None = None) -> str | None:
         return None
     d = direction(s, a, b)
     if d == 0:
-        return f"the same as a year earlier"
+        return "the same as a year earlier"
     return f"{'up' if d > 0 else 'down'} from {value(s, s.values[a])} a year earlier"
 
 
@@ -176,20 +176,6 @@ def highest_since(s: Series, b: str | None = None) -> str | None:
                 return f"the {word} since {period(last)}"
             return f"the {word} since the series began in {period(keys[0])}" if keys else None
     return None
-
-
-def run_length(s: Series, b: str | None = None) -> tuple[int, int]:
-    """How many periods in a row the series has moved the same way to b, and which way."""
-    b = b or s.latest
-    keys = s.periods[: s.periods.index(b) + 1]
-    d = direction(s, keys[-2], keys[-1]) if len(keys) > 1 else 0
-    n = 0
-    for x, y in zip(reversed(keys[:-1]), reversed(keys[1:])):
-        if d != 0 and direction(s, x, y) == d:
-            n += 1
-        else:
-            break
-    return n, d
 
 
 def against_band(v: float, band: tuple[float, float] | None) -> str | None:

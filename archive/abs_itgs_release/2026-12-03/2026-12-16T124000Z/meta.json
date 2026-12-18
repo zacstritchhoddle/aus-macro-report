@@ -1,9 +1,0 @@
-{
-  "source_id": "abs_itgs_release",
-  "url": "https://www.abs.gov.au/statistics/economy/international-trade/international-trade-goods/latest-release",
-  "filename": "facts.txt",
-  "retrieved_at": "2026-12-16T12:40:00Z",
-  "vintage": "2026-12-03",
-  "method": "fetch_tool_transcript",
-  "sha256": "a532368c8cb4ceea85d9c2d729a657c35b1817c03cf9c6fa1605a8ee8c822ac5"
-}

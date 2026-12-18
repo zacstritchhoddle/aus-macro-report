@@ -1,9 +1,0 @@
-{
-  "source_id": "abs_lf_methodology",
-  "url": "https://www.abs.gov.au/methodologies/labour-force-australia-methodology/oct-2026",
-  "filename": "facts.txt",
-  "retrieved_at": "2026-12-16T11:45:00Z",
-  "vintage": "2026-11-19",
-  "method": "fetch_tool_transcript",
-  "sha256": "f5f6715f65818d75f91f13cf317d67f7338f8f6f094ef13b45dc9ec3f860873b"
-}

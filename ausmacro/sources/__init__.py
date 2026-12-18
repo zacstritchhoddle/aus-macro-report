@@ -1,1 +1,1 @@
-"""One fetcher per publisher. Each fetches a source named in the registry and archives it unchanged."""
+"""Parsers for each publisher's formats: ABS and BIS data, RBA tables and pages, Treasury and RBA forecasts, glossaries."""

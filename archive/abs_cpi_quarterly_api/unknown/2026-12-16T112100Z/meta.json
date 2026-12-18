@@ -1,9 +1,0 @@
-{
-  "source_id": "abs_cpi_quarterly_api",
-  "url": "https://data.api.abs.gov.au/rest/data/ABS,CPI_Q/3.999901+999902+999903.20.50.Q?startPeriod=2019-Q1",
-  "filename": "observations.csv",
-  "retrieved_at": "2026-12-16T11:21:00Z",
-  "vintage": null,
-  "method": "fetch_tool_transcript",
-  "sha256": "fa77f4a6a50a11ec40d54355f7ab037b96b3b8abb9933680e79b0bbc22b4db79"
-}

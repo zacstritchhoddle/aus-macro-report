@@ -98,10 +98,6 @@ def shift(period: str, n: int, years: bool = False) -> str:
     return f"{i // 12}-{i % 12 + 1:02d}"
 
 
-def per_year(period: str) -> int:
-    return 4 if "-Q" in period else 12
-
-
 def growth(values: dict[str, float], lag: int) -> dict[str, float]:
     """Percentage change over lag periods."""
     keys = list(values)

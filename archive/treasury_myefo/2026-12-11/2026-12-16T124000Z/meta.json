@@ -1,9 +1,0 @@
-{
-  "source_id": "treasury_myefo",
-  "url": "https://budget.gov.au/content/myefo/index.htm",
-  "filename": "facts.txt",
-  "retrieved_at": "2026-12-16T12:40:00Z",
-  "vintage": "2026-12-11",
-  "method": "fetch_tool_transcript",
-  "sha256": "f773714f60c3e49725519afc09501ba5aa97edc42fff4a826cf672225e3a2b1f"
-}

@@ -1,9 +1,0 @@
-{
-  "source_id": "abs_lending_release",
-  "url": "https://www.abs.gov.au/statistics/economy/finance/lending-indicators/latest-release",
-  "filename": "facts.txt",
-  "retrieved_at": "2026-12-16T12:40:00Z",
-  "vintage": "2026-11-11",
-  "method": "fetch_tool_transcript",
-  "sha256": "fee962f0566e8ce3ffe12e998343d601cebf18bce834cb6ae37ee661cb851d50"
-}
