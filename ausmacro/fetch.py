@@ -20,7 +20,7 @@ from urllib.parse import urljoin
 
 from . import PROJECT_ROOT, registry
 from .registry import Source
-from .sources import abs_api, bis, forecasts, glossary, http, pages, rba_csv
+from .sources import abs_api, abs_xlsx, bis, forecasts, glossary, http, pages, rba_csv
 
 DATA_ROOT = PROJECT_ROOT / "data"
 Get = Callable[..., bytes]
@@ -67,6 +67,18 @@ def _abs_release(src: Source, get: Get, f: Fetched) -> object:
     method = re.search(r'href="([^"#]*/methodologies/[^"#]+)"', html)
     release["methodology_url"] = urljoin(src.url, method.group(1)) if method else None
     return release
+
+
+def _abs_table(src: Source, get: Get, f: Fetched) -> object:
+    """One series from a time series workbook linked from the release's latest-release page."""
+    html = _text(f.get(get, src.url))
+    link = re.search(r'href="([^"]*/' + re.escape(src.get("file")) + r')"', html)
+    if not link:
+        raise ValueError(f"no link to {src.get('file')} on the release page")
+    url = urljoin(src.url, link.group(1))
+    values = abs_xlsx.series(f.get(get, url), src.get("series_id"))
+    start = src.get("start", "")
+    return {"url": url, "series_id": src.get("series_id"), "values": {k: v for k, v in values.items() if k >= start}}
 
 
 def _abs_lf_methodology(src: Source, get: Get, f: Fetched) -> object:
@@ -203,6 +215,7 @@ HANDLERS: dict[str, Callable[[Source, Get, Fetched], object]] = {
     "abs_release": _abs_release,
     "abs_lf_methodology": _abs_lf_methodology,
     "abs_calendar": _abs_calendar,
+    "abs_table": _abs_table,
     "rba_table": _rba_table,
     "rba_cash_rate": _rba_cash_rate,
     "rba_statement": _rba_statement,

@@ -153,6 +153,15 @@ title = "Balance of Payments and International Investment Position, Australia"
 kind = "abs_release"
 url = "https://www.abs.gov.au/statistics/economy/international-trade/balance-payments-and-international-investment-position-australia/latest-release"
 
+[sources.abs_bop_table4]
+publisher = "ABS"
+title = "Balance of Payments, Table 4, current account, seasonally adjusted"
+kind = "abs_table"
+url = "https://www.abs.gov.au/statistics/economy/international-trade/balance-payments-and-international-investment-position-australia/latest-release"
+file = "530204.xlsx"
+series_id = "A3535187L"
+start = "2023-Q1"
+
 [sources.abs_lf_methodology]
 publisher = "ABS"
 title = "Labour Force, Australia methodology, confidence intervals for monthly movements"

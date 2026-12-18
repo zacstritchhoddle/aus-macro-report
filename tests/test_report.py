@@ -58,6 +58,15 @@ class BuildTests(unittest.TestCase):
         for pid in ("summary", "inflation", "labour", "activity", "external", "policy", "outlook", "upcoming", "about"):
             self.assertIn(f'id="{pid}"', self.html)
 
+    def test_current_account_matches_the_release_table(self):
+        """The API series against the same series in the release's own workbook (ABS Table 4, seasonally adjusted)."""
+        table = self.d.raw["abs_bop_table4"]["values"]
+        api = self.d["current_account"].values
+        shared = sorted(set(table) & set(api))
+        self.assertTrue(shared)
+        for p in shared:
+            self.assertAlmostEqual(api[p], table[p], places=0, msg=p)
+
     def test_no_missing_values_reach_the_page(self):
         text = re.sub(r"<(script|style)[^>]*>.*?</\1>", "", self.html, flags=re.S)
         text = re.sub(r"<[^>]+>", " ", text)
