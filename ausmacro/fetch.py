@@ -118,7 +118,7 @@ def _rba_statement(src: Source, get: Get, f: Fetched) -> object:
 
 def _rba_smp(src: Source, get: Get, f: Fetched) -> object:
     feed = src.get("feed")
-    issue = forecasts.latest_smp_url(_text(f.get(get, feed.url)))
+    issue = forecasts.latest_smp_url(_text(f.get(get, feed)))
     if not re.search(r"/smp/\d{4}/[a-z]{3}/?$", issue):
         issue = _latest_smp_issue(_text(f.get(get, src.url)), src.url)
     url = urljoin(issue.rstrip("/") + "/", "outlook.html")
