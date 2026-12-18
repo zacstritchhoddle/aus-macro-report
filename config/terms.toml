@@ -1,0 +1,268 @@
+# Economic terms the report defines, each mapped to the entry in the issuing body's own glossary that defines it.
+# The glossaries are fetched live (see sources.toml), so the definition shown is always the publisher's current one.
+#
+#   term      the term as the report shows it
+#   match     how the term is written in the report's text (a regular expression, case-insensitive)
+#   source    the glossary source in sources.toml
+#   entry     the glossary heading, lower case
+#   mentions  optional: show only the sentences of a long entry that mention this phrase
+
+[inflation]
+term = "Inflation"
+match = "\\binflation\\b"
+source = "rba_glossary"
+entry = "inflation"
+
+[cpi]
+term = "Consumer Price Index (CPI)"
+match = "\\bCPI\\b|consumer price index"
+source = "abs_cpi_glossary"
+entry = "consumer price index (cpi)"
+
+[trimmed_mean]
+term = "Trimmed mean"
+match = "trimmed mean"
+source = "abs_cpi_analytical"
+entry = "underlying trend series, 'trimmed mean' and 'weighted median'"
+mentions = "trimmed mean"
+
+[weighted_median]
+term = "Weighted median"
+match = "weighted median"
+source = "abs_cpi_analytical"
+entry = "underlying trend series, 'trimmed mean' and 'weighted median'"
+mentions = "weighted median"
+
+[goods_component]
+term = "Goods component"
+match = "goods component"
+source = "abs_cpi_analytical"
+entry = "all groups cpi, goods component"
+
+[services_component]
+term = "Services component"
+match = "services component"
+source = "abs_cpi_analytical"
+entry = "all groups cpi, services component"
+
+[inflation_target]
+term = "Inflation target"
+match = "target band|inflation target"
+source = "rba_glossary"
+entry = "inflation target"
+
+[cash_rate_target]
+term = "Cash rate target"
+match = "cash rate"
+source = "rba_glossary"
+entry = "cash rate target"
+
+[real_interest_rate]
+term = "Real interest rate"
+match = "real interest rate|real cash rate"
+source = "rba_glossary"
+entry = "real interest rate"
+
+[seasonally_adjusted]
+term = "Seasonally adjusted"
+match = "seasonally adjusted"
+source = "rba_glossary"
+entry = "seasonally adjusted"
+
+[trend]
+term = "Trend"
+match = "\\btrend terms\\b|\\btrend series\\b"
+source = "rba_glossary"
+entry = "trend"
+
+[year_ended]
+term = "Year-ended growth"
+match = "year-ended|over the year|annual (?:growth|inflation|rate)"
+source = "rba_glossary"
+entry = "year-ended growth"
+
+[unemployment_rate]
+term = "Unemployment rate"
+match = "unemployment rate"
+source = "abs_lf_glossary"
+entry = "unemployment rate"
+
+[participation_rate]
+term = "Participation rate"
+match = "participation rate"
+source = "abs_lf_glossary"
+entry = "participation rate"
+
+[employment_to_population]
+term = "Employment-to-population ratio"
+match = "employment[- ]to[- ]population"
+source = "abs_lf_glossary"
+entry = "employment-to-population ratio"
+
+[employed]
+term = "Employed"
+match = "\\bemployed (?:persons|people)\\b|\\bemployment\\b(?![- ]to)"
+source = "abs_lf_glossary"
+entry = "employed"
+
+[unemployed]
+term = "Unemployed"
+match = "\\bunemployed (?:persons|people)\\b"
+source = "abs_lf_glossary"
+entry = "unemployed"
+
+[wpi]
+term = "Wage Price Index"
+match = "wage price index"
+source = "abs_wpi_glossary"
+entry = "wage price index"
+
+[gdp]
+term = "Gross domestic product (GDP)"
+match = "\\bGDP\\b|gross domestic product"
+source = "abs_na_glossary"
+entry = "gross domestic product (gdp)"
+
+[gdp_per_capita]
+term = "GDP per capita"
+match = "per capita|per person"
+source = "abs_na_glossary"
+entry = "gdp per capita"
+
+[household_saving_ratio]
+term = "Household saving ratio"
+match = "saving ratio"
+source = "abs_na_glossary"
+entry = "household saving ratio"
+
+[terms_of_trade]
+term = "Terms of trade"
+match = "terms of trade"
+source = "abs_na_glossary"
+entry = "terms of trade"
+
+[business_investment]
+term = "Private business investment"
+match = "business investment"
+source = "abs_na_glossary"
+entry = "private business investment"
+
+[hours_worked]
+term = "Hours worked"
+match = "hours worked"
+source = "abs_na_glossary"
+entry = "hours worked"
+
+[real_net_national_disposable_income]
+term = "Real net national disposable income"
+match = "real net national disposable income"
+source = "abs_na_glossary"
+entry = "real net national disposable income"
+
+[current_account]
+term = "Current account"
+match = "current account"
+source = "abs_bop_glossary"
+entry = "balance on current account"
+
+[surplus_deficit]
+term = "Surplus and deficit"
+match = "\\bsurplus\\b|\\bdeficit\\b"
+source = "abs_bop_glossary"
+entry = "deficit and surplus"
+
+[balance_on_goods]
+term = "Balance on goods"
+match = "balance on goods|goods balance"
+source = "abs_bop_glossary"
+entry = "balance"
+
+[exports]
+term = "Exports"
+match = "\\bexports\\b"
+source = "abs_bop_glossary"
+entry = "exports"
+
+[imports]
+term = "Imports"
+match = "\\bimports\\b"
+source = "abs_bop_glossary"
+entry = "imports"
+
+[loan_commitments]
+term = "Loan commitments"
+match = "loan commitments"
+source = "abs_lending_glossary"
+entry = "commitment"
+
+[investor_loans]
+term = "Investor housing loans"
+match = "\\binvestor\\b"
+source = "abs_lending_glossary"
+entry = "investment/investor (housing loan)"
+
+[first_home_buyers]
+term = "First home buyers"
+match = "first home buyer"
+source = "abs_lending_glossary"
+entry = "first home buyers"
+
+[twi]
+term = "Trade-weighted index (TWI)"
+match = "trade-weighted index|\\bTWI\\b"
+source = "rba_glossary"
+entry = "twi"
+
+[exchange_rate]
+term = "Exchange rate"
+match = "exchange rate|australian dollar"
+source = "rba_glossary"
+entry = "exchange rates"
+
+[housing_credit]
+term = "Lending and credit aggregates"
+match = "\\bcredit\\b"
+source = "rba_glossary"
+entry = "lending and credit aggregates"
+
+[monetary_policy]
+term = "Monetary policy"
+match = "monetary policy"
+source = "rba_glossary"
+entry = "monetary policy"
+
+[aggregate_demand]
+term = "Aggregate demand"
+match = "aggregate demand"
+source = "rba_glossary"
+entry = "aggregate demand"
+
+[labour_market]
+term = "Labour market"
+match = "labour market"
+source = "rba_glossary"
+entry = "labour market"
+
+[statement_on_monetary_policy]
+term = "Statement on Monetary Policy"
+match = "statement on monetary policy"
+source = "rba_glossary"
+entry = "statement on monetary policy"
+
+[nominal_interest_rate]
+term = "Nominal interest rate"
+match = "nominal interest rate"
+source = "rba_glossary"
+entry = "nominal interest rate"
+
+[depreciation]
+term = "Depreciation"
+match = "\\bdepreciat"
+source = "rba_glossary"
+entry = "depreciation"
+
+[appreciation]
+term = "Appreciation"
+match = "\\bappreciat"
+source = "rba_glossary"
+entry = "appreciation"
