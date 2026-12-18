@@ -17,7 +17,6 @@ from zoneinfo import ZoneInfo
 from . import PROJECT_ROOT, charts, glossary, quotes, story, verdict
 from .data import Data, Series, freq, load, shift, target_band
 from .fmt import MINUS, esc, period_full
-from .sources import forecasts
 
 ASSETS = PROJECT_ROOT / "assets"
 OUTPUT = PROJECT_ROOT / "index.html"
@@ -379,16 +378,6 @@ def board_name(d: Data) -> str:
     return title.removeprefix("Statement by the ").split(":")[0] if title.startswith("Statement by the ") else "RBA"
 
 
-def _labels(table: dict[str, str]) -> dict[str, str]:
-    """The publisher's row label for each forecast key, as the parser matches it, in sentence case."""
-    out: dict[str, str] = {}
-    for label, key in table.items():
-        if key not in out:
-            text = " ".join(w.upper() if w in ("gdp", "cpi") else w for w in label.split())
-            out[key] = text[0].upper() + text[1:]
-    return out
-
-
 def forecast_table(rows: list, labels: dict[str, str], actual: set[str], fmt=short) -> str:
     periods = sorted({p for _, p, _ in rows})
     keys = list(dict.fromkeys(k for k, _, _ in rows if k in labels))
@@ -403,7 +392,7 @@ def outlook(d: Data) -> Panel:
     parts, sources, leads = [], [], []
     smp = d.raw.get("rba_smp")
     if isinstance(smp, dict) and smp.get("values"):
-        labels = _labels(forecasts._SMP_ITEMS)
+        labels = smp.get("labels") or {}
         issue = story.period(smp["issue"])
         cpi = [(p, v) for k, p, v in smp["values"] if k == "cpi" and p not in smp["actual_periods"]]
         if cpi:
@@ -420,7 +409,7 @@ def outlook(d: Data) -> Panel:
         name = d.title(sid).removesuffix(", latest")
         dated = f", {story.day(doc['release_date'])}" if doc.get("release_date") else ""
         actual = set(doc.get("outcome_years") or [])
-        labels = _labels(forecasts._TREASURY_ITEMS)
+        labels = doc.get("labels") or {}
         econ = doc["economic"]
         cpi = [(p, v) for k, p, v in econ if k == "cpi" and p not in actual]
         ur = [(p, v) for k, p, v in econ if k == "unemployment_rate" and p not in actual]
@@ -433,8 +422,8 @@ def outlook(d: Data) -> Panel:
         agg = doc.get("aggregates") or []
         if agg:
             unit = {"_bn": " ($ billion)", "_pct_gdp": " (% of GDP)"}
-            alabels = {f"{k}{suffix}": f"{v[0].upper()}{v[1:]}{text}"
-                       for v, k in forecasts._AGGREGATES.items() for suffix, text in unit.items()}
+            names = doc.get("labels") or {}
+            alabels = {f"{k}{suffix}": f"{names[k]}{text}" for k in names for suffix, text in unit.items()}
             parts.append(forecast_table(agg, alabels, actual))
         sources.append((f"Treasury, {name}{dated}", doc.get("pdf_url") or d.url(sid)))
     return Panel("outlook", "Outlook", "Official forecasts", lead(*leads) if leads else "", "".join(parts), sources)

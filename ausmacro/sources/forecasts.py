@@ -95,6 +95,7 @@ class TreasuryForecasts:
     aggregates: dict[tuple[str, str], float]
     published: str | None = None
     outcome_years: tuple[str, ...] = field(default=())
+    labels: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -104,6 +105,7 @@ class SmpForecasts:
     values: dict[tuple[str, str], float]
     issue: str
     actual_periods: tuple[str, ...] = field(default=())
+    labels: dict[str, str] = field(default_factory=dict)
 
 
 # Numbers
@@ -244,7 +246,14 @@ def _table_lines(lines: list[str], caption: re.Pattern[str]) -> list[list[str]]:
     return blocks
 
 
-def _economic_table(block: list[str], known_only: bool) -> tuple[dict[tuple[str, str], float], tuple[str, ...]]:
+def row_label(label: str) -> str:
+    """A row label as the publisher prints it, without footnote markers such as "(c)"."""
+    text = html.unescape(label).replace("\u00a0", " ")
+    text = re.sub(r"\(\s*[a-z]\s*\)", " ", text)
+    return re.sub(r"\s+", " ", text.replace("|", " ")).strip()
+
+
+def _economic_table(block: list[str], known_only: bool, labels: dict[str, str]) -> tuple[dict[tuple[str, str], float], tuple[str, ...]]:
     years: list[str] = []
     outcome = False
     values: dict[tuple[str, str], float] = {}
@@ -268,13 +277,14 @@ def _economic_table(block: list[str], known_only: bool) -> tuple[dict[tuple[str,
         numbers = _parse_values(rest, len(years))
         if numbers is None or not key:
             continue
+        labels.setdefault(key, row_label(label))
         for year, number in zip(years, numbers):
             if number is not None:
                 values.setdefault((key, year), number)
     return values, tuple(years[:1]) if outcome and years else ()
 
 
-def _aggregates_table(block: list[str]) -> dict[tuple[str, str], float]:
+def _aggregates_table(block: list[str], labels: dict[str, str]) -> dict[tuple[str, str], float]:
     """Budget aggregates in either layout: $b and % GDP side by side, or a "Per cent of GDP" row under each $b row."""
     years: list[str] = []
     paired = False
@@ -313,6 +323,7 @@ def _aggregates_table(block: list[str]) -> dict[tuple[str, str], float]:
         measure = next((m for name, m in _AGGREGATES.items() if key == name), None)
         if measure is not None:
             section = measure
+            labels.setdefault(measure, row_label(label))
             if not rest:
                 continue
         elif section is None or section in taken:
@@ -339,8 +350,9 @@ def _aggregates_table(block: list[str]) -> dict[tuple[str, str], float]:
 
 
 def _publication_date(pages: list[list[str]], body: int) -> str | None:
-    """The date printed alone on a line of the cover pages, as YYYY-MM-DD, or YYYY-MM when no day is printed."""
-    for page in pages[:body]:
+    """The date printed alone on a line of the cover pages, as YYYY-MM-DD, or YYYY-MM when no day is printed. When
+    no page carries a page number, the first two pages are read as the cover."""
+    for page in pages[:body or 2]:
         for line in page:
             s = line.strip()
             m = re.fullmatch(r"(\d{1,2})\s+(" + _MONTH_WORD + r")\s+(\d{4})", s)
@@ -349,6 +361,11 @@ def _publication_date(pages: list[list[str]], body: int) -> str | None:
             m = re.fullmatch(r"(" + _MONTH_WORD + r")\s+(\d{4})", s)
             if m:
                 return f"{m[2]}-{_MONTH_NUMBER[m[1].lower()]:02d}"
+    # A Budget paper's cover dates the paper after "on the occasion of the Budget", which pypdf may join to one line.
+    cover = " ".join(line.strip() for page in pages[:4] for line in page)
+    m = re.search(r"on the occasion of the Budget \S+\s+(\d{1,2})\s+(" + _MONTH_WORD + r")\s+(\d{4})", cover)
+    if m:
+        return dt.date(int(m[3]), _MONTH_NUMBER[m[2].lower()], int(m[1])).isoformat()
     return None
 
 
@@ -359,29 +376,31 @@ def treasury_forecasts(text: str) -> TreasuryForecasts:
 
     economic: dict[tuple[str, str], float] = {}
     outcome_years: tuple[str, ...] = ()
+    labels: dict[str, str] = {}
     for block in _table_lines(lines, re.compile(r"^Table\s+\d+(\.\d+)*:?\s+Major economic parameters", re.I)):
-        values, outcome_years = _economic_table(block, known_only=False)
+        found: dict[str, str] = {}
+        values, outcome_years = _economic_table(block, known_only=False, labels=found)
         if all(any(k == item for k, _ in values) for item in _TREASURY_REQUIRED):
-            economic = values
+            economic, labels = values, found
             break
     if not economic:
         raise ValueError("Treasury text has no 'Major economic parameters' table with real GDP, CPI, WPI and "
                          "the unemployment rate")
     for block in _table_lines(lines, re.compile(r"^Table\s+\d+(\.\d+)*:?\s+Domestic economy forecasts", re.I)):
-        extra, _ = _economic_table(block, known_only=True)
+        extra, _ = _economic_table(block, known_only=True, labels=labels)
         for key, value in extra.items():
             economic.setdefault(key, value)
 
     aggregates: dict[tuple[str, str], float] = {}
     for block in _table_lines(lines, re.compile(r"^Table\s+\d+(\.\d+)*:?\s+Budget aggregates", re.I)):
-        aggregates = _aggregates_table(block)
+        aggregates = _aggregates_table(block, labels)
         if all(any(k == f"{m}_{u}" for k, _ in aggregates) for m in _AGGREGATES_REQUIRED for u in ("bn", "pct_gdp")):
             break
     else:
         raise ValueError("Treasury text has no 'Budget aggregates' table giving the underlying cash balance and "
                          "net debt in $ billion and per cent of GDP")
 
-    return TreasuryForecasts(economic=economic, aggregates=aggregates,
+    return TreasuryForecasts(economic=economic, aggregates=aggregates, labels=labels,
                              published=_publication_date(pages, _body_start(pages)), outcome_years=outcome_years)
 
 
@@ -703,6 +722,7 @@ def smp_forecasts(html: str) -> SmpForecasts:
     periods: list[str | None] = []
     values: dict[tuple[str, str], float] = {}
     actual: set[str] = set()
+    labels: dict[str, str] = {}
     for row in table["rows"]:
         if not periods:
             found = [_quarter(text) for _, text, _ in row[1:]]
@@ -713,6 +733,7 @@ def smp_forecasts(html: str) -> SmpForecasts:
             continue
         label = row[0][1]
         key = _SMP_ITEMS.get(_label_key(label)) or _slug(label)
+        labels.setdefault(key, row_label(label))
         for (_, text, cls), period in zip(row[1:], periods):
             if period is None:
                 continue
@@ -727,7 +748,7 @@ def smp_forecasts(html: str) -> SmpForecasts:
     missing = [item for item in _SMP_REQUIRED if not any(k == item for k, _ in values)]
     if missing:
         raise ValueError(f"SMP forecast table is missing rows: {', '.join(missing)}")
-    return SmpForecasts(values=values, issue=_smp_issue(parser, html),
+    return SmpForecasts(values=values, issue=_smp_issue(parser, html), labels=labels,
                         actual_periods=tuple(p for p in periods if p in actual))
 
 
