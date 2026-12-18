@@ -73,4 +73,4 @@ def build(k: Kit, v: dict) -> str:
     </div>{k.cite(C("abs_bop_api"), C("abs_bop_release"), C("abs_na_release"))}</section>
     <section class="row"><div class="main">{f11}
     <p>It has since fallen. On {v["FX_DATE"].replace("Dec", "December")} it bought US${v["AUD_USD"]:g}, and the {k.G("twi")} was {v["TWI"]}. A lower dollar raises the Australian dollar price of imports, so a lasting fall would tend to add to inflation.</p>
-    </div>{k.cite(C("bis_xru_m"), C("rba_exchange_rates"), '<span class="der">Derived by code</span>: one divided by the BIS series in Australian dollars per US dollar')}</section>'''
+    </div>{k.cite(C("bis_xru_m"), C("rba_exchange_rates"), '<span class="der">Calculated</span>: one divided by the BIS series in Australian dollars per US dollar')}</section>'''

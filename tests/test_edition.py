@@ -62,7 +62,7 @@ FIGS = TREE.find(lambda n: n.tag == "figure")
 
 
 def prose_text(with_sources=True):
-    t = PAGE if with_sources else re.sub(r'<aside class="cite">.*?</aside>|<div class="gpop".*?</a></div>', " ", PAGE, flags=re.S)
+    t = PAGE if with_sources else re.sub(r'<section class="row srcs".*?</div></div></section>|<div class="gpop".*?</a></div>', " ", PAGE, flags=re.S)
     # charts, scoreboard trends and data tables are checked against their series by their own tests
     t = re.sub(r"<style>.*?</style>|<script>.*?</script>|<div class=\"trend\".*?</dl></div>|<svg.*?</svg>|<details class='tbl'>.*?</details>", " ", t, flags=re.S)
     t = re.sub(r"<blockquote>.*?</blockquote>", " ", t, flags=re.S)
