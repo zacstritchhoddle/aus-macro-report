@@ -113,12 +113,11 @@ def collect(d: Data) -> dict[str, list[Quote]]:
                  for s in doc.get("sentences", []) if economic(s)]
         _file(out, items)
 
-    for sid in ("rba_icp_release", "oce_req"):
-        r = d.raw.get(sid)
-        if isinstance(r, dict):
-            items = [Quote(s, d.publisher(sid), r["title"], r.get("date"), r["url"])
-                     for para in r.get("paragraphs", []) for s in sentences(para)]
-            _file(out, items, cap=RELEASE_QUOTES, only="commodities")
+    icp = d.raw.get("rba_icp_release")
+    if isinstance(icp, dict):
+        items = [Quote(s, "RBA", icp["title"], icp.get("date"), icp["url"])
+                 for para in icp.get("paragraphs", []) for s in sentences(para)]
+        _file(out, items, cap=RELEASE_QUOTES, only="commodities")
 
     for sid, home in ABS_RELEASES.items():
         r = d.releases.get(sid)

@@ -9,7 +9,6 @@
 #   rba_table      RBA statistical table (CSV)
 #   rba_page       RBA page read by a parser
 #   treasury_index Treasury index page that links to the latest PDFs
-#   oce_page       Office of the Chief Economist page read by a parser
 #   glossary       the publisher's own glossary, quoted where a term is first explained
 #   explainer      an RBA explainer, quoted where a section says what a move in an indicator means
 
@@ -248,12 +247,6 @@ kind = "treasury_index"
 url = "https://budget.gov.au/content/bp1/index.htm"
 document = "bp1"
 sentences = true
-
-[sources.oce_req]
-publisher = "Office of the Chief Economist"
-title = "Resources and Energy Quarterly, latest edition, overview"
-kind = "oce_page"
-url = "https://www.industry.gov.au/publications/resources-and-energy-quarterly"
 
 # Glossaries. Each term's definition is read from the issuing body's own glossary. An ABS methodology
 # is published under a dated address, so it is found through the link on the matching release page. Concepts,

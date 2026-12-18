@@ -402,7 +402,7 @@ def commodities(d: Data) -> Panel | None:
         ranked = sorted(groups, key=lambda g: -g.last)[:len(COLOURS)]
         body += line(d, "c-cexp", [g.key for g in ranked], years=5)
     sources = [(f"{d.publisher(sid)}, {r['title']}" + (f", released {story.day(r['date'])}" if r.get("date") else ""),
-                r["url"]) for sid in ("rba_icp_release", "oce_req") if isinstance(r := d.raw.get(sid), dict)]
+                r["url"]) for sid in ("rba_icp_release",) if isinstance(r := d.raw.get(sid), dict)]
     sources += release_sources(d, "abs_itgs_release")
     sources += data_sources(d, *[k for k in ("icp_AI_SDR", "exports_1000") if k in d.series])
     return Panel("commodities", "Commodities", "Commodity prices and exports", text, body, sources)
