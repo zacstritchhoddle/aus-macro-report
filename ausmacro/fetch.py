@@ -158,10 +158,16 @@ def _rba_icp_release(src: Source, get: Get, f: Fetched) -> object:
 
 
 def _oce_req(src: Source, get: Get, f: Fetched) -> object:
-    url = pages.latest_req_url(_text(f.get(get, src.url)), src.url)
-    edition = pages.req_overview(_text(f.get(get, url)))
-    edition["url"] = url
-    return edition
+    """The newest Resources and Energy Quarterly edition that has been published, and its overview."""
+    for url in pages.req_editions(src.url, dt.datetime.now(dt.timezone.utc).date()):
+        try:
+            html = _text(f.get(get, url))
+        except OSError:  # not yet published
+            continue
+        edition = pages.req_overview(html)
+        edition["url"] = url
+        return edition
+    raise ValueError("no Resources and Energy Quarterly edition found in the past five quarters")
 
 
 def _rba_board_schedule(src: Source, get: Get, f: Fetched) -> object:
