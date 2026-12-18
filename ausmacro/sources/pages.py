@@ -737,7 +737,9 @@ def req_overview(html: str) -> dict:
     h1 = root.find("h1")
     title = _text(h1) if h1 is not None else ""
     if not re.search(r"resources and energy quarterly", title, re.I):
-        raise ValueError(f"not a Resources and Energy Quarterly edition: {title!r}")
+        page = root.find("title")
+        raise ValueError(f"not a Resources and Energy Quarterly edition: heading {title!r}, page title "
+                         f"{_text(page) if page is not None else ''!r}, {len(html)} characters")
     body = _content(root)
     paragraphs, inside = [], False
     for kind, text in _blocks(body):
