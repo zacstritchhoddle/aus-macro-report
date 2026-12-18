@@ -259,12 +259,17 @@ def _labour(d: Data) -> None:
 def _wages(d: Data) -> None:
     rows = _abs(d, "abs_wpi")
     lab = d.labels["abs_wpi"]
-    wpi = Series("wpi", lab["INDEX"]["THRPEB"], abs_api.series(rows, INDEX="THRPEB"), "%",
-                 f"year-ended % change, {lab['TSEST']['20'].lower()}, quarterly", "abs_wpi")
+    # The index is named as its release names it, and its measure (such as 'Total hourly rates of pay excluding
+    # bonuses') goes in the basis.
+    release = d.releases.get("abs_wpi_release")
+    name = release.title.removesuffix(", Australia") if release else lab["INDEX"]["THRPEB"]
+    wpi = Series("wpi", name, abs_api.series(rows, INDEX="THRPEB"), "%",
+                 f"year-ended % change, {lab['INDEX']['THRPEB'].lower()}, {lab['TSEST']['20'].lower()}, quarterly",
+                 "abs_wpi")
     _add(d, wpi)
     cpi = d["cpi_q_999901"].values
     real = {q: ((1 + w / 100) / (1 + cpi[q] / 100) - 1) * 100 for q, w in wpi.values.items() if q in cpi}
-    _add(d, Series("real_wpi", "Real Wage Price Index", real, "%",
+    _add(d, Series("real_wpi", f"Real {name}", real, "%",
                    "year-ended % change, Wage Price Index deflated by the CPI, seasonally adjusted, quarterly", "abs_wpi"))
 
 

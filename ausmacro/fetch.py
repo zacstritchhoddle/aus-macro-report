@@ -171,8 +171,23 @@ def _methodology_url(src: Source, get: Get, f: Fetched) -> str:
     return urljoin(src.url, link.group(1))
 
 
+def _edition_url(src: Source, get: Get, f: Fetched) -> str:
+    """A page of the newest edition of a publication that is issued by year, such as .../2025/glossary."""
+    index = _text(f.get(get, src.url))
+    path = src.url.split("abs.gov.au", 1)[1]
+    years = {int(y) for y in re.findall(r'href="[^"]*%s/(\d{4})[/"]' % re.escape(path), index)}
+    if not years:
+        raise ValueError(f"no editions linked from {src.url}")
+    return f"{src.url}/{max(years)}/{src.get('page')}"
+
+
 def _glossary(src: Source, get: Get, f: Fetched) -> object:
-    url = _methodology_url(src, get, f) if src.get("release") else src.url
+    if src.get("release"):
+        url = _methodology_url(src, get, f)
+    elif src.get("page"):
+        url = _edition_url(src, get, f)
+    else:
+        url = src.url
     page = _text(f.get(get, url))
     entries = glossary.rba(page) if src.get("format") == "rba" else glossary.abs_headings(page)
     if not entries:

@@ -255,7 +255,8 @@ url = "https://budget.gov.au/content/bp1/index.htm"
 document = "bp1"
 
 # Glossaries. Each term's definition is read from the issuing body's own glossary. An ABS methodology
-# is published under a dated address, so it is found through the link on the matching release page.
+# is published under a dated address, so it is found through the link on the matching release page. Concepts,
+# Sources and Methods is published by edition year, so the newest edition linked from its own page is read.
 [sources.rba_glossary]
 publisher = "RBA"
 title = "Glossary"
@@ -268,7 +269,16 @@ publisher = "ABS"
 title = "Consumer Price Index: Concepts, Sources and Methods, Glossary"
 kind = "glossary"
 format = "abs"
-url = "https://www.abs.gov.au/statistics/detailed-methodology-information/concepts-sources-methods/consumer-price-index-concepts-sources-and-methods/2025/glossary"
+url = "https://www.abs.gov.au/statistics/detailed-methodology-information/concepts-sources-methods/consumer-price-index-concepts-sources-and-methods"
+page = "glossary"
+
+[sources.abs_cpi_analytical]
+publisher = "ABS"
+title = "Consumer Price Index: Concepts, Sources and Methods, Appendix 2: Analytical series"
+kind = "glossary"
+format = "abs"
+url = "https://www.abs.gov.au/statistics/detailed-methodology-information/concepts-sources-methods/consumer-price-index-concepts-sources-and-methods"
+page = "appendix-2-analytical-series"
 
 [sources.abs_lf_glossary]
 publisher = "ABS"

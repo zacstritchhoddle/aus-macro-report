@@ -26,10 +26,13 @@ jobs:
           python -m ausmacro.fetch --strict > inspect/fetch.log 2>&1 || echo "fetch reported failures" >> inspect/fetch.log
           cat inspect/fetch.log
           cp -r data inspect/data
-      - name: Save the CPI glossary page
+      - name: Save pages for inspection
         run: |
           mkdir -p inspect/pages
-          curl -sSL -A "Mozilla/5.0" -o inspect/pages/abs_cpi_glossary.html "https://www.abs.gov.au/statistics/detailed-methodology-information/concepts-sources-methods/consumer-price-index-concepts-sources-and-methods/2025/glossary"
+          base="https://www.abs.gov.au/statistics/detailed-methodology-information/concepts-sources-methods/consumer-price-index-concepts-sources-and-methods"
+          curl -sSL -A "Mozilla/5.0" -o inspect/pages/csm_index.html "$base"
+          curl -sSL -A "Mozilla/5.0" -o inspect/pages/csm_appendix2.html "$base/2025/appendix-2-analytical-series"
+          curl -sSL -A "Mozilla/5.0" -o inspect/pages/cpi_methodology.html "$(python -c 'import json;print(json.load(open("data/abs_cpi_release.json"))["methodology_url"])')"
       - name: Scan the results for secrets
         run: |
           if grep -rIlE '(AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|xox[abp]-[A-Za-z0-9-]+)' inspect; then

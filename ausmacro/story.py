@@ -7,6 +7,7 @@ series themselves, so the words change when the data do.
 from __future__ import annotations
 
 import datetime as dt
+import re
 
 from . import meanings
 from .data import Data, Series, freq, shift
@@ -48,7 +49,7 @@ def value(s: Series, v: float) -> str:
     if s.unit == "persons":
         return people(v)
     if s.unit == "rate":
-        return f"US{num(v, 2)}" if False else f"US${v:.2f}"
+        return f"US${v:.2f}"
     return num(v, s.decimals)
 
 
@@ -88,6 +89,25 @@ def times(n: int) -> str:
     return {1: "once", 2: "twice"}.get(n, f"{count_word(n)} times")
 
 
+# ------------------------------------------------------------------ names in a sentence
+
+_KEEP = {"Australia", "Australian", "US", "A$", "US$"}
+_THE = {"rate", "ratio", "target", "account", "index", "mean", "median", "trade", "goods", "dollar"}
+
+
+def mid(name: str) -> str:
+    """A publisher's label as it reads mid sentence: 'Trimmed Mean' is 'the trimmed mean', 'Unemployment rate' is
+    'the unemployment rate', and acronyms and proper names keep their capitals."""
+    words = []
+    for w in name.split():
+        core = w.strip("(),")
+        keep = core in _KEEP or (len(core) > 1 and core.isupper()) or any(c.isdigit() for c in core)
+        words.append(w if keep else w.lower())
+    text = " ".join(words)
+    last = re.sub(r"[^a-z]", "", words[-1].lower()) if words else ""
+    return f"the {text}" if last in _THE and not text.startswith("the ") else text
+
+
 # ------------------------------------------------------------------ describing a change
 
 def direction(s: Series, a: str, b: str) -> int:
@@ -119,7 +139,7 @@ def moved(s: Series, a: str | None = None, b: str | None = None, name: str | Non
     """'The unemployment rate rose from 4.3% in October to 4.5% in November', or 'held at 4.3% in November'."""
     b = b or s.latest
     a = a or s.previous
-    name = name or s.name
+    name = name or mid(s.name)
     la, lb = pair(a, b)
     if direction(s, a, b) == 0:
         return f"{name} held at {value(s, s.values[b])} in {lb}"
