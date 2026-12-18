@@ -10,7 +10,7 @@ import re
 
 TAG = re.compile(r"<[^>]+>")
 SPACE = re.compile(r"\s+")
-MAX_CHARS = 600
+MAX_CHARS = 3000
 
 
 def _text(fragment: str) -> str:
@@ -26,12 +26,16 @@ def _trim(text: str) -> str:
     """Whole sentences up to MAX_CHARS, so a long entry still reads as the publisher wrote it."""
     if len(text) <= MAX_CHARS:
         return text
-    out = ""
-    for sentence in re.split(r"(?<=[.;:])\s+", text):
-        if len(out) + len(sentence) > MAX_CHARS and out:
+    kept: list[str] = []
+    for piece in re.split(r"(?<=[.;:])\s+", text):
+        if kept and sum(len(k) + 1 for k in kept) + len(piece) > MAX_CHARS:
             break
-        out = f"{out} {sentence}".strip()
-    return out
+        kept.append(piece)
+    # A piece that introduces a list ends in a colon. Without its list it reads as unfinished, so it goes too.
+    while len(kept) > 1 and kept[-1].rstrip().endswith(":"):
+        kept.pop()
+    out = " ".join(kept)
+    return out[:-1] + "." if out.endswith((";", ",")) else out
 
 
 def rba(page: str) -> dict[str, dict[str, str]]:
@@ -45,11 +49,17 @@ def rba(page: str) -> dict[str, dict[str, str]]:
     return out
 
 
-def abs_headings(page: str) -> dict[str, dict[str, str]]:
+def abs_headings(page: str, section: str = "Glossary") -> dict[str, dict[str, str]]:
     """{lower-case term: {"term", "definition"}} from an ABS glossary, where each term is an h4 (or, in some
     Concepts, Sources and Methods chapters, an h3) followed by its definition."""
-    start = page.find(">Glossary<")
+    start = page.find(f">{section}<")
+    if start < 0 and section != "Glossary":
+        return {}
     body = page[start:] if start >= 0 else page
+    if section != "Glossary":
+        # A named section ends where the next section heading of the same level begins.
+        end = re.search(r"<h2[^>]*>", body[1:])
+        body = body[: end.start() + 1] if end else body
     # A page can use the other heading level elsewhere (for a citation box, say), so both are read and the level
     # that yields more entries is the glossary's.
     return max((_entries(body, level) for level in ("h4", "h3")), key=len)
@@ -68,7 +78,10 @@ def _entries(body: str, level: str) -> dict[str, dict[str, str]]:
             if not piece:
                 continue
             if tag == "li":
-                text += (" " if text.endswith(":") else "; ") + piece.rstrip(";.")
+                if not text:
+                    text = piece.rstrip(";.")
+                else:
+                    text += (" " if text.endswith(":") else "; ") + piece.rstrip(";.")
             else:
                 if text and not text.endswith((".", ":")):
                     text += "."

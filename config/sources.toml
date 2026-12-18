@@ -274,11 +274,12 @@ page = "glossary"
 
 [sources.abs_cpi_analytical]
 publisher = "ABS"
-title = "Consumer Price Index: Concepts, Sources and Methods, Appendix 2: Analytical series"
+title = "Consumer Price Index, Australia methodology, Analytical series"
 kind = "glossary"
 format = "abs"
-url = "https://www.abs.gov.au/statistics/detailed-methodology-information/concepts-sources-methods/consumer-price-index-concepts-sources-and-methods"
-page = "appendix-2-analytical-series"
+section = "Analytical series"
+url = "https://www.abs.gov.au/methodologies/consumer-price-index-australia-methodology/latest-release"
+release = "abs_cpi_release"
 
 [sources.abs_lf_glossary]
 publisher = "ABS"

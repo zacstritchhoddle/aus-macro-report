@@ -189,7 +189,10 @@ def _glossary(src: Source, get: Get, f: Fetched) -> object:
     else:
         url = src.url
     page = _text(f.get(get, url))
-    entries = glossary.rba(page) if src.get("format") == "rba" else glossary.abs_headings(page)
+    if src.get("format") == "rba":
+        entries = glossary.rba(page)
+    else:
+        entries = glossary.abs_headings(page, src.get("section", "Glossary"))
     if not entries:
         raise ValueError(f"no glossary entries on {url}")
     return {"url": url, "entries": entries}
