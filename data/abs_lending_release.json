@@ -1,0 +1,19 @@
+{
+ "commentary": [],
+ "frequency": "quarterly",
+ "key_statistics": [
+  "In seasonally adjusted terms: The total number of new loan commitments for dwellings fell 15.0% in the September quarter 2026 while the value fell 15.5%.",
+  "In seasonally adjusted terms: The number of new owner occupier loan commitments for dwellings fell 5.3% in the quarter while the value fell 5.3%.",
+  "In seasonally adjusted terms: The number of new investor loan commitments for dwellings fell 30.6% in the quarter while the value fell 32.3%.",
+  "In seasonally adjusted terms: The number of new owner occupier first home buyer loan commitments for dwellings fell 8.6% in the quarter while the value fell 8.0%."
+ ],
+ "methodology_url": "https://www.abs.gov.au/methodologies/lending-indicators-methodology/sep-quarter-2026",
+ "next_release_date": "2027-02-10",
+ "next_release_title": "Lending indicators, December Quarter 2026",
+ "period": "2026-Q3",
+ "reference_period": "September quarter 2026",
+ "reference_period_text": "September Quarter 2026",
+ "release_date": "2026-11-11",
+ "title": "Lending indicators",
+ "url": "https://www.abs.gov.au/statistics/economy/finance/lending-indicators/latest-release"
+}

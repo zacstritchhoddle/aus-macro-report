@@ -1,0 +1,2097 @@
+{
+ "entries": {
+  "'000": {
+   "definition": "Unit is in thousands.",
+   "term": "'000"
+  },
+  "24/7": {
+   "definition": "24 hours a day, 7 days a week",
+   "term": "24/7"
+  },
+  "a$": {
+   "definition": "Australian dollar; ISO 4217 currency code AUD",
+   "term": "A$"
+  },
+  "aawi": {
+   "definition": "Annualised Average Wage Increases",
+   "term": "AAWI"
+  },
+  "abares": {
+   "definition": "Australian Bureau of Agricultural and Resource Economics and Sciences",
+   "term": "ABARES"
+  },
+  "abcp": {
+   "definition": "Asset-backed commercial paper",
+   "term": "ABCP"
+  },
+  "abf": {
+   "definition": "Asian Bond Fund",
+   "term": "ABF"
+  },
+  "abf1": {
+   "definition": "Asian Bond Fund 1. An initiative of the EMEAP central banks aimed at deepening regional financial markets. The first stage (ABF1) is a fund investing in US dollar sovereign and quasi-sovereign bonds issued in eight of the eleven EMEAP economies (i.e. excluding Australia, Japan and New Zealand).",
+   "term": "ABF1"
+  },
+  "abf2": {
+   "definition": "Asian Bond Fund 2. An initiative of the EMEAP central banks aimed at deepening regional financial markets. The second stage (ABF2) comprises eight single-market funds that invest in domestic currency-denominated government and quasi-government currency bonds issued in these economies, as well as the Pan-Asian Bond Index Fund (PAIF).",
+   "term": "ABF2"
+  },
+  "abn": {
+   "definition": "Australian Business Number",
+   "term": "ABN"
+  },
+  "abs": {
+   "definition": "Australian Bureau of Statistics. The central statistical authority for the Australian Government.",
+   "term": "ABS"
+  },
+  "ac": {
+   "definition": "Companion of the Order of Australia",
+   "term": "AC"
+  },
+  "acc": {
+   "definition": "Asian Consultative Council (of the BIS). Its main purpose is to provide a vehicle for communication between the Asian & Pacific members of the BIS and the Board of Management on matters of interest and concern to the Asian central banking community, including the operation of the BIS Hong Kong Office.",
+   "term": "ACC"
+  },
+  "accc": {
+   "definition": "Australian Competition and Consumer Commission. A Commonwealth statutory authority responsible for ensuring compliance with the Competition and Consumer Act 2010 (formerly the Trade Practices Act 1974 ) and the provisions of the Conduct Code. The Commission's consumer protection work complements that of State and Territory consumer affairs agencies.",
+   "term": "ACCC"
+  },
+  "accrual accounting": {
+   "definition": "Revenues and expenses are recorded as they are earned or incurred, regardless of whether cash has been received or disbursed. For example, sales on credit would be recognised as revenue, even though the debt may not be settled for some time.",
+   "term": "accrual accounting"
+  },
+  "acic": {
+   "definition": "Australian Criminal Intelligence Commission",
+   "term": "ACIC"
+  },
+  "acquirer": {
+   "definition": "An institution that provides a merchant with facilities to accept card payments",
+   "term": "acquirer"
+  },
+  "act": {
+   "definition": "Australian Competition Tribunal",
+   "term": "ACT"
+  },
+  "adi": {
+   "definition": "Authorised deposit-taking institution. ADIs (banks, building societies and credit unions) are supervised by the Australian Prudential Regulation Authority (APRA).",
+   "term": "ADI"
+  },
+  "adl": {
+   "definition": "Autoregressive Distributed Lag model",
+   "term": "ADL"
+  },
+  "aedt": {
+   "definition": "Australian Eastern Daylight-saving Time",
+   "term": "AEDT"
+  },
+  "aest": {
+   "definition": "Australian Eastern Standard Time",
+   "term": "AEST"
+  },
+  "afc": {
+   "definition": "Asian Financial Crisis",
+   "term": "AFC"
+  },
+  "afis": {
+   "definition": "All Financial Intermediaries",
+   "term": "AFIs"
+  },
+  "afma": {
+   "definition": "Australian Financial Markets Association. A national industry body representing about 200 organisations which participate in the Australian over-the-counter (OTC) wholesale financial markets. Transactions include foreign exchange, interest rate products, financial derivatives, repurchase agreements, commodities, equity and electricity derivatives.",
+   "term": "AFMA"
+  },
+  "afp": {
+   "definition": "Australian Federal Police",
+   "term": "AFP"
+  },
+  "afxc": {
+   "definition": "Australian Foreign Exchange Committee",
+   "term": "AFXC"
+  },
+  "agency banking": {
+   "definition": "Since 1 July 1999 all Australian Government departments and agencies have been responsible for their own individual banking arrangements. Under devolved banking arrangements, agencies are required to test the services previously provided by the Reserve Bank of Australia (RBA) against what is available from other financial institutions. However, the Australian Government's core account, the Official Public Account, remained with the RBA. A system sweeps balances of Australian Government departments and agencies from their transactional banker to the Official Public Account at the RBA each night.",
+   "term": "agency banking"
+  },
+  "aggregate demand": {
+   "definition": "Gross domestic product as measured by the sum of final expenditure on goods and services produced.",
+   "term": "aggregate demand"
+  },
+  "aggregate supply": {
+   "definition": "Gross domestic product as measured by the value of goods and services produced.",
+   "term": "aggregate supply"
+  },
+  "ags": {
+   "definition": "Australian Government Securities. Include all securities issued by the Australian Government at tenders conducted by the AOFM (and by the Reserve Bank of Australia acting as agent for the Australian Government prior to 23 October 2006). They comprise Treasury bonds, Treasury notes, Treasury indexed bonds and, previously, Treasury adjustable rate bonds. These securities are issued either by tender or syndication.",
+   "term": "AGS"
+  },
+  "agv": {
+   "definition": "Analytical Group on Vulnerabilities (of the FSB). The Analytical Group on Vulnerabilities (AGV) provides an analytical forum to discuss new and evolving risks to the global financial system and thereby support the work of the SCAV.",
+   "term": "AGV"
+  },
+  "aif": {
+   "definition": "Automated Information Facility. An automated message service used by banks to assist with credit and liquidity management.",
+   "term": "AIF"
+  },
+  "aifrs": {
+   "definition": "Australian equivalents to International Financial Reporting Standards",
+   "term": "AIFRS"
+  },
+  "am": {
+   "definition": "Member of the Order of Australia",
+   "term": "AM"
+  },
+  "aml/ctf": {
+   "definition": "Anti-Money Laundering/Counter-Terrorism Financing",
+   "term": "AML/CTF"
+  },
+  "ammd": {
+   "definition": "Authorised Money Market Dealers",
+   "term": "AMMD"
+  },
+  "amug": {
+   "definition": "Australian Member User Group",
+   "term": "AMUG"
+  },
+  "anao": {
+   "definition": "Australian National Audit Office",
+   "term": "ANAO"
+  },
+  "anzsic": {
+   "definition": "Australian and New Zealand Standard Industrial Classification",
+   "term": "ANZSIC"
+  },
+  "ao": {
+   "definition": "Officer of the Order of Australia",
+   "term": "AO"
+  },
+  "aofm": {
+   "definition": "Australian Office of Financial Management. A prescribed agency, within the Treasury portfolio, responsible for the Australian Government's debt management activities, which includes running tenders of CGS and advising the Treasurer on all aspects of Australian Government debt management.",
+   "term": "AOFM"
+  },
+  "aonia": {
+   "definition": "AUD Overnight Index Average. AONIA is an acronym for the Cash Rate used in financial markets.",
+   "term": "AONIA"
+  },
+  "apc": {
+   "definition": "Australian Payments Council",
+   "term": "APC"
+  },
+  "apcs": {
+   "definition": "Australian Paper Clearing System operated by Australian Payments Network (AusPayNet)",
+   "term": "APCS"
+  },
+  "apec": {
+   "definition": "Asia-Pacific Economic Cooperation forum. APEC was established in 1989 and has become the primary regional vehicle for promoting open trade and practical economic cooperation. It has 21 member countries, including Australia.",
+   "term": "APEC"
+  },
+  "api": {
+   "definition": "Application programming interface",
+   "term": "API"
+  },
+  "appreciation": {
+   "definition": "An increase in the value of an asset. In foreign-exchange terms, it is a relative increase in the value of one currency compared to another.",
+   "term": "appreciation"
+  },
+  "apps": {
+   "definition": "Australian Privacy Principles, replaced the Information Privacy Principles and the National Privacy Principles on 12 March 2014.",
+   "term": "APPs"
+  },
+  "apra": {
+   "definition": "Australian Prudential Regulation Authority. APRA is the prudential regulator of the Australian financial services industry. It oversees banks, credit unions, building societies, general insurance and reinsurance companies, life insurance companies, friendly societies, and most members of the superannuation industry.",
+   "term": "APRA"
+  },
+  "ardb": {
+   "definition": "Australian Resources Development Bank",
+   "term": "ARDB"
+  },
+  "arrc": {
+   "definition": "the Alternative Reference Rates Committee, US working group on LIBOR transition",
+   "term": "ARRC"
+  },
+  "asb": {
+   "definition": "Australian Savings Bond. A superseded form of fixed-interest coupon bond, cashable on thirty days' notice after an initial holding period.",
+   "term": "ASB"
+  },
+  "asd": {
+   "definition": "Australian Signals Directorate",
+   "term": "ASD"
+  },
+  "asean": {
+   "definition": "Association of Southeast Asian Nations",
+   "term": "ASEAN"
+  },
+  "asf": {
+   "definition": "The Australian Securitisation Forum is an industry body representing participants in the securitisation and covered bond markets.",
+   "term": "ASF"
+  },
+  "asic": {
+   "definition": "Australian Securities and Investments Commission. One of three Australian Government bodies (the others being the Australian Prudential Regulation Authority and the Reserve Bank of Australia) that regulates financial services. ASIC is the national regulator of Australia's companies. ASIC has responsibility for market protection and consumer integrity issues across the financial system.",
+   "term": "ASIC"
+  },
+  "asx": {
+   "definition": "The Australian Securities Exchange is Australia's primary national exchange for equities, warrants and equity-related derivatives.",
+   "term": "ASX"
+  },
+  "asx 24": {
+   "definition": "ASX 24 is a derivatives market operated by the ASX group. Formerly the Sydney Futures Exchange.",
+   "term": "ASX 24"
+  },
+  "asx clear (futures) pty ltd": {
+   "definition": "It provides central counterparty services for the ASX 24 market. It is a wholly owned subsidiary of the ASX group. Formerly SFE Clearing Corporation.",
+   "term": "ASX Clear (Futures) Pty Ltd"
+  },
+  "asx clear pty ltd": {
+   "definition": "It provides central counterparty services for a range of financial products traded on the ASX, including equities, warrants, and equity-related derivatives. ASX Clear is a wholly owned subsidiary of the ASX group. Formerly the Australian Clearing House.",
+   "term": "ASX Clear Pty Ltd"
+  },
+  "asx net": {
+   "definition": "The ASX Net network infrastructure (previously Austraclear National Network Infrastructure (ANNI))",
+   "term": "ASX Net"
+  },
+  "asx settlement pty ltd": {
+   "definition": "It provides settlement services for ASX markets, as well as for a small number of transactions undertaken on the National Stock Exchange (NSX). ASX Settlement is a wholly owned subsidiary of the ASX group. Formerly the ASX Settlement and Transfer Corporation.",
+   "term": "ASX Settlement Pty Ltd"
+  },
+  "atfc": {
+   "definition": "Advisory Task Force on the Codes",
+   "term": "ATFC"
+  },
+  "atm": {
+   "definition": "Automated Teller Machine",
+   "term": "ATM"
+  },
+  "ato": {
+   "definition": "Australian Taxation Office",
+   "term": "ATO"
+  },
+  "aud": {
+   "definition": "Australian dollar (ISO 4217 currency code); A$ is more commonly used.",
+   "term": "AUD"
+  },
+  "auspaynet": {
+   "definition": "Australian Payments Network. A public company owned by banks, building societies and credit unions which has specific accountability for key parts of the Australian payments system, particularly payments clearing operations.",
+   "term": "AusPayNet"
+  },
+  "austrac": {
+   "definition": "Australian Transaction Reports and Analysis Centre is Australia's anti-money laundering and counter-terrorism financing regulator and specialist financial intelligence unit.",
+   "term": "AUSTRAC"
+  },
+  "austraclear": {
+   "definition": "Austraclear provides settlement services for the OTC debt market and for derivatives traded on the ASX and ASX 24 markets. Austraclear is a wholly owned subsidiary of the ASX group.",
+   "term": "Austraclear"
+  },
+  "australian government securities": {
+   "definition": "Include all securities issued by the Australian Government at tenders conducted by the AOFM (and by the Reserve Bank of Australia acting as agent for the Australian Government prior to 23 October 2006). They comprise Treasury bonds, Treasury notes, Treasury indexed bonds and, previously, Treasury adjustable rate bonds. These securities are issued either by tender or syndication.",
+   "term": "Australian Government Securities"
+  },
+  "australian securities exchange": {
+   "definition": "The Australian Securities Exchange is Australia's primary national exchange for equities, warrants and equity-related derivatives.",
+   "term": "Australian Securities Exchange"
+  },
+  "awote": {
+   "definition": "Average weekly ordinary-time earnings. A measure of earnings for full-time employed adults compiled by the Australian Bureau of Statistics.",
+   "term": "AWOTE"
+  },
+  "balance of payments": {
+   "definition": "A summary of the economic transactions between residents of one country and residents of other countries.",
+   "term": "balance of payments"
+  },
+  "bank accepted bill of exchange": {
+   "definition": "A bank accepted bill of exchange is a bill of exchange that lists a bank as the acceptor of the bill. As an acceptor, a bank has a liability to pay the holder the face value of the bill at maturity. In certain circumstances, the liability is contingent on the borrower, or drawer, defaulting.",
+   "term": "bank accepted bill of exchange"
+  },
+  "bankruptcy": {
+   "definition": "A legal status, which can be initiated by a creditor or person concerned, whereby the bankrupt's property is vested in a trustee and, with the exception of certain personal and professional property, is available for distribution to creditors.",
+   "term": "bankruptcy"
+  },
+  "bas": {
+   "definition": "Business activity statement",
+   "term": "BAS"
+  },
+  "basis point": {
+   "definition": "A basis point is 1/100th of 1 per cent or 0.01 per cent, so 100 basis points (bps) is equal to 1 percentage point. The term is used in money and securities markets to define differences in interest or yield. If an interest rate were to increase from 2 per cent to 3 per cent, it is said to have risen by 100 basis points (bps) or one percentage point.",
+   "term": "basis point"
+  },
+  "bbsw": {
+   "definition": "Bank Bill Swap Rate",
+   "term": "BBSW"
+  },
+  "bcbs": {
+   "definition": "Basel Committee on Banking Supervision (of the BIS)",
+   "term": "BCBS"
+  },
+  "bcom": {
+   "definition": "Bloomberg Commodity Index",
+   "term": "BCOM"
+  },
+  "bcs": {
+   "definition": "Business Classification Scheme. A descriptive metadata scheme which describes the business functions, activities, and transactions of the Reserve Bank. The BCS is implemented in TRIM, the Bank’s enterprise records management system, and is used to link folders to their business context.",
+   "term": "BCS"
+  },
+  "bdf": {
+   "definition": "Banknote Distribution Framework. The framework created and managed by the Reserve Bank for the distribution of wholesale Banknotes and for the quality sorting of Banknotes in circulation.",
+   "term": "BDF"
+  },
+  "bdtcs": {
+   "definition": "Banknote Distribution Terms and Conditions. Terms and conditions, as amended from time to time, governing banknote distribution and quality sorting.",
+   "term": "BDTCs"
+  },
+  "becs": {
+   "definition": "Bulk Electronic Clearing System operated by Australian Payments Network (AusPayNet)",
+   "term": "BECS"
+  },
+  "betf": {
+   "definition": "Black economy taskforce",
+   "term": "BETF"
+  },
+  "bid": {
+   "definition": "The price offered to purchase securities in the primary market. In relation to a tender, a bid also includes the volume willing to be bought at the price offered.",
+   "term": "bid"
+  },
+  "bill rate": {
+   "definition": "The bill rate is the effective yield to maturity earned by the holder of a bill. The yield is usually expressed as a per annum rate.",
+   "term": "bill rate"
+  },
+  "billion": {
+   "definition": "One thousand million.",
+   "term": "billion"
+  },
+  "bis": {
+   "definition": "Bank for International Settlements. An international organisation, based in Switzerland, which encourages co-operation among central banks and other agencies in pursuit of monetary and financial stability and provides banking facilities for central banks.",
+   "term": "BIS"
+  },
+  "bkbm": {
+   "definition": "Bank bill benchmark",
+   "term": "BKBM"
+  },
+  "blackout financial instruments": {
+   "definition": "Blackout Financial Instruments’ include interest rate products (including but not limited to bonds, bills, notes, certificates of deposit and term deposits), shares, warrants, options, corporate bonds and foreign exchange (except for travel purposes), active investment choice modifications to any superannuation fund account, and the rolling over of superannuation funds into a complying fund.",
+   "term": "Blackout Financial Instruments"
+  },
+  "blade": {
+   "definition": "Business Longitudinal Analysis Data Environment",
+   "term": "BLADE"
+  },
+  "bnpl": {
+   "definition": "Buy now, pay later",
+   "term": "BNPL"
+  },
+  "bond": {
+   "definition": "In general terms, a bond is a statement of debt with a medium to long term to maturity at the time it is issued. The holder of a bond is a lender to the issuer. As such, the statement gives the issuer an obligation to provide the holder with an income payment and/or a stream of income payments over the life of the bond and to repay the principal. The risk that the issuer cannot fulfil their obligation varies from issuer to issuer and over time.",
+   "term": "bond"
+  },
+  "borrower": {
+   "definition": "A person or entity that incurs a debt to a lender on agreed terms.",
+   "term": "borrower"
+  },
+  "bpay": {
+   "definition": "BPAY is a payments clearing organisation owned by a group of retail banks. Individuals who hold accounts with a BPAY participating financial institution can pay billing organisations which participate in BPAY, using account transfers initiated by phone or internet. The transfers may be from savings, cheque or credit card accounts.",
+   "term": "BPAY"
+  },
+  "bpo": {
+   "definition": "Business Process Outsourcing",
+   "term": "BPO"
+  },
+  "bps": {
+   "definition": "Basis points. A basis point is 1/100th of 1 per cent or 0.01 per cent. The term is used in money and securities markets to define differences in interest or yield.",
+   "term": "Bps"
+  },
+  "broad money": {
+   "definition": "The widest definition of money published by the Reserve Bank of Australia (RBA). Broad money is defined as currency plus ADI deposits from the non-AFI private sector, plus other short-term liquid AFI liabilities held by the non-AFI private sector.",
+   "term": "broad money"
+  },
+  "bsb": {
+   "definition": "Bank State Branch",
+   "term": "BSB"
+  },
+  "bulletin": {
+   "definition": "A quarterly publication by the Reserve Bank of Australia that contains feature articles.",
+   "term": "Bulletin"
+  },
+  "business cycle": {
+   "definition": "The period between peaks or troughs of macroeconomic activity.",
+   "term": "business cycle"
+  },
+  "cac": {
+   "definition": "Collective Action Clause. A clause in bond contracts that includes provisions allowing a qualified majority of lenders to amend key financial terms of the debt contract and bind a minority to accept these new terms.",
+   "term": "CAC"
+  },
+  "cac act": {
+   "definition": "Commonwealth Authorities and Companies Act 1997 (which was replaced by the Public Governance, Performance and Accountability Act 2013 on 1 July 2014).",
+   "term": "CAC Act"
+  },
+  "capital market": {
+   "definition": "A market for medium to long-term financial instruments. Financial instruments traded in the capital market include shares, and bonds issued by the Australian Government, State governments, corporate borrowers and financial institutions.",
+   "term": "capital market"
+  },
+  "card issuer": {
+   "definition": "An institution that provides its customers with debit or credit cards.",
+   "term": "card issuer"
+  },
+  "cash accounting": {
+   "definition": "Revenues and outlays recorded in an organisation's accounts when cash is collected or spent.",
+   "term": "cash accounting"
+  },
+  "cash rate": {
+   "definition": "The interest rate which banks pay to borrow funds from other banks in the money market on an overnight basis. The cash rate is the Reserve Bank of Australia's operational target for the implementation of monetary policy. It is also an important financial benchmark in the Australian financial markets. It is used as the reference rate for Australian dollar Overnight Indexed Swaps (OIS) and the ASX 30 Day Interbank Cash Rate Futures. The Reserve Bank of Australia is the administrator of the cash rate. The cash rate is calculated as the weighted average interest rate on overnight unsecured loans between banks settled in the Reserve Bank Information and Transfer System (RITS). The Cash Rate is also known by the acronym AONIA in financial markets.",
+   "term": "Cash Rate"
+  },
+  "cash rate target": {
+   "definition": "As in most developed countries, the stance of monetary policy in Australia is expressed in terms of a target for an overnight interest rate. The rate used by the Reserve Bank of Australia is the cash rate (also known as the interbank overnight rate). When the Reserve Bank Board decides that a change in monetary policy should occur, it specifies a new target for the cash rate. A decision to ease policy is reflected in a new lower target for the cash rate, while a decision to tighten policy is reflected in a higher target.",
+   "term": "cash rate target"
+  },
+  "cat no": {
+   "definition": "Catalogue number",
+   "term": "Cat No"
+  },
+  "cat/caps": {
+   "definition": "Credit Authorisation Terminals with capture functionality",
+   "term": "CAT/CAPs"
+  },
+  "cats": {
+   "definition": "Credit Authorisation Terminals",
+   "term": "CATs"
+  },
+  "cbdc": {
+   "definition": "Central Bank digital currency - used to refer to a digital version of fiat currency, a form of digital money that is a liability of the central bank rather than a commercial bank and which is legal tender. Similar to cash and commercial bank deposits, a CBDC would be denominated in the sovereign currency and convertible at par with other forms of money.",
+   "term": "CBDC"
+  },
+  "cbo": {
+   "definition": "Congressional Budget Office",
+   "term": "CBO"
+  },
+  "ccp": {
+   "definition": "Central counterparty",
+   "term": "CCP"
+  },
+  "ccp standards": {
+   "definition": "Financial Stability Standards for Central Counterparties",
+   "term": "CCP Standards"
+  },
+  "cd": {
+   "definition": "Certificate of deposit",
+   "term": "CD"
+  },
+  "cdb": {
+   "definition": "Commonwealth Development Bank",
+   "term": "CDB"
+  },
+  "ceda": {
+   "definition": "Committee for Economic Development of Australia",
+   "term": "CEDA"
+  },
+  "central bank": {
+   "definition": "A non-commercial bank, which may or may not be independent of government, which has some or all of the following functions: conduct monetary policy; oversee the stability of the financial system; issue currency notes; act as banker to the government; supervise financial institutions and regulate payments systems.",
+   "term": "central bank"
+  },
+  "cfr": {
+   "definition": "Council of Financial Regulators comprising of the Reserve Bank of Australia (RBA), which chairs the CFR; the Australian Prudential Regulation Authority (APRA); the Australian Securities and Investments Commission (ASIC); and The Treasury.",
+   "term": "CFR"
+  },
+  "cftc": {
+   "definition": "Commodity Futures Trading Commission",
+   "term": "CFTC"
+  },
+  "cgfs": {
+   "definition": "Committee on the Global Financial System. A committee of the BIS which seeks to support central banks in developing appropriate policy recommendations in relation to financial stability, intermediation and transparency.",
+   "term": "CGFS"
+  },
+  "cgs": {
+   "definition": "Commonwealth Government Securities. Australian Government Securities were formerly referred to as Commonwealth Government Securities.",
+   "term": "CGS"
+  },
+  "charge card": {
+   "definition": "A charge card is a card whose holder has been granted a non-revolving credit line enabling the holder to make purchases and possibly make cash advances. A charge card does not offer extended credit; the full amount of any debt incurred must be settled at the end of a specified period.",
+   "term": "charge card"
+  },
+  "chess": {
+   "definition": "Clearing House Electronic Sub-register System. CHESS is a settlement system for Australian equities operated by ASX Settlement.",
+   "term": "CHESS"
+  },
+  "chi-x australia pty ltd": {
+   "definition": "Chi-X Australia is a securities and derivatives exchange",
+   "term": "Chi-X Australia Pty Ltd"
+  },
+  "clearing": {
+   "definition": "The process of transmitting, reconciling and in some cases confirming payment instructions prior to settlement; it may include netting of instructions and the calculation of final positions for settlement.",
+   "term": "Clearing"
+  },
+  "clf": {
+   "definition": "Committed Liquidity Facility",
+   "term": "CLF"
+  },
+  "close-out netting": {
+   "definition": "An arrangement to settle all contracted but not yet due liabilities to, and claims on, an institution by a single payment, immediately upon the occurrence of one of a list of defined events such as the appointment of a liquidator to that institution.",
+   "term": "Close-out netting"
+  },
+  "cls": {
+   "definition": "Continuous Linked Settlement. A process enabling simultaneous foreign exchange settlement across the globe, eliminating the settlement risk caused by delays arising from time-zone differences.",
+   "term": "CLS"
+  },
+  "cls bank": {
+   "definition": "CLS Bank is a multi-currency bank, regulated by the Federal Reserve Bank of New York, which uses central bank funds to simultaneously settle cross-currency transactions in real time through a process known as Continuous Linked Settlement (CLS).",
+   "term": "CLS Bank"
+  },
+  "cma": {
+   "definition": "Competition and Markets Authority (UK)",
+   "term": "CMA"
+  },
+  "cme": {
+   "definition": "Chicago Mercantile Exchange Inc.",
+   "term": "CME"
+  },
+  "cnp": {
+   "definition": "Card not present",
+   "term": "CNP"
+  },
+  "codb": {
+   "definition": "Cost of doing business",
+   "term": "CODB"
+  },
+  "cogs": {
+   "definition": "Cost of goods sold",
+   "term": "COGS"
+  },
+  "coin": {
+   "definition": "Community of Interest Network",
+   "term": "COIN"
+  },
+  "commonwealth government securities": {
+   "definition": "Australian Government Securities were formerly referred to as Commonwealth Government Securities.",
+   "term": "Commonwealth Government Securities"
+  },
+  "compendium of standards": {
+   "definition": "The Compendium is an initiative of the Financial Stability Board (FSB) and a joint product of the standard-setting bodies represented on the FSB. It highlights 12 core standards and around 60 others relevant for sound financial systems. The Compendium is updated on an ongoing basis. The 12 core standards cover matters such as monetary and fiscal transparency, corporate governance and prudential supervision.",
+   "term": "Compendium of Standards"
+  },
+  "counterfeit": {
+   "definition": "A representation of currency intended to deceive recipients.",
+   "term": "counterfeit"
+  },
+  "cp": {
+   "definition": "Card present",
+   "term": "CP"
+  },
+  "cpi": {
+   "definition": "Consumer Price Index. A general measure of price inflation for the household sector compiled and published by the Australian Bureau of Statistics.",
+   "term": "CPI"
+  },
+  "cpmi": {
+   "definition": "Committee on Payments and Market Infrastructures",
+   "term": "CPMI"
+  },
+  "cprs": {
+   "definition": "Commonwealth Procurement Rules",
+   "term": "CPRs"
+  },
+  "cps": {
+   "definition": "Consumer Payments Survey",
+   "term": "CPS"
+  },
+  "cpss": {
+   "definition": "Committee on Payment and Settlement Systems. On 1 September 2014 this Committee changed its name to the Committee on Payments and Market Infrastructures.",
+   "term": "CPSS"
+  },
+  "cr4": {
+   "definition": "Four concentration ratio - the combined market share of the top four largest producing firms",
+   "term": "CR4"
+  },
+  "cra": {
+   "definition": "Credit rating agency",
+   "term": "CRA"
+  },
+  "credit card": {
+   "definition": "A credit card is a card whose holder has been granted a revolving credit line. The card enables the holder to make purchases and/or cash advances up to a pre-arranged limit. The credit granted can be settled in full by the end of a specified period or in part, with the balance taken as extended credit. Interest may be charged on the transaction amounts from the date of each transaction or only on the extended credit where the credit granted has not been settled in full.",
+   "term": "credit card"
+  },
+  "credit risk/exposure": {
+   "definition": "The risk that a counterparty will not settle an obligation for full value, either when due or thereafter. In 'exchange-for-value' systems, the risk is generally defined to include replacement risk (the risk of having to replace a contract at a potentially unfavourable price) and principal risk.",
+   "term": "credit risk/exposure"
+  },
+  "crvs": {
+   "definition": "Cheque Reconciliation and Verification System",
+   "term": "CRVS"
+  },
+  "cs": {
+   "definition": "Clearing and settlement",
+   "term": "CS"
+  },
+  "csa": {
+   "definition": "Credit Support Annex",
+   "term": "CSA"
+  },
+  "csc": {
+   "definition": "Customer Security Controls",
+   "term": "CSC"
+  },
+  "csiro": {
+   "definition": "Commonwealth Scientific and Industrial Research Organisation",
+   "term": "CSIRO"
+  },
+  "cubs": {
+   "definition": "Credit Unions and Building Societies",
+   "term": "CUBS"
+  },
+  "d-sib": {
+   "definition": "Domestic systemically important bank",
+   "term": "D-SIB"
+  },
+  "dce": {
+   "definition": "Digital currency exchange",
+   "term": "DCE"
+  },
+  "dco": {
+   "definition": "Derivatives Clearing Organisation",
+   "term": "DCO"
+  },
+  "ddrs": {
+   "definition": "DTCC Data Repository (Singapore) Pte Ltd",
+   "term": "DDRS"
+  },
+  "de": {
+   "definition": "Direct Entry",
+   "term": "DE"
+  },
+  "debit card": {
+   "definition": "A debit card is a card that enables the holder to access funds in a deposit account at an authorised deposit-taking institution.",
+   "term": "debit card"
+  },
+  "deferred net settlement system": {
+   "definition": "A settlement system in which each participant settles (typically by means of a single payment or receipt) its net position, which results from the payments made and received by it, at some defined time after payments have been made.",
+   "term": "Deferred Net Settlement System"
+  },
+  "denomination": {
+   "definition": "The face value of a currency item: may be notes or coin.",
+   "term": "denomination"
+  },
+  "depreciation": {
+   "definition": "A fall in the value of an asset. In foreign-exchange terms, it is a relative decrease in the value of one currency compared to another.",
+   "term": "depreciation"
+  },
+  "deregulation": {
+   "definition": "The progressive removal of controls on entry and operations, intended to enhance competition, and raise the productivity of the major entities in the industry concerned.",
+   "term": "deregulation"
+  },
+  "derivative": {
+   "definition": "A financial contract whose value is based on, or derived from, another financial instrument (such as a bond or share) or a market index (such as the Share Price Index). Examples of derivatives include futures, forwards, swaps and options.",
+   "term": "derivative"
+  },
+  "designation": {
+   "definition": "The formal notification of action taken to exercise powers conferred by legislation.",
+   "term": "Designation"
+  },
+  "direct debit": {
+   "definition": "A pre-authorised debit on the payer's bank account initiated by the recipient (payee).",
+   "term": "direct debit"
+  },
+  "direct entry credit": {
+   "definition": "A pre-planned credit from one account to another.",
+   "term": "direct entry credit"
+  },
+  "direct entry payment": {
+   "definition": "A direct debit or credit.",
+   "term": "direct entry payment"
+  },
+  "diss": {
+   "definition": "Deposit Insurance Schemes",
+   "term": "DISs"
+  },
+  "dlt": {
+   "definition": "Distributed ledger technology",
+   "term": "DLT"
+  },
+  "dmf": {
+   "definition": "Default management framework",
+   "term": "DMF"
+  },
+  "dndc": {
+   "definition": "Dual-network debit card",
+   "term": "DNDC"
+  },
+  "domestic government securities": {
+   "definition": "Domestically issued government securities comprising Australian Government Securities (AGS) and securities, known as semi-government securities, issued by the central borrowing authorities of the State and Territory governments.",
+   "term": "domestic government securities"
+  },
+  "dsge model": {
+   "definition": "Dynamic Stochastic General Equilibrium model",
+   "term": "DSGE model"
+  },
+  "dsr": {
+   "definition": "Debt-servicing ratio",
+   "term": "DSR"
+  },
+  "dtr": {
+   "definition": "Derivative Transaction Rules",
+   "term": "DTR"
+  },
+  "dual-network card": {
+   "definition": "A payment card that can be used to initiate transactions, typically from the same deposit account, for two different payment processing networks. For example, a debit card (sometimes also known as an ATM card) that can be used to make a payment via either the eftpos network or one of the international scheme networks. These cards usually have an international scheme logo (Mastercard or Visa) on one side and the eftpos logo on the other.",
+   "term": "dual-network card"
+  },
+  "dvp": {
+   "definition": "Delivery-versus-Payment",
+   "term": "DvP"
+  },
+  "eba": {
+   "definition": "European Banking Authority",
+   "term": "EBA"
+  },
+  "ebas": {
+   "definition": "Enterprise Bargaining Agreements",
+   "term": "EBAs"
+  },
+  "ec": {
+   "definition": "European Commission",
+   "term": "EC"
+  },
+  "ecm": {
+   "definition": "Error-correction ratio",
+   "term": "ECM"
+  },
+  "economic and financial statistics (efs) collection": {
+   "definition": "The set of forms used to compile financial aggregates and meet the data needs of policymakers.",
+   "term": "Economic and Financial Statistics (EFS) collection"
+  },
+  "ecu": {
+   "definition": "European currency unit",
+   "term": "ECU"
+  },
+  "edlp": {
+   "definition": "Everyday low price",
+   "term": "EDLP"
+  },
+  "eea": {
+   "definition": "European Economic Area",
+   "term": "EEA"
+  },
+  "eeo": {
+   "definition": "Equal Employment Opportunity",
+   "term": "EEO"
+  },
+  "eft": {
+   "definition": "Electronic funds transfer",
+   "term": "EFT"
+  },
+  "eftpob": {
+   "definition": "Electronic Funds Transfer at Point of Bank",
+   "term": "EFTPOB"
+  },
+  "eftpos": {
+   "definition": "electronic funds transfer at point of sale. The eftpos system is a domestic debit card system managed by eftpos Payments Australia Limited.",
+   "term": "EFTPOS"
+  },
+  "eme": {
+   "definition": "Emerging market economies",
+   "term": "EME"
+  },
+  "emeap": {
+   "definition": "Executives' Meeting of East Asia-Pacific Central Banks. EMEAP is a co-operative forum of eleven central banks and monetary authorities in the East Asia and Pacific region comprising the Reserve Bank of Australia, the People's Bank of China, the Hong Kong Monetary Authority, Bank Indonesia, the Bank of Japan, the Bank of Korea, Bank Negara Malaysia, the Reserve Bank of New Zealand, Bangko Sentral ng Pilipinas, the Monetary Authority of Singapore and the Bank of Thailand.",
+   "term": "EMEAP"
+  },
+  "emh": {
+   "definition": "Efficient markets hypothesis. The view that security or stock prices reflect all available information and it is impossible for an investor to consistently 'beat the market'.",
+   "term": "EMH"
+  },
+  "emir": {
+   "definition": "European Market Infrastructure Regulation",
+   "term": "EMIR"
+  },
+  "emv": {
+   "definition": "EuroPay, MasterCard & Visa",
+   "term": "EMV"
+  },
+  "epal": {
+   "definition": "eftpos Payments Australia Ltd",
+   "term": "ePAL"
+  },
+  "equity market": {
+   "definition": "A market where investors buy and sell securities providing ownership of a company's shares.",
+   "term": "equity market"
+  },
+  "erg": {
+   "definition": "Employee Resource Group",
+   "term": "ERG"
+  },
+  "es": {
+   "definition": "Exchange Settlement (account, balances or funds)",
+   "term": "ES"
+  },
+  "esa": {
+   "definition": "Exchange Settlement Account. An account held at the Reserve Bank of Australia by financial institutions to settle financial obligations arising from the clearing of payments.",
+   "term": "ESA"
+  },
+  "esea": {
+   "definition": "Emerging south east Asia",
+   "term": "ESEA"
+  },
+  "esma": {
+   "definition": "European Securities and Markets Authority",
+   "term": "ESMA"
+  },
+  "etf": {
+   "definition": "Exchange traded fund",
+   "term": "ETF"
+  },
+  "exchange rates": {
+   "definition": "The price of one currency expressed in terms of another currency. Any exchange rate can be quoted two ways, e.g. Australian dollars per US dollar (USD/AUD) or US dollars per Australian dollar (AUD/USD). The convention for the Australian dollar is that it is quoted as the foreign currency price of the Australian dollar. This is sometimes referred to as the 'Indirect' method of quoting.",
+   "term": "exchange rates"
+  },
+  "exchange settlement account": {
+   "definition": "An account held at the Reserve Bank of Australia by financial institutions to settle financial obligations arising from the clearing of payments.",
+   "term": "Exchange Settlement Account"
+  },
+  "exchange settlement account balances": {
+   "definition": "The sum of balances held in Exchange Settlement Accounts with the Reserve Bank.",
+   "term": "Exchange Settlement Account balances"
+  },
+  "fai": {
+   "definition": "Fixed asset investment",
+   "term": "FAI"
+  },
+  "fasb": {
+   "definition": "US Financial Accounting Standards Board",
+   "term": "FASB"
+  },
+  "fast": {
+   "definition": "Fast and Secure Transfers",
+   "term": "FAST"
+  },
+  "fc": {
+   "definition": "Finance companies",
+   "term": "FC"
+  },
+  "fca": {
+   "definition": "Financial Conduct Authority",
+   "term": "FCA"
+  },
+  "fca act": {
+   "definition": "Financial Corporations Act 1974",
+   "term": "FCA Act"
+  },
+  "fcgf": {
+   "definition": "Finance companies and general financiers",
+   "term": "FCGF"
+  },
+  "fcl": {
+   "definition": "Flexible Credit Line",
+   "term": "FCL"
+  },
+  "fdi": {
+   "definition": "Foreign direct investment",
+   "term": "FDI"
+  },
+  "fex": {
+   "definition": "Financial and Energy Exchange",
+   "term": "FEX"
+  },
+  "fhb": {
+   "definition": "First Home Buyers",
+   "term": "FHB"
+  },
+  "fin": {
+   "definition": "Financial Innovation Network (of the FSB)",
+   "term": "FIN"
+  },
+  "financial (fiscal) year": {
+   "definition": "The 12-month period decided upon for financial measurement. In Australia it is usually from 1 July, to 30 June in the following year.",
+   "term": "financial (fiscal) year"
+  },
+  "financial aggregates": {
+   "definition": "A Reserve Bank of Australia data series specifying measures of the supply of money and credit. It includes some or all of: currency on issue; current deposits with banks; other deposits of the private non-bank sector with banks; borrowings from the private sector by non-bank depository corporations; and credit (loans, advances and bills discounted to the private sector).",
+   "term": "financial aggregates"
+  },
+  "financial conglomerates": {
+   "definition": "Financial institutions which undertake several activities such as banking, stock broking, insurance and funds management.",
+   "term": "financial conglomerates"
+  },
+  "financial disturbance": {
+   "definition": "An event or incident, which causes a significant loss of confidence by depositors or investors in a financial institution or a disruption to financial markets.",
+   "term": "financial disturbance"
+  },
+  "financial institution": {
+   "definition": "A company whose primary function is to intermediate between lenders and borrowers in the economy.",
+   "term": "financial institution"
+  },
+  "financial markets": {
+   "definition": "A generic term for the markets in which financial instruments are traded. Financial instruments have no intrinsic value of themselves. They represent a claim over real assets or a future income stream. The four main financial markets are the foreign exchange market, the fixed interest or bond market, the share or equity market and the derivatives market.",
+   "term": "financial markets"
+  },
+  "financial sector": {
+   "definition": "The sector of the economy that comprises financial institutions and financial markets.",
+   "term": "financial sector"
+  },
+  "financial stability board (formerly financial stability forum)": {
+   "definition": "Financial Stability Board. The Financial Stability Board (FSB) was formed in April 2009 as the re-establishment of the Financial Stability Forum (FSF), which had existed since 1999. The FSB has a mandate to assess the vulnerabilities affecting the financial system, identify and oversee action to address them, and promote co-operation and information sharing among authorities responsible for financial stability. Its membership comprises the original FSF members, G20 countries not already included in the FSF, Spain, and a number of international groupings of regulators and supervisors, and committees of central bank experts.",
+   "term": "Financial Stability Board (formerly Financial Stability Forum)"
+  },
+  "financial stability review": {
+   "definition": "The Reserve Bank issues a Financial Stability Review half-yearly. These reviews assess the currenct condition of the financial system and potential risks to financial stability, and survey policy developments designed to improve financial stability.",
+   "term": "Financial Stability Review"
+  },
+  "financial system architecture": {
+   "definition": "The structure of financial system regulation, supervision and intermediation.",
+   "term": "financial system architecture"
+  },
+  "fintech": {
+   "definition": "financial technology",
+   "term": "fintech"
+  },
+  "fiscal transparency": {
+   "definition": "The facility which enables investors and other interested parties to satisfy themselves as to the nature and quality of the decision process pursued by policy-makers in government or the corporate entity concerned. One of the 12 key standards identified by the Financial Stability Forum as the minimum required for good practice in sound financial systems. Fiscal transparency strengthens accountability of the government and decreases the risk of maintaining unsustainable policies.",
+   "term": "fiscal transparency"
+  },
+  "floating exchange rate": {
+   "definition": "Exchange rates determined by market forces based on the demand for and supply of a currency.",
+   "term": "floating exchange rate"
+  },
+  "fma act": {
+   "definition": "Financial Management and Accountability Act 1997 (which was replaced by the Public Governance, Performance and Accountability Act 2013 on 1 July 2014).",
+   "term": "FMA Act"
+  },
+  "fmi": {
+   "definition": "Financial market infrastructure",
+   "term": "FMI"
+  },
+  "fmicbcm": {
+   "definition": "Cross-border Crisis Management Group for Financial Market Infrastructures (subgroup of FSB ReSG)",
+   "term": "fmiCBCM"
+  },
+  "foi": {
+   "definition": "Freedom of Information, a regime under which individuals have the right to request access to documents from Australian Government ministers and most government agencies. The regime is established by the FOI Act.",
+   "term": "FOI"
+  },
+  "foi act": {
+   "definition": "Freedom of Information Act 1982",
+   "term": "FOI Act"
+  },
+  "fomc": {
+   "definition": "Federal Open Market Committee",
+   "term": "FOMC"
+  },
+  "foreign-currency liquidity": {
+   "definition": "The capacity to exchange foreign currency for domestic currency without significantly moving the exchange rate. The extent to which a foreign currency may be traded readily without causing a significant movement in price.",
+   "term": "foreign-currency liquidity"
+  },
+  "four pillars policy": {
+   "definition": "An Australian Government policy that there should be no fewer than four major banks to maintain appropriate levels of competition in the banking sector.",
+   "term": "Four Pillars Policy"
+  },
+  "fps": {
+   "definition": "Faster Payments Service",
+   "term": "FPS"
+  },
+  "frb/us": {
+   "definition": "Model of the US Economy used by the Board of Governors of the Federal Reserve System",
+   "term": "FRB/US"
+  },
+  "frr": {
+   "definition": "Financial Reporting Rule",
+   "term": "FRR"
+  },
+  "fsap": {
+   "definition": "Financial Sector Assessment Program. A joint International Monetary Fund (IMF) and World Bank program, seeking to identify the strengths and vulnerabilities of countries' financial systems, and to determine how key sources of risks are being managed. For developing countries, assessments are used to ascertain developmental and technical assistance needs, and to help prioritise policy responses. For developed countries, FSAP assessments are conducted solely by the IMF and do not cover developmental issues.",
+   "term": "FSAP"
+  },
+  "fsb (formerly fsf)": {
+   "definition": "Financial Stability Board. The Financial Stability Board (FSB) was formed in April 2009 as the re-establishment of the Financial Stability Forum (FSF), which had existed since 1999. The FSB has a mandate to assess the vulnerabilities affecting the financial system, identify and oversee action to address them, and promote co-operation and information sharing among authorities responsible for financial stability. Its membership comprises the original FSF members, G20 countries not already included in the FSF, Spain, and a number of international groupings of regulators and supervisors, and committees of central bank experts.",
+   "term": "FSB (formerly FSF)"
+  },
+  "fsi": {
+   "definition": "Financial System Inquiry",
+   "term": "FSI"
+  },
+  "fss": {
+   "definition": "Fast Settlement Service (of RITS)",
+   "term": "FSS"
+  },
+  "fte": {
+   "definition": "full-time equivalent",
+   "term": "FTE"
+  },
+  "fwc": {
+   "definition": "Fair Work Commission",
+   "term": "FWC"
+  },
+  "fx": {
+   "definition": "Foreign exchange",
+   "term": "FX"
+  },
+  "fxwg": {
+   "definition": "Foreign Exchange Working Group (of the BIS)",
+   "term": "FXWG"
+  },
+  "g-sib": {
+   "definition": "Global systemically important bank",
+   "term": "G-SIB"
+  },
+  "g-sifi": {
+   "definition": "Global systemically important financial institution",
+   "term": "G-SIFI"
+  },
+  "g20": {
+   "definition": "Group of Twenty countries: Argentina, Australia, Brazil, Canada, China, France, Germany, India, Indonesia, Italy, Japan, Mexico, Russia, Saudi Arabia, South Africa, South Korea, Turkey, UK and USA; plus representatives of the European Union, IMF and World Bank. The G20 is a forum for international economic co-operation. Members meet at a variety of levels to broaden the dialogue on key economic and financial policy issues and to promote co-operation to achieve strong, sustainable, and balanced economic growth",
+   "term": "G20"
+  },
+  "g7": {
+   "definition": "Group of Seven countries: Canada, France, Germany, Italy, Japan, UK and the USA. The G7 deals with issues of primary interest to developed economies.",
+   "term": "G7"
+  },
+  "g8": {
+   "definition": "Group of Eight countries: G7 countries and Russia.",
+   "term": "G8"
+  },
+  "gdes": {
+   "definition": "Government Direct Entry Service. The Government Direct Entry Service (GDES) is a Reserve Bank of Australia proprietary system which processes a large volume of Australian Government payments. Direct credit and direct debit transactions are received electronically via direct communication links or RBAnet. Transactions are processed through the GDES system and distributed to financial institutions via APCA's Common Payments Network.",
+   "term": "GDES"
+  },
+  "gdp": {
+   "definition": "Gross Domestic Product. A key measure of the value of economic production in the economy. GDP is determined in one of three ways: the value of goods and services produced less the cost of production; the sum of incomes generated by production; the sum of final expenditure on goods and services produced plus exports minus imports. An average of the three approaches may be calculated and is also referred to as GDP.",
+   "term": "GDP"
+  },
+  "gf": {
+   "definition": "General Financiers",
+   "term": "GF"
+  },
+  "gfc": {
+   "definition": "Global Financial Crisis",
+   "term": "GFC"
+  },
+  "gfxc": {
+   "definition": "Global Foreign Exchange Committee",
+   "term": "GFXC"
+  },
+  "ghos": {
+   "definition": "Group of Governors and Heads of Supervision",
+   "term": "GHOS"
+  },
+  "gmra": {
+   "definition": "Global Master Repurchase Agreement - a model legal agreement designed for parties transacting repos and is published by the International Capital Market Association (ICMA), which is the body representing the bond and repo markets in Europe. The GMRA is the principal master agreement for cross-border repos globally, as well as for many domestic repo markets.",
+   "term": "GMRA"
+  },
+  "government easypay": {
+   "definition": "Government EasyPay is a telephone and Internet collection service available to Australian Government agencies.",
+   "term": "Government EasyPay"
+  },
+  "gpf": {
+   "definition": "Government Partnership Fund (with Indonesia)",
+   "term": "GPF"
+  },
+  "gsci": {
+   "definition": "S&P Goldman Sachs Commodity Index",
+   "term": "GSCI"
+  },
+  "gst": {
+   "definition": "Goods and Services Tax",
+   "term": "GST"
+  },
+  "gva": {
+   "definition": "Gross value added",
+   "term": "GVA"
+  },
+  "hac rule": {
+   "definition": "Honour All Cards Rule",
+   "term": "HAC Rule"
+  },
+  "hfce": {
+   "definition": "household final consumption expenditure",
+   "term": "HFCE"
+  },
+  "hilda survey": {
+   "definition": "The Household, Income and Labour Dynamics in Australia (HILDA) Survey is a household-based panel study which began in 2001. It collects information about economic and subjective well-being, labour market dynamics and family dynamics. Interviews are conducted annually with all available adult members of each household in the sample and members are followed over time. The HILDA Survey was initiated and is funded by the Australian Government Department of Social Services, and is managed by the Melbourne Institute of Applied Economic and Social Research (Melbourne Institute).",
+   "term": "HILDA Survey"
+  },
+  "hli": {
+   "definition": "Highly leveraged institution, in which debt represents a high proportion of aggregate liabilities and capital represents a low proportion. The most well known are also called hedge funds. Hedge funds are typically pooled investment vehicles that are privately organised and administered by professional investment managers.",
+   "term": "HLI"
+  },
+  "hm treasury": {
+   "definition": "Her Majesty’s Treasury",
+   "term": "HM Treasury"
+  },
+  "hqla": {
+   "definition": "High-quality liquid assets",
+   "term": "HQLA"
+  },
+  "hvcs": {
+   "definition": "High-value Clearing System operated by Australian Payments Network (AusPayNet)",
+   "term": "HVCS"
+  },
+  "iac": {
+   "definition": "Issuers and Acquirers Community - AusPayNet established the Issuers and Acquirers Community (IAC) on 1 July 2015, a forum for discussions, establishing rules, standards and guidelines, and provision for a range of specialty services for all card payments in Australia.",
+   "term": "IAC"
+  },
+  "iac framework": {
+   "definition": "IAC Framework – the Issuers and Acquirers Community Framework operated by Australian Payments Network (AusPayNet).",
+   "term": "IAC Framework"
+  },
+  "iais": {
+   "definition": "International Association of Insurance Supervisors",
+   "term": "IAIS"
+  },
+  "iasb": {
+   "definition": "International Accounting Standards Board",
+   "term": "IASB"
+  },
+  "icma": {
+   "definition": "International Capital Market Association",
+   "term": "ICMA"
+  },
+  "icos": {
+   "definition": "Initial coin offerings",
+   "term": "ICOs"
+  },
+  "ics": {
+   "definition": "Initial Convenience Service",
+   "term": "ICS"
+  },
+  "ict": {
+   "definition": "Information and Communications Technology",
+   "term": "ICT"
+  },
+  "ifr": {
+   "definition": "Interchange Fee Regulation",
+   "term": "IFR"
+  },
+  "imf": {
+   "definition": "The International Monetary Fund (IMF) is an organisation of 189 countries, that works to foster global monetary cooperation, secure financial stability, facilitate international trade, promote high employment and sustainable economic growth, and reduce poverty.",
+   "term": "IMF"
+  },
+  "imsg": {
+   "definition": "Implementation Monitoring Standing Group (a CPMI-IOSCO group)",
+   "term": "IMSG"
+  },
+  "index of commodity prices": {
+   "definition": "A Reserve Bank of Australia-compiled index which provides a measure of price movements in rural and non-rural (including base metals) commodities in Australian Dollars (AUD), Special Drawing Rights (SDR) and United States Dollars (USD).",
+   "term": "Index of Commodity Prices"
+  },
+  "indicative": {
+   "definition": "Data are not necessarily observed but calculated from reference points. For a financial asset or product, an ‘indicative’ price may not necessarily correspond to the price at which dealers in that market would execute transactions; for an example see Notes for Table F11.",
+   "term": "Indicative"
+  },
+  "indicative mid rates": {
+   "definition": "The daily schedule of annual returns expressed as a percentage of the prices of specific fixed-coupon bonds, capital-indexed bonds and Treasury notes issued by the Australian Government. They are closing rates as sourced from Yieldbroker Pty Limited (except for Treasury Indexed Bond yields prior to 18 September 2013, which are 4.30 pm mid-rates sourced from a survey of bond dealers by the RBA).",
+   "term": "indicative mid rates"
+  },
+  "inflation": {
+   "definition": "A measure of the change (increase) in the general level of prices.",
+   "term": "inflation"
+  },
+  "inflation target": {
+   "definition": "A tool to guide monetary policy expressed as a preferred range or figure for the rate of increase in prices over a period. In Australia, the inflation target is between 2 and 3 per cent.",
+   "term": "inflation target"
+  },
+  "insolvency": {
+   "definition": "A situation where an entity has insufficient assets to cover the value of its liabilities, resulting in an inability to meet its financial obligations as they fall due.",
+   "term": "insolvency"
+  },
+  "interbank overnight rate": {
+   "definition": "The interbank overnight rate (also known as the cash rate) is the interest rate which banks pay or charge to borrow funds from or lend funds to other banks on an overnight unsecured basis. The Reserve Bank of Australia uses this rate as an operational target for the implementation of monetary policy. The Reserve Bank of Australia calculates and publishes this rate each day on the basis of data collected directly from banks. The interbank overnight rate has been published by the Reserve Bank of Australia since June 1998.",
+   "term": "interbank overnight rate"
+  },
+  "interchange fee": {
+   "definition": "A fee paid between card issuers and acquirers when cardholders make transactions.",
+   "term": "interchange fee"
+  },
+  "interest rate": {
+   "definition": "The term used to describe the cost of borrowing money or the return to the owner of the funds which are invested or lent out. It is usually expressed as a percent per annum of the amount of money borrowed, lent or invested.",
+   "term": "interest rate"
+  },
+  "international reserves": {
+   "definition": "Holdings by a central bank of foreign exchange and gold.",
+   "term": "international reserves"
+  },
+  "iosco": {
+   "definition": "International Organization of Securities Commissions. An international organisation whose members co-operate to promote high standards of regulation in order to protect investors and ensure that markets are fair, efficient and transparent.",
+   "term": "IOSCO"
+  },
+  "ipcc": {
+   "definition": "Intergovernmental Panel on Climate Change",
+   "term": "IPCC"
+  },
+  "ips": {
+   "definition": "Information Publication Scheme",
+   "term": "IPS"
+  },
+  "irap": {
+   "definition": "Information Security Risk Assessment Program",
+   "term": "IRAP"
+  },
+  "ird": {
+   "definition": "Interest Rate Derivatives",
+   "term": "IRD"
+  },
+  "irfs": {
+   "definition": "Impulse Response Functions",
+   "term": "IRFs"
+  },
+  "irs": {
+   "definition": "Interest rate swaps",
+   "term": "IRS"
+  },
+  "isda": {
+   "definition": "International Swaps and Derivatives Association",
+   "term": "ISDA"
+  },
+  "isma": {
+   "definition": "International Securities Market Association",
+   "term": "ISMA"
+  },
+  "iso": {
+   "definition": "International Organisation for Standardisation",
+   "term": "ISO"
+  },
+  "it": {
+   "definition": "Information Technology",
+   "term": "IT"
+  },
+  "jefg": {
+   "definition": "Joint Economic Forecasting Group",
+   "term": "JEFG"
+  },
+  "labour market": {
+   "definition": "A collective term for employment, unemployment, participation rates and wages.",
+   "term": "labour market"
+  },
+  "lch": {
+   "definition": "LCH Limited. LCH registered its change of name (from LCH.Clearnet Limited) in Australia under the Corporations Act 2001 on 14 July 2017. It is licensed in Australia to provide central counterparty services for OTC interest rate derivatives and inflation rate derivatives.",
+   "term": "LCH"
+  },
+  "lcir": {
+   "definition": "Loan Consolidation and Investment Reserve",
+   "term": "LCIR"
+  },
+  "lcr": {
+   "definition": "Liquidity Coverage Ratio",
+   "term": "LCR"
+  },
+  "least-cost routing (lcr)": {
+   "definition": "When a merchant chooses the lowest-cost network for processing a contactless debit card transaction. The cardholder can override least-cost routing by inserting their card into the terminal and selecting their preferred network. Least-cost routing can only occur for contactless ‘dual-network’ debit card transactions.",
+   "term": "least-cost routing (LCR)"
+  },
+  "lender": {
+   "definition": "A person or institution which provides loans on agreed terms to borrowers.",
+   "term": "lender"
+  },
+  "lending and credit aggregates": {
+   "definition": "Reserve Bank of Australia measures of lending and credit made available to the private non-finance sector (including public trading enterprises) or, the government sector by those financial intermediaries whose liabilities are included in broad money. Broad money is defined as currency plus bank current deposits of the private non-bank sector, plus all other bank deposits of the private non-bank sector plus borrowings from the private sector by non-bank financial intermediaries (NBFIs), less the latter's holdings of currency and bank deposits.",
+   "term": "lending and credit aggregates"
+  },
+  "libor": {
+   "definition": "The London Inter-Bank Offered Rate (LIBOR) is a reference rate based on the interest rates at which banks offer to transact with each other on an unsecured basis in the London market. The LIBOR reflects quotes by a panel of banks for maturities of up to 12 months for the euro, Japanese yen, Swiss franc, UK Pound sterling, and the US dollar. The reference rates are set at 11.00 am London time.",
+   "term": "LIBOR"
+  },
+  "liquidity": {
+   "definition": "The capacity to sell an asset quickly without significantly affecting the price of that asset. Liquidity is also sometimes used to refer to assets that are highly liquid.",
+   "term": "liquidity"
+  },
+  "liquidity management": {
+   "definition": "Activities within a financial institution to ensure that holdings of liquid assets (e.g. cash, bank deposits and other financial assets) are sufficient to meet its obligations as they fall due, including unexpected transactions.",
+   "term": "liquidity management"
+  },
+  "lvr": {
+   "definition": "Loan-to-valuation ratio",
+   "term": "LVR"
+  },
+  "m&a": {
+   "definition": "mergers and acquisitions",
+   "term": "M&A"
+  },
+  "macro economy": {
+   "definition": "The economy looked at as a whole or in terms of major components measured by aggregates such as gross domestic product, the balance of payments and related links, in the context of the national economy. This contrasts with microeconomics which focuses upon specific firms or industries.",
+   "term": "macro economy"
+  },
+  "maes": {
+   "definition": "Major advanced economies",
+   "term": "MAEs"
+  },
+  "margin loans": {
+   "definition": "Loans which are made to investors to purchase financial assets, usually equities or units in managed funds. These assets are used as security for the margin loan. Margin loan clients are required to keep the ratio of borrowings to the value of underlying security below a pre-arranged level. When the ratio goes above this level, lenders will make a margin call, requiring the borrower to either repay some of the loan or provide additional security to support the loan.",
+   "term": "margin loans"
+  },
+  "margin payment": {
+   "definition": "A payment made to meet a margin call, to cover an adverse movement in the price of physical assets, such as equities or units in managed funds, or derivatives, such as futures, options or swap contracts.",
+   "term": "margin payment"
+  },
+  "martin": {
+   "definition": "the RBA's macro econometric model",
+   "term": "MARTIN"
+  },
+  "mas": {
+   "definition": "Monetary Authority of Singapore",
+   "term": "MAS"
+  },
+  "mc": {
+   "definition": "Markets Committee (of the BIS)",
+   "term": "MC"
+  },
+  "mcps": {
+   "definition": "marginal propensities to consume",
+   "term": "MCPs"
+  },
+  "mef": {
+   "definition": "multi-employee fund",
+   "term": "MEF"
+  },
+  "metadata": {
+   "definition": "Metadata is the information that defines and describes data.",
+   "term": "metadata"
+  },
+  "mfsc": {
+   "definition": "Monetary and Financial Stability Committee",
+   "term": "MFSC"
+  },
+  "mmc": {
+   "definition": "Money Market Corporation",
+   "term": "MMC"
+  },
+  "mmfs": {
+   "definition": "Money Market Funds",
+   "term": "MMFs"
+  },
+  "monetary aggregates": {
+   "definition": "A series of measures of the values of currency on issue, current deposits with banks, other deposits with banks, plus borrowings from the private sector by non-bank financial institutions (NBFIs) less currency and bank deposits by NBFIs. Components consist of: 'M1' defined as currency plus bank current deposits from the private non-bank sector; 'M3' defined as M1 plus all other authorised deposit-taking institution (ADI) deposits from the private non-ADI sector, plus certificates of deposit issued by banks, less ADI deposits held with one another; 'Broad money' defined as M3 plus other short-term liquid AFI liabilities held by the private sector, except those held by other AFIs; 'Money base' defined as holdings of banknotes and coins by the private sector plus deposits of banks with the Reserve Bank of Australia (RBA) and other RBA liabilities to the private non-bank sector",
+   "term": "monetary aggregates"
+  },
+  "monetary policy": {
+   "definition": "monetary policy involves using interest rates to influence aggregate demand, employment and inflation in the economy.",
+   "term": "monetary policy"
+  },
+  "money market": {
+   "definition": "The market which deals in short-term discount securities such as Treasury notes, bank bills and promissory notes. Major participants in this market include the Reserve Bank of Australia, banks, superannuation funds, insurance companies, investment trusts, investment banks, building societies and large corporates.",
+   "term": "money market"
+  },
+  "moody's": {
+   "definition": "An international statistical rating organisation and data provider.",
+   "term": "Moody's"
+  },
+  "mou": {
+   "definition": "Memorandum of Understanding. A statement specifying a common understanding relative to responsibilities and authorities on matters on common interest. For example the RBA has entered into MOUs with the Australian Prudential Regulation Authority (APRA), the Australian Securities and Investments Commission (ASIC) and the Australian Competition and Consumer Commission (ACCC).",
+   "term": "MOU"
+  },
+  "mp": {
+   "definition": "member of parliament",
+   "term": "MP"
+  },
+  "mpg": {
+   "definition": "Macroprudential Supervision Group (of the BCBS)",
+   "term": "MPG"
+  },
+  "msci acwi index": {
+   "definition": "MSCI's All Country World Index (ACWI) is composed of 2,400 constituents, 11 sectors, and is the industry’s accepted gauge of global stock market activity. It provides a seamless, modern and fully integrated view across all sources of equity returns in 47 developed and emerging markets.",
+   "term": "MSCI ACWI Index"
+  },
+  "naidoc": {
+   "definition": "National Aborigines and Islanders Day Observance Committee",
+   "term": "NAIDOC"
+  },
+  "nairu": {
+   "definition": "Non-accelerating inflation rate of unemployment",
+   "term": "NAIRU"
+  },
+  "nasdaq": {
+   "definition": "National Association of Securities Dealers Automated Quotation. A US stock price index for companies listed on the NASDAQ exchange. Typically, these companies are in high technology-based sectors.",
+   "term": "NASDAQ"
+  },
+  "nav": {
+   "definition": "net asset value",
+   "term": "NAV"
+  },
+  "nbb": {
+   "definition": "National Bank of Belgium",
+   "term": "NBB"
+  },
+  "nbfi": {
+   "definition": "non-bank financial intermediation",
+   "term": "NBFI"
+  },
+  "nbfis": {
+   "definition": "Non-bank financial institutions",
+   "term": "NBFIs"
+  },
+  "nbs": {
+   "definition": "National Banknote Site. A purpose-built facility for the storage, distribution and processing of banknotes.",
+   "term": "NBS"
+  },
+  "ndrc": {
+   "definition": "National Development and Reform Commission",
+   "term": "NDRC"
+  },
+  "net interest margin": {
+   "definition": "A measure of the difference between a bank’s interest earnings and interest expenses, expressed as a proportion of their interest-earning assets.",
+   "term": "Net interest margin"
+  },
+  "net interest spread": {
+   "definition": "A measure of the difference between a bank’s average rate of interest-bearing assets and its average rate of interest-bearing liabilities.",
+   "term": "Net interest spread"
+  },
+  "nfc": {
+   "definition": "Near Field Communication",
+   "term": "NFC"
+  },
+  "ngb": {
+   "definition": "Next Generation Banknote",
+   "term": "NGB"
+  },
+  "ngf": {
+   "definition": "National Guarantee Fund",
+   "term": "NGF"
+  },
+  "ngfs": {
+   "definition": "Network for Greening the Financial System",
+   "term": "NGFS"
+  },
+  "nhp": {
+   "definition": "Net Hedging Positions",
+   "term": "NHP"
+  },
+  "nist": {
+   "definition": "National Institute of Standards and Technology",
+   "term": "NIST"
+  },
+  "nominal interest rate": {
+   "definition": "The nominal interest rate refers to the cost of borrowing money before adjustment for inflation i.e. it includes compensation for the expected erosion of the value of the borrowed funds due to inflation. It is the cost visible to the borrower, and is composed of the real interest rate plus inflation.",
+   "term": "Nominal interest rate"
+  },
+  "non-tradables": {
+   "definition": "Non-tradables refers to things that are not readily exported or imported, like medical services, housing and haircuts. As such, their prices are largely determined domestically. By comparison, tradable items are things whose prices are largely determined on the world market like oil, motor vehicles and clothing. As such, the prices of tradable items are heavily influenced by exchange rate movements, whereas the prices of non-tradables largely reflect domestic factors.",
+   "term": "non-tradables"
+  },
+  "npa": {
+   "definition": "Note Printing Australia Limited. Wholly owned subsidiary of Reserve Bank of Australia. Based at Craigieburn, Victoria, NPA prints banknotes for Australia and some other countries on polymer substrate.",
+   "term": "NPA"
+  },
+  "npp": {
+   "definition": "New Payments Platform",
+   "term": "NPP"
+  },
+  "nppa": {
+   "definition": "New Payments Platform Australia Limited",
+   "term": "NPPA"
+  },
+  "nqrs": {
+   "definition": "Note Quality Reward Scheme",
+   "term": "NQRS"
+  },
+  "nsa": {
+   "definition": "not seasonally adjusted",
+   "term": "NSA"
+  },
+  "nsfr": {
+   "definition": "Net Stable Funding Ratio",
+   "term": "NSFR"
+  },
+  "numismatics": {
+   "definition": "Numismatics is generally defined as the collecting of coins, commemorative or military medals and, more recently, the collecting of banknotes.",
+   "term": "Numismatics"
+  },
+  "oecd": {
+   "definition": "The Organisation for Economic Co-operation and Development (OECD) is an organisation of 34 countries that seeks to promote policies that will improve the economic and social well-being of people.",
+   "term": "OECD"
+  },
+  "ofc": {
+   "definition": "Offshore financial centre",
+   "term": "OFC"
+  },
+  "offer": {
+   "definition": "Price offered to buyers.",
+   "term": "offer"
+  },
+  "official reserve assets (rba)": {
+   "definition": "The Reserve Bank of Australia's holdings of foreign exchange, Special Drawing Rights and gold, and Australia's shareholding in the International Monetary Fund (IMF).",
+   "term": "official reserve assets (RBA)"
+  },
+  "og": {
+   "definition": "SWIFT Oversight Group",
+   "term": "OG"
+  },
+  "oh&s": {
+   "definition": "Occupational Health & Safety.",
+   "term": "OH&S"
+  },
+  "ois": {
+   "definition": "Overnight indexed swap, a bilaterally traded, or over-the-counter (OTC), derivative in which one party agrees to pay the other party a fixed interest rate in exchange for receiving the average cash rate recorded over the term of the swap.",
+   "term": "OIS"
+  },
+  "omo": {
+   "definition": "Open Market Operation",
+   "term": "OMO"
+  },
+  "opa": {
+   "definition": "Official Public Account",
+   "term": "OPA"
+  },
+  "ora": {
+   "definition": "Official reserve asset. Australia's official reserve assets comprise foreign currency-denominated assets, gold bullion, Special Drawing Rights and Australia's shareholding in the IMF.",
+   "term": "ORA"
+  },
+  "original": {
+   "definition": "An original time series shows the actual movements in the data over time, not seasonally adjusted.",
+   "term": "original"
+  },
+  "osf": {
+   "definition": "Officers’ Superannuation Fund",
+   "term": "OSF"
+  },
+  "ossg": {
+   "definition": "Official Sector Steering Group (of FSB)",
+   "term": "OSSG"
+  },
+  "otc": {
+   "definition": "over-the-counter",
+   "term": "OTC"
+  },
+  "overnight loans": {
+   "definition": "Loans, which are recallable, repayable or renegotiable the next day, usually by 11.00 am.",
+   "term": "overnight loans"
+  },
+  "paif": {
+   "definition": "Pan Asia Bond Index Fund. A component of the second stage of EMEAP’s Asian Bond Fund initiative (ABF). The PAIF is an exchange-traded fund listed on the Hong Kong Stock Exchange and cross-listed on the Tokyo Stock Exchange. The PAIF tracks the performance of the Markit iBoxx ABF Pan Asia index and invests in domestic currency-denominated government and quasi-government bonds issued in eight of the eleven EMEAP economies (i.e. excluding Australia, Japan and New Zealand).",
+   "term": "PAIF"
+  },
+  "pan": {
+   "definition": "Primary account number",
+   "term": "PAN"
+  },
+  "paye": {
+   "definition": "Pay as you earn",
+   "term": "PAYE"
+  },
+  "payg": {
+   "definition": "Pay as you go",
+   "term": "PAYG"
+  },
+  "pbs": {
+   "definition": "Permanent Building Societies",
+   "term": "PBS"
+  },
+  "pce": {
+   "definition": "Personal Consumption Expenditure",
+   "term": "PCE"
+  },
+  "pds": {
+   "definition": "Payment Delivery System",
+   "term": "PDS"
+  },
+  "pexa": {
+   "definition": "Property Exchange Australia Ltd",
+   "term": "PEXA"
+  },
+  "pfc": {
+   "definition": "Pastoral Finance Companies",
+   "term": "PFC"
+  },
+  "pfmi": {
+   "definition": "Principles for Financial Market Infrastructures",
+   "term": "PFMI"
+  },
+  "pgpa act": {
+   "definition": "Public Governance, Performance and Accountability Act 2013",
+   "term": "PGPA Act"
+  },
+  "piba": {
+   "definition": "Primary Industry Bank of Australia",
+   "term": "PIBA"
+  },
+  "pid": {
+   "definition": "Public Interest Disclosure, the public interest disclosure regime established under the PID Act.",
+   "term": "PID"
+  },
+  "pid act": {
+   "definition": "Public Interest Disclosure Act 2013",
+   "term": "PID Act"
+  },
+  "pillar 1": {
+   "definition": "The New Basel Capital Accord, issued by the Basel Committee on Banking Supervision, aims to improve the flexibility and risk sensitivity of the existing Accord. The New Accord consists of three mutually reinforcing pillars. Pillar 1 sets out the framework for revised minimum capital requirements, building-in rewards for stronger and more accurate risk management.",
+   "term": "Pillar 1"
+  },
+  "pillar 2": {
+   "definition": "The New Basel Capital Accord, issued by the Basel Committee on Banking Supervision, aims to improve the flexibility and risk sensitivity of the existing Accord. The New Accord consists of three mutually reinforcing pillars. Pillar 2 proposes procedures for supervisory review of an institution's capital adequacy and internal risk assessment process.",
+   "term": "Pillar 2"
+  },
+  "pillar 3": {
+   "definition": "The New Basel Capital Accord, issued by the Basel Committee on Banking Supervision, aims to improve the flexibility and risk sensitivity of the existing Accord. The New Accord consists of three mutually reinforcing pillars. Pillar 3 recommends requirements aimed at enhancing market discipline through effective disclosure of information to market participants.",
+   "term": "Pillar 3"
+  },
+  "pin": {
+   "definition": "Personal Identification Number",
+   "term": "PIN"
+  },
+  "polymer substrate": {
+   "definition": "The polymer (polypropylene) sheeting on which Australian and a range of other countries' banknotes are printed.",
+   "term": "polymer substrate"
+  },
+  "pos": {
+   "definition": "Point of sale",
+   "term": "POS"
+  },
+  "ppfs": {
+   "definition": "Purchased payments facilities",
+   "term": "PPFs"
+  },
+  "pps": {
+   "definition": "Protected Payments System",
+   "term": "PPS"
+  },
+  "psb": {
+   "definition": "Payments System Board. Created in 1998, within the Reserve Bank of Australia (RBA). The PSB is responsible for determining the RBA's payments system policy so as to best contribute to: controlling risk in the financial system; promoting the efficiency of the payments system; and promoting competition in the market for payment services, consistent with the overall stability of the financial system. Powers to carry out the PSB's policies are vested in the RBA.",
+   "term": "PSB"
+  },
+  "psd2": {
+   "definition": "Second Payment Services Directive",
+   "term": "PSD2"
+  },
+  "psg": {
+   "definition": "Policy Standing Group (CPMI-IOSCO entity)",
+   "term": "PSG"
+  },
+  "psna": {
+   "definition": "Payment Systems and Netting Act 1998",
+   "term": "PSNA"
+  },
+  "psr": {
+   "definition": "Payments System Regulator",
+   "term": "PSR"
+  },
+  "publication date": {
+   "definition": "Date when the data series was last updated.",
+   "term": "Publication Date"
+  },
+  "pvp": {
+   "definition": "Payment-versus-Payment",
+   "term": "PvP"
+  },
+  "qe": {
+   "definition": "Quantitative Easing",
+   "term": "QE"
+  },
+  "qtc": {
+   "definition": "Queensland Treasury Corporation",
+   "term": "QTC"
+  },
+  "r&d": {
+   "definition": "research and development",
+   "term": "R&D"
+  },
+  "rap": {
+   "definition": "Reconciliation Action Plan",
+   "term": "RAP"
+  },
+  "rba": {
+   "definition": "Reserve Bank of Australia. Australia's central bank, the body corporate successor to the Commonwealth Bank established in 1912; created under its new name by the Reserve Bank Act 1959.",
+   "term": "RBA"
+  },
+  "rba balance sheet": {
+   "definition": "The weekly Reserve Bank of Australia balance sheet published each Friday, as at close of business the previous Wednesday.",
+   "term": "RBA Balance Sheet"
+  },
+  "rba repos": {
+   "definition": "An intra-day repurchase agreement between an Exchange settlement account (ESA) holder and the Reserve Bank of Australia that is undertaken unilaterally by the ESA holder through the Austraclear System.",
+   "term": "RBA Repos"
+  },
+  "rbanet": {
+   "definition": "An internet-based desktop banking package developed by the Reserve Bank of Australia (RBA) to facilitate secure exchange of banking information between the RBA and its banking customers.",
+   "term": "RBAnet"
+  },
+  "rbrf": {
+   "definition": "Reserve Bank Reserve Fund. A general reserve which provides for events which are contingent and non-foreseeable, including to cover exceptional losses on RBA's holdings of domestic and foreign securities that cannot be absorbed by its other resources; the RBRF also provides for potential losses from fraud and other non-insured losses. Amounts set aside for this reserve are determined by the Treasurer after consultation with the Board.",
+   "term": "RBRF"
+  },
+  "rcap": {
+   "definition": "Regulatory Consistency Assessment Programme",
+   "term": "RCAP"
+  },
+  "rcg": {
+   "definition": "Regional Consultative Group (of the FSB)",
+   "term": "RCG"
+  },
+  "rdp": {
+   "definition": "Research Discussion Paper. One of a series which makes the results of current economic research within the Reserve Bank of Australia (RBA) available to the public. Papers present preliminary results of research to encourage discussion and comment. The contents represent views of the authors and not necessarily those of the RBA.",
+   "term": "RDP"
+  },
+  "real interest rate": {
+   "definition": "The real interest rate refers to the cost of borrowing money (i.e. the nominal interest rate) net of inflation. It takes account of the fact that part of the nominal interest that borrowers pay to lenders represents compensation for anticipated inflation. The remaining ‘real’ component better reflects the economic cost of borrowing and the return to lending.",
+   "term": "Real interest rate"
+  },
+  "red book": {
+   "definition": "A report entitled 'Payment, clearing and settlement systems in Australia', published by the Committee on Payments and Market Infrastructures (CPMI) in 2011. The report provides an overview of payment systems and financial market infrastructures in Australia.",
+   "term": "Red Book"
+  },
+  "repo": {
+   "definition": "Repurchase agreement. The vehicle whereby most Reserve Bank of Australia (RBA) domestic market operations are conducted. Repurchase agreements (usually called 'repos') involve the sale or purchase of securities with an undertaking to reverse the transaction at an agreed date in the future and at an agreed price. Repos provide flexibility in that they allow the RBA to inject liquidity on one day and withdraw it on another with a single transaction.",
+   "term": "repo"
+  },
+  "reports on the observance of standards and codes (rosc)": {
+   "definition": "IMF staff, in conjunction with the relevant authorities of the respective countries, have embarked on a series of Reports on the Observance of Standards and Codes (ROSC). These reports summarise the extent to which countries observe certain internationally recognised standards, focusing primarily on the areas of direct operational concern to the IMF. The World Bank has begun to prepare ROSCs in the areas of corporate governance and accounting and auditing, and is developing a template to begin assessments of insolvency and creditor rights.",
+   "term": "Reports on the Observance of Standards and Codes (ROSC)"
+  },
+  "repurchase agreement": {
+   "definition": "The vehicle whereby most Reserve Bank of Australia (RBA) domestic market operations are conducted. Repurchase agreements (usually called 'repos') involve the sale or purchase of securities with an undertaking to reverse the transaction at an agreed date in the future and at an agreed price. Repos provide flexibility in that they allow the RBA to inject liquidity on one day and withdraw it on another with a single transaction.",
+   "term": "repurchase agreement"
+  },
+  "reserve bank of australia bulletin": {
+   "definition": "A quarterly publication by the Reserve Bank of Australia that contains feature articles.",
+   "term": "Reserve Bank of Australia Bulletin"
+  },
+  "resg": {
+   "definition": "Resolution Steering Group (of the FSB)",
+   "term": "ReSG"
+  },
+  "rfc": {
+   "definition": "Registered Financial Corporation",
+   "term": "RFC"
+  },
+  "rfrs": {
+   "definition": "risk-free rates",
+   "term": "RFRs"
+  },
+  "rhre": {
+   "definition": "rental, hiring and real estate (sector)",
+   "term": "RHRE"
+  },
+  "rits": {
+   "definition": "The Reserve Bank Information and Transfer System (RITS) was established in August 1991 and is operated by the Reserve Bank of Australia. RITS is Australia's Real-Time Gross Settlement (RTGS) system, which plays a central role in the Australian payments clearing and settlement system. RITS is the means by which Exchange Settlement Accounts are accessed and membership is compulsory for all Australian-licensed banks and participants in the Reserve Bank's domestic market operations.",
+   "term": "RITS"
+  },
+  "rm": {
+   "definition": "Risk and Compliance Department",
+   "term": "RM"
+  },
+  "rmbs": {
+   "definition": "Residential Mortgage-backed securities",
+   "term": "RMBS"
+  },
+  "rmses": {
+   "definition": "Root Mean Squared Errors",
+   "term": "RMSEs"
+  },
+  "rp": {
+   "definition": "Repurchase Agreement. The vehicle whereby most Reserve Bank of Australia (RBA) domestic market operations are conducted. Repurchase agreements (usually called 'repos') involve the sale or purchase of securities with an undertaking to reverse the transaction at an agreed date in the future and at an agreed price. Repos provide flexibility in that they allow the RBA to inject liquidity on one day and withdraw it on another with a single transaction.",
+   "term": "RP"
+  },
+  "rtgs": {
+   "definition": "Real-time gross settlement. A payment system in which processing and settlement take place in real time (continuously).",
+   "term": "RTGS"
+  },
+  "rtpc": {
+   "definition": "Real-time Payments Committee",
+   "term": "RTPC"
+  },
+  "rts": {
+   "definition": "Regulatory Technical Standard",
+   "term": "RTS"
+  },
+  "rtwi": {
+   "definition": "Real Australian TWI",
+   "term": "RTWI"
+  },
+  "s&p": {
+   "definition": "Standard and Poor's. An international statistical rating organisation and data provider.",
+   "term": "S&P"
+  },
+  "sa": {
+   "definition": "Seasonally adjusted",
+   "term": "SA"
+  },
+  "safa": {
+   "definition": "South Australian Government Financing Authority",
+   "term": "SAFA"
+  },
+  "sar": {
+   "definition": "Special Administrative Region",
+   "term": "SAR"
+  },
+  "sca": {
+   "definition": "Strong customer authentication",
+   "term": "SCA"
+  },
+  "scav": {
+   "definition": "Standing Committee on Assessment of Vulnerabilities (of the FSB)",
+   "term": "SCAV"
+  },
+  "scci": {
+   "definition": "Specialist Credit Card Institution",
+   "term": "SCCI"
+  },
+  "scsi": {
+   "definition": "Standing Committee on Standards Implementation (of the FSB)",
+   "term": "SCSI"
+  },
+  "sdr": {
+   "definition": "Special Drawing Right. Used as an international reserve asset to settle transactions between countries and help balance international liquidity. The value of the SDR is calculated by the International Monetary Fund (IMF) on the basis of a weighted basket of five currencies: US dollar; European euro; Chinese renminbi; Japanese yen; and UK pound. The IMF publishes the value of the SDR each day in terms of US dollars and the Reserve Bank of Australia provides an equivalent value in Australian Dollars.",
+   "term": "SDR"
+  },
+  "seacen": {
+   "definition": "South East Asian Central Banks",
+   "term": "SEACEN"
+  },
+  "seasonally adjusted": {
+   "definition": "A seasonally adjusted series involves estimating and removing seasonal patterns from the original data.",
+   "term": "Seasonally adjusted"
+  },
+  "sec": {
+   "definition": "Securities and Exchange Commission",
+   "term": "SEC"
+  },
+  "securities": {
+   "definition": "A financial instrument which represents a claim over real assets or a future income stream. Such instruments are usually tradeable. Examples of securities include bonds, bills of exchange, promissory notes, certificates of deposit and shares.",
+   "term": "securities"
+  },
+  "securitisation": {
+   "definition": "Asset securitisation is the process of converting a pool of illiquid assets, such as residential mortgages, into tradeable securities.",
+   "term": "securitisation"
+  },
+  "semis": {
+   "definition": "Semi-government Securities (Australian state and territory government securities)",
+   "term": "semis"
+  },
+  "sep": {
+   "definition": "Summary of Economic Projections",
+   "term": "SEP"
+  },
+  "sepa": {
+   "definition": "Single Euro Payments Area",
+   "term": "SEPA"
+  },
+  "settlement": {
+   "definition": "The discharge of obligations arising from fund transfers between two or more parties.",
+   "term": "settlement"
+  },
+  "sifi": {
+   "definition": "Systemically Important Financial Institution",
+   "term": "SIFI"
+  },
+  "sifma": {
+   "definition": "Securities Industry and Financial Markets Association",
+   "term": "SIFMA"
+  },
+  "smart card": {
+   "definition": "Also known as a chip card or IC (integrated circuit) card. A card containing one or more computer chips or integrated circuits for identification, data storage or special-purpose processing used to validate personal identification numbers (PINs), authorise purchases, verify account balances and store personal records.",
+   "term": "smart card"
+  },
+  "soes": {
+   "definition": "state owned enterprises",
+   "term": "SOEs"
+  },
+  "sof": {
+   "definition": "SWIFT Oversight Forum",
+   "term": "SOF"
+  },
+  "sofr": {
+   "definition": "the Secured Overnight Financing Rate",
+   "term": "SOFR"
+  },
+  "solvency": {
+   "definition": "The capacity of an entity to meet its financial obligations as they fall due. Solvency may be expressed as maintaining positive net-tangible assets.",
+   "term": "solvency"
+  },
+  "solvent institutions": {
+   "definition": "Institutions that maintain solvency (i.e. they can meet their financial obligations as they fall due).",
+   "term": "solvent institutions"
+  },
+  "sonia": {
+   "definition": "Sterling Overnight Index Average",
+   "term": "SONIA"
+  },
+  "spf": {
+   "definition": "Survey of Professional Forecasters",
+   "term": "SPF"
+  },
+  "src": {
+   "definition": "Standing Committee on Supervisory and Regulatory Cooperation (of the FSB)",
+   "term": "SRC"
+  },
+  "ssbs": {
+   "definition": "Standard Setting Bodies",
+   "term": "SSBs"
+  },
+  "ssf": {
+   "definition": "Securities settlement facility",
+   "term": "SSF"
+  },
+  "ssf standards": {
+   "definition": "Financial Stability Standards for Securities Settlement Facilities",
+   "term": "SSF Standards"
+  },
+  "sssr": {
+   "definition": "Supply-side structural reform",
+   "term": "SSSR"
+  },
+  "statement on monetary policy": {
+   "definition": "The Reserve Bank of Australia (RBA) issues a Statement on Monetary Policy four times a year. These statements assess current economic conditions and the prospects for inflation and output growth. These statements have replaced the Semi-Annual Statements on Monetary Policy and the Quarterly Reports on the Economy and Financial Markets, which were previously issued by the RBA.",
+   "term": "Statement on Monetary Policy"
+  },
+  "stmm": {
+   "definition": "Short-term Money Market",
+   "term": "STMM"
+  },
+  "sub-prime mortgage": {
+   "definition": "While there is no precise definition of sub-prime mortgages, in the United States, they are typically loans made to borrowers with impaired credit histories, which might include one or more payment defaults, a previous loan foreclosure, or bankruptcy.",
+   "term": "Sub-prime mortgage"
+  },
+  "surplus exchange settlement account balances": {
+   "definition": "Exchange Settlement Account balances, excluding balances that account holders keep to meet their after-hours payments in the direct entry system or the New Payments Platform.",
+   "term": "Surplus Exchange Settlement Account balances"
+  },
+  "svr": {
+   "definition": "Standard Variable Rate",
+   "term": "SVR"
+  },
+  "swift": {
+   "definition": "Society for Worldwide Interbank Financial Telecommunication. A co-operative organisation that operates a network for the exchange of payment and other financial messages between financial institutions.",
+   "term": "SWIFT"
+  },
+  "swift pds": {
+   "definition": "SWIFT Payment Delivery System",
+   "term": "SWIFT PDS"
+  },
+  "systemic risk": {
+   "definition": "The risk that the failure of one participant in a payments system, or in financial markets generally, to meet its required obligations when due will cause other participants or financial institutions to be unable to meet their obligations (including settlement obligations in a transfer system) when due. Such a failure may cause significant liquidity or credit problems and, as a result, might threaten the stability of financial markets.",
+   "term": "systemic risk"
+  },
+  "systemic risks": {
+   "definition": "Events which may jeopardise financial system stability and cause harm to the real economy. For example, the Y2K problem was regarded as such a risk. They may include the risk that the failure of one participant in a payments system, or in financial markets generally, to meet their required obligations when due, will cause other participants or financial institutions to be unable to meet their obligations (including settlement obligations in a transfer system) when due. Such a failure may cause significant liquidity or credit problems.",
+   "term": "systemic risks"
+  },
+  "systemic stability": {
+   "definition": "The Reserve Bank of Australia has a general and longstanding responsibility for safeguarding the stability of the Australian financial system. In broad terms, financial system stability equates to smoothly functioning financial markets and the absence of financial disturbances that may threaten the health of the economy more broadly. The RBA can use its balance sheet to support a sound financial institution facing liquidity difficulties, should system stability be at risk.",
+   "term": "systemic stability"
+  },
+  "tarp": {
+   "definition": "Troubled Asset Relief Program",
+   "term": "TARP"
+  },
+  "tascorp": {
+   "definition": "Tasmanian Public Finance Corporation",
+   "term": "TASCORP"
+  },
+  "tbma": {
+   "definition": "The Bond Market Association",
+   "term": "TBMA"
+  },
+  "tcorp": {
+   "definition": "New South Wales Treasury Corporation",
+   "term": "TCorp"
+  },
+  "tcv": {
+   "definition": "Treasury Corporation of Victoria",
+   "term": "TCV"
+  },
+  "tpp": {
+   "definition": "\"Trans-Pacific Partnership. The Trans-Pacific Partnership (TPP) is a proposed trade agreement among twelve Pacific Rim countries concerning a variety of matters of economic policy, about which agreement was reached on 5 October 2015 after 7 years of negotiations. The countries involved are Brunei, Chile, New Zealand, Singapore, Australia, Canada, Japan, Malaysia, Mexico, Peru, the United State and Vietnam.\"",
+   "term": "TPP"
+  },
+  "tradables": {
+   "definition": "Tradable items are things whose prices are largely determined on the world market like oil, motor vehicles and clothing. As such, the prices of tradable items are heavily influenced by exchange rate movements. By comparison, non-tradables refers to things that are not readily exported or imported, like medical services, housing and haircuts. As such, their prices are largely determined domestically.",
+   "term": "tradables"
+  },
+  "treasury adjustable rate bonds": {
+   "definition": "Australian Government Securities with an adjustable interest/coupon rate, periodically reset according to movements in the Australian Bank Bill Swap Reference Rate. These securities are no longer issued by the Commonwealth Government.",
+   "term": "Treasury adjustable rate bonds"
+  },
+  "treasury fixed-coupon bonds": {
+   "definition": "Australian Government Securities with fixed maturity dates and twice-yearly interest or coupon payments. Coupon payments are fixed for the life of the bond at its first issue.",
+   "term": "Treasury fixed-coupon bonds"
+  },
+  "treasury indexed bonds": {
+   "definition": "Australian Government Securities with a payment stream that increases by an indexation factor reflecting changes in the rate of inflation. Indexing occurs on the principal value of the investment.",
+   "term": "Treasury indexed bonds"
+  },
+  "treasury notes": {
+   "definition": "Australian Government Securities with a short term to maturity, issued at a discount to their face value with the difference (or discount) representing the return on the note. They are used primarily to meet the Government's need for within-year finance.",
+   "term": "Treasury notes"
+  },
+  "trend": {
+   "definition": "A trend series is a seasonally adjusted series that has been further adjusted to remove irregular effects and ‘smooth’ out the series to show the overall ‘trend’ of the data over time. This series is usually provided by the Australian Bureau of Statistics.",
+   "term": "Trend"
+  },
+  "tri": {
+   "definition": "Cash Rate Total Return Index. The TRI measures the performance of an investment earning the cash rate, where interest is reinvested. The Reserve Bank of Australia publishes the TRI, which members of the public can use as a benchmark with a risk-free rate of return.",
+   "term": "TRI"
+  },
+  "tsp": {
+   "definition": "Token service provider",
+   "term": "TSP"
+  },
+  "tty": {
+   "definition": "Telephone typewriter",
+   "term": "TTY"
+  },
+  "twi": {
+   "definition": "Trade-weighted index. The TWI is the weighted average value of the Australian dollar in relation to the currencies of Australia's trading partners. The base level was set at 100 in May 1970. The TWI is calculated daily at 4 pm.",
+   "term": "TWI"
+  },
+  "us$": {
+   "definition": "US dollar",
+   "term": "US$"
+  },
+  "usd": {
+   "definition": "US dollar. Also referred to as US$.",
+   "term": "USD"
+  },
+  "var models": {
+   "definition": "Vector Auto Regression models",
+   "term": "VAR models"
+  },
+  "vch": {
+   "definition": "Verified Cash Holdings. Banknotes that meet all the requirements in clause 12.1, Schedule 12 of the Banknote Distribution Framework (BDF).",
+   "term": "VCH"
+  },
+  "watc": {
+   "definition": "Western Australian Treasury Corporation",
+   "term": "WATC"
+  },
+  "weighted average issue yield": {
+   "definition": "The weighted average of successful yields at auction of Australian Government Securities. Yields are weighted by the share of the total amount sold that is allocated to each successful bidder.",
+   "term": "weighted average issue yield"
+  },
+  "wgbs": {
+   "definition": "Working Group on Banking Supervision (of EMEAP)",
+   "term": "WGBS"
+  },
+  "wgfm": {
+   "definition": "Working Group on Financial Markets (of EMEAP)",
+   "term": "WGFM"
+  },
+  "wgpmi": {
+   "definition": "Working Group on Payments and Market Infrastructures (of EMEAP)",
+   "term": "WGPMI"
+  },
+  "wgpss": {
+   "definition": "Working Group of Payment and Settlement Systems",
+   "term": "WGPSS"
+  },
+  "whs act": {
+   "definition": "Work Health and Safety Act 2011",
+   "term": "WHS Act"
+  },
+  "wpi": {
+   "definition": "Wage Price Index",
+   "term": "WPI"
+  },
+  "wst": {
+   "definition": "Wholesale Sales Tax. WST was superseded by the Goods and Services Tax introduced on 1 July 2000.",
+   "term": "WST"
+  },
+  "y2k": {
+   "definition": "Year 2000. The Year 2000 problem was the possibility that financial institutions' computer systems would fail on 1 January 2000 and spark a loss of public confidence in individual institutions or at worst, in the financial system as a whole. In the event, the arrival of Y2K was virtually incident-free.",
+   "term": "Y2K"
+  },
+  "year-average growth": {
+   "definition": "The rate of change between the year and the previous year, where the year is typically a calendar year or a financial year. For example 'year-average growth 2011/12' means the percentage change between the financial year 2010/11 and the financial year 2011/12. It can also be referred to as 'growth in the year'.",
+   "term": "year-average growth"
+  },
+  "year-ended growth": {
+   "definition": "The rate of change between the period and the equivalent period in the previous year, where the period is typically a month or a quarter. For example 'year-ended growth June 2012' means the percentage change between June 2011 and June 2012. It can also be referred to as 'growth over the year' or 'through-the-year growth'.",
+   "term": "year-ended growth"
+  },
+  "yield": {
+   "definition": "The expected rate of return expressed as a percentage of the net outlay or net proceeds of an investment, not of its face value.",
+   "term": "yield"
+  },
+  "€str": {
+   "definition": "Euro Short-term Rate",
+   "term": "€STR"
+  }
+ },
+ "url": "https://www.rba.gov.au/glossary/"
+}
