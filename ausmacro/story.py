@@ -92,12 +92,16 @@ def times(n: int) -> str:
 # ------------------------------------------------------------------ names in a sentence
 
 _KEEP = {"Australia", "Australian", "US", "A$", "US$"}
-_THE = {"rate", "ratio", "target", "account", "index", "mean", "median", "trade", "goods", "dollar"}
+_THE = {"rate", "ratio", "target", "account", "index", "mean", "median", "trade", "goods", "dollar", "loans"}
 
 
 def mid(name: str) -> str:
     """A publisher's label as it reads mid sentence: 'Trimmed Mean' is 'the trimmed mean', 'Unemployment rate' is
     'the unemployment rate', and acronyms and proper names keep their capitals."""
+    if len(name.split()) >= 3 and name == name.title():
+        # A proper name such as 'Wage Price Index' keeps its capitals; 'Real Wage Price Index' reads 'the real ...'.
+        text = name[0].lower() + name[1:] if name.startswith("Real ") else name
+        return f"the {text}"
     words = []
     for w in name.split():
         core = w.strip("(),")
@@ -170,7 +174,7 @@ def highest_since(s: Series, b: str | None = None) -> str | None:
         if n_back >= (4 if freq(b) == "Q" else 12):
             if last:
                 return f"the {word} since {period(last)}"
-            return f"the {word} since this series begins in {period(keys[0])}" if keys else None
+            return f"the {word} since the series began in {period(keys[0])}" if keys else None
     return None
 
 

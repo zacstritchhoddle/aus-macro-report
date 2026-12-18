@@ -139,9 +139,14 @@ def as_at(s: Series, d: Data, date: str | None) -> Series:
 
 def _test(claim_text: str, s: Series, mode: str, d: Data) -> str | None:
     """'consistent', 'inconsistent' or None for a claim about a series as it stood."""
-    for v, dp in figures(claim_text):
+    stated = figures(claim_text)
+    for v, dp in stated:
         if mode != "balance" and any(round(abs(s.values[p]), dp) == round(abs(v), dp) for p in s.periods[-3:]):
             return "consistent"
+    # A figure that matches none of the series' recent values measures something else, such as a monthly or
+    # quarterly change beside an annual series, so the direction alone can't confirm it.
+    if stated and mode != "balance":
+        return None
     if ELEVATED.search(claim_text) and s.key.startswith("cpi_m_"):
         where = story.against_band(s.last, target_band(d))
         if where:

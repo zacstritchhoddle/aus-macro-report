@@ -1,0 +1,73 @@
+name: Update the report
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["ausmacro/**", "assets/**", "config/**", "requirements.txt", ".github/workflows/update.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - run: pip install -r requirements.txt
+
+      # Each source is read once. Sources that fail keep their last good data, and the run is marked failed at the end.
+      - name: Fetch every source
+        id: fetch
+        continue-on-error: true
+        run: python -m ausmacro.fetch --strict
+
+      - name: Stop if nothing changed
+        id: changes
+        run: |
+          if [ -z "$(git status --porcelain data)" ] && [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Test
+        if: steps.changes.outputs.publish == 'true'
+        run: python -m unittest discover -s tests -p "test_*.py"
+
+      - name: Build the page
+        if: steps.changes.outputs.publish == 'true'
+        run: python -m ausmacro.report
+
+      - name: Check for secrets and publish
+        if: steps.changes.outputs.publish == 'true'
+        run: |
+          git add data index.html
+          if git diff --cached --quiet; then exit 0; fi
+          if git diff --cached | grep -iqE '(AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}|github_pat_[A-Za-z0-9_]{40,}|xox[abp]-[A-Za-z0-9-]+|api[_-]?key|passw)'; then
+            echo "Possible secret in the changes"; exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Update the report with the latest official data"
+          git push
+
+      - name: Report failed sources
+        if: steps.fetch.outcome == 'failure'
+        run: |
+          echo "One or more sources could not be read. Their last good data was kept."
+          exit 1

@@ -339,7 +339,9 @@ def _finance(d: Data) -> None:
     for sid, key in (("FLRHOOTA", "mortgage_rate_outstanding"), ("FLRHOFTA", "mortgage_rate_new")):
         s = rates[sid]
         parts = [x.strip() for x in s["title"].split(";")]
-        name = f"Lending rate on {parts[3].lower()} {parts[1].lower()}, {parts[2][0].lower()}{parts[2][1:]}"
+        kind, occupier = parts[2], parts[3].lower()
+        name = (f"Lending rate on new {occupier} housing loans{kind[len('New loans'):]}" if kind.startswith("New loans")
+                else f"Lending rate on {kind.lower()} {occupier} housing loans")
         _add(d, Series(key, name, month_end(s["observations"]),
                        "%", f"{s['units'].lower()}, {s['type'].lower()}, monthly", "rba_housing_rates", "pp", 2))
     rows = _abs(d, "abs_housing_lending")

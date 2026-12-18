@@ -625,9 +625,13 @@ _HOUSEKEEPING = re.compile(r"important|survey impacts|changes in this issue|revi
                           r"|confidential", re.I)
 
 
+# A paragraph that describes the chart or table beside it, such as 'This chart shows the annual contributions ...'.
+_DESCRIBES_GRAPHIC = re.compile(r"(this|the above|the following) (chart|graph|table|figure|map)s?\b", re.I)
+
+
 def abs_commentary(root: _Node) -> list[dict]:
     """The release's own analysis: each headed paragraph in the sections before Data downloads, as section, heading
-    and the first paragraph of text. Sections about survey, revision and quality notices are left out."""
+    and the first paragraph of text that isn't a description of a chart or table. Sections about survey, revision and quality notices are left out."""
     out = []
     for section in root.find_all("div", cls="abs-section"):
         title = section.find("h2")
@@ -639,7 +643,8 @@ def abs_commentary(root: _Node) -> list[dict]:
         for block in section.find_all("div", cls="abs-text-paragraph"):
             heading = block.find("h3") or block.find("h2")
             body = block.find("div", cls="text-formatted")
-            paras = [t for p in (body.elements("p") if body is not None else []) if (t := _text(p))]
+            paras = [t for p in (body.elements("p") if body is not None else []) if (t := _text(p))
+                     and not _DESCRIBES_GRAPHIC.match(t)]
             if paras:
                 out.append({"section": name, "heading": _text(heading) if heading is not None else name,
                             "text": paras[0]})
