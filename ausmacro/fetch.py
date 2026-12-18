@@ -52,9 +52,13 @@ def _pdf_text(data: bytes) -> str:
 
 def _abs_data(src: Source, get: Get, f: Fetched) -> object:
     url = abs_api.query_url(src.get("dataflow"), src.get("key"), src.get("start"))
-    rows = abs_api.parse_csv(f.get(get, url, abs_api.ACCEPT))
-    keep = [k for k in rows[0] if k not in ("DATAFLOW", "OBS_STATUS", "OBS_COMMENT", "DECIMALS", "BASE_PERIOD")] if rows else []
-    return [{k: r[k] for k in keep} for r in rows]
+    rows, labels = abs_api.parse_csv(f.get(get, url, abs_api.ACCEPT))
+    if not rows:
+        raise ValueError(f"no observations from {url}")
+    drop = ("DATAFLOW", "OBS_STATUS", "OBS_COMMENT", "DECIMALS", "BASE_PERIOD")
+    keep = [k for k in rows[0] if k not in drop]
+    rows = sorted(({k: r[k] for k in keep} for r in rows), key=lambda r: [r[k] for k in keep if k != "OBS_VALUE"])
+    return {"labels": {k: v for k, v in labels.items() if k in keep}, "rows": rows}
 
 
 def _abs_release(src: Source, get: Get, f: Fetched) -> object:
@@ -153,7 +157,7 @@ def _treasury(src: Source, get: Get, f: Fetched) -> object:
             "outcome_years": list(fc.outcome_years),
             "economic": [[k[0], k[1], v] for k, v in sorted(fc.economic.items())],
             "aggregates": [[k[0], k[1], v] for k, v in sorted(fc.aggregates.items())],
-            "sentences": forecasts.treasury_sentences(text)}
+            "sentences": forecasts.treasury_sentences(text) if src.get("sentences") else []}
 
 
 HANDLERS: dict[str, Callable[[Source, Get, Fetched], object]] = {

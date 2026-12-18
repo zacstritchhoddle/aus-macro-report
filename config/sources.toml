@@ -44,7 +44,7 @@ publisher = "ABS"
 title = "Labour Force, seasonally adjusted: employed, unemployed, participation, unemployment, employment to population, underemployment and underutilisation rates"
 kind = "abs_data"
 dataflow = "LF"
-key = "M3+M6+M12+M13+M16+M23+M24.3.1599.20.AUS.M"
+key = "M3+M6+M12+M13+M16.3.1599.20.AUS.M"
 start = "2023-01"
 release = "abs_lf_release"
 
@@ -245,6 +245,7 @@ title = "Mid-Year Economic and Fiscal Outlook, latest"
 kind = "treasury_index"
 url = "https://budget.gov.au/content/myefo/index.htm"
 document = "part_1"
+sentences = true
 
 [sources.treasury_budget]
 publisher = "Treasury"

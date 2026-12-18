@@ -5,7 +5,7 @@ import csv
 import io
 
 BASE = "https://data.api.abs.gov.au/rest/data"
-ACCEPT = "application/vnd.sdmx.data+csv;version=1.0.0"
+ACCEPT = "application/vnd.sdmx.data+csv;labels=both;version=1.0.0"
 NON_DIMENSIONS = {"DATAFLOW", "TIME_PERIOD", "OBS_VALUE", "UNIT_MEASURE", "UNIT_MULT", "OBS_STATUS",
                   "OBS_COMMENT", "DECIMALS", "BASE_PERIOD"}
 
@@ -15,10 +15,26 @@ def query_url(dataflow: str, key: str, start: str | None = None) -> str:
     return url + (f"?startPeriod={start}" if start else "")
 
 
-def parse_csv(data: bytes) -> list[dict[str, str]]:
-    """One dict per observation, with every column of the response."""
-    text = data.decode("utf-8-sig")
-    return [row for row in csv.DictReader(io.StringIO(text)) if row.get("OBS_VALUE", "") != ""]
+def parse_csv(data: bytes) -> tuple[list[dict[str, str]], dict[str, dict[str, str]]]:
+    """Observations and the ABS's own labels for every code in them.
+
+    With labels=both the ABS writes each header as "MEASURE: Measure" and each coded value as "M13: Unemployment
+    rate". Rows keep the codes. Labels are returned separately as {column: {code: label}}.
+    """
+    reader = csv.reader(io.StringIO(data.decode("utf-8-sig")))
+    header = [h.split(": ", 1)[0] for h in next(reader, [])]
+    rows, labels = [], {}
+    for values in reader:
+        row = {}
+        for col, value in zip(header, values):
+            code, sep, label = value.partition(": ")
+            if sep and col not in ("TIME_PERIOD", "OBS_VALUE"):
+                labels.setdefault(col, {})[code] = label
+                value = code
+            row[col] = value
+        if row.get("OBS_VALUE", "") != "":
+            rows.append(row)
+    return rows, labels
 
 
 def series(rows: list[dict[str, str]], **where: str) -> dict[str, float]:
