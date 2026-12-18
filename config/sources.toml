@@ -168,12 +168,6 @@ title = "Labour Force, Australia methodology, confidence intervals for monthly m
 kind = "abs_page"
 url = "https://www.abs.gov.au/methodologies/labour-force-australia-methodology/latest-release"
 
-[sources.abs_calendar]
-publisher = "ABS"
-title = "ABS release calendar, future releases"
-kind = "abs_page"
-url = "https://www.abs.gov.au/release-calendar/future-releases"
-
 [sources.rba_credit]
 publisher = "RBA"
 title = "Growth in Selected Financial Aggregates (Table D1): credit, 12-month ended growth"
@@ -224,12 +218,6 @@ kind = "rba_page"
 url = "https://www.rba.gov.au/publications/smp/"
 found_from = "rba_smp_feed"
 
-[sources.rba_schedules]
-publisher = "RBA"
-title = "Schedules and Events"
-kind = "rba_page"
-url = "https://www.rba.gov.au/schedules-events/"
-
 [sources.rba_board_schedule]
 publisher = "RBA"
 title = "Monetary Policy Board meeting schedules"
@@ -241,12 +229,6 @@ publisher = "BIS"
 title = "Bank for International Settlements data API, Australian dollars per US dollar, monthly average (WS_XRU M.AU.AUD.A)"
 kind = "bis_data"
 url = "https://stats.bis.org/api/v1/data/WS_XRU/M.AU.AUD.A?format=csv&startPeriod=2024-01"
-
-[sources.bis_policy_rate]
-publisher = "BIS"
-title = "Bank for International Settlements data API, central bank policy rate, Australia, monthly, end of period (WS_CBPOL M.AU)"
-kind = "bis_data"
-url = "https://stats.bis.org/api/v1/data/WS_CBPOL/M.AU?format=csv&startPeriod=2023-01"
 
 [sources.treasury_myefo]
 publisher = "Treasury"

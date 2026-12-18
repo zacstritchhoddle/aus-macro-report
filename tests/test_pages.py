@@ -8,7 +8,6 @@ from ausmacro.sources import pages
 
 FIXTURES = Path(__file__).parent / "fixtures" / "pages"
 RBA_CASH_RATE_URL = "https://www.rba.gov.au/statistics/cash-rate/"
-ABS_CALENDAR_URL = "https://www.abs.gov.au/release-calendar/future-releases"
 
 
 def fixture(name: str) -> str:
@@ -155,92 +154,6 @@ class BoardMeetingTests(unittest.TestCase):
     def test_page_without_a_schedule_is_an_error(self):
         with self.assertRaisesRegex(ValueError, "meeting schedule"):
             pages.board_meetings(fixture("rba_cash_rate.html"))
-
-
-class ReleaseScheduleTests(unittest.TestCase):
-    def setUp(self):
-        self.releases = pages.rba_minutes_dates(fixture("rba_schedules.html"))
-
-    def test_minutes_dates(self):
-        minutes = [r for r in self.releases if r["title"].startswith("Minutes")]
-        self.assertEqual([(r["title"], r["date"], r["time"]) for r in minutes], [
-            ("Minutes of Monetary Policy Meeting", "2026-12-22", "11.30 am"),
-            ("Minutes of Monetary Policy Meeting", "2027-02-23", "11.30 am"),
-        ])
-        self.assertEqual(minutes[0]["href"], "/monetary-policy/rba-board-minutes/")
-
-    def test_statistical_releases(self):
-        aggregates = [r["date"] for r in self.releases if r["title"] == "Financial Aggregates"]
-        self.assertEqual(aggregates, ["2026-12-21", "2027-01-29", "2027-02-26", "2027-03-31"])
-        commodity = [r["date"] for r in self.releases if r["title"] == "Index of Commodity Prices"]
-        self.assertEqual(commodity, ["2026-12-18", "2027-02-01", "2027-03-01"])
-
-    def test_cells_without_a_date_are_left_out(self):
-        self.assertFalse([r for r in self.releases if "Statement on Monetary Policy" in r["title"]])
-        self.assertEqual([r["date"] for r in self.releases if r["title"] == "Chart Pack"],
-                         ["2027-02-10", "2027-03-24"])
-
-    def test_this_week_table(self):
-        week = [(r["title"], r["date"], r["time"]) for r in self.releases if r["table"] == "this_week"]
-        self.assertEqual(week, [
-            ("Foreign Exchange Transactions and Holdings of Official Reserve Assets - A4", "2026-12-17", "11.30 am"),
-            ("RBA Balance Sheet - A1", "2026-12-18", "4.30 pm"),
-        ])
-
-    def test_changed_page_with_a_week_across_the_new_year(self):
-        html = fixture("rba_schedules.html").replace("Week commencing 14 December 2026",
-                                                     "Week commencing 28 December 2026")
-        html = html.replace("Thursday, 17 Dec", "Thursday, 31 Dec").replace("Friday, 18 Dec", "Friday, 1 Jan")
-        week = [r["date"] for r in pages.rba_minutes_dates(html) if r["table"] == "this_week"]
-        self.assertEqual(week, ["2026-12-31", "2027-01-01"])
-
-    def test_redirect_page_is_an_error(self):
-        with self.assertRaisesRegex(ValueError, "month columns"):
-            pages.rba_minutes_dates(fixture("rba_release_schedule.html"))
-
-
-class AbsCalendarTests(unittest.TestCase):
-    def test_listed_release(self):
-        self.assertEqual(pages.abs_calendar(fixture("abs_calendar.html"), ABS_CALENDAR_URL), [{
-            "date": "2026-12-23",
-            "time": "11:30am AEDT",
-            "datetime_utc": "2026-12-23T00:30:00Z",
-            "title": "Microdata: Longitudinal Labour Force",
-            "reference_period": "Australia",
-            "description": "New in DataLab: Labour force microdata, 1982 to Nov 2026",
-            "status": "Updated information",
-            "url": None,
-        }])
-
-    def test_changed_page_with_a_linked_release(self):
-        html = fixture("abs_calendar.html")
-        row_start = html.index('<div class="exportable-element-wrapper views-row">')
-        row_end = html.index('<div class="rs-product-link-latest"></div></div></div>') + len(
-            '<div class="rs-product-link-latest"></div></div></div>')
-        row = html[row_start:row_end]
-        linked = (row.replace("2026-12-23T00:30:00Z", "2027-01-06T00:30:00Z")
-                  .replace("Wednesday 23 December 2026", "Wednesday 6 January 2027")
-                  .replace(" | <strong>Updated information</strong>", "")
-                  .replace("Microdata: Longitudinal Labour Force", "Consumer Price Index, Australia")
-                  .replace(">Australia</span>", ">November 2026</span>")
-                  .replace('<div class="rs-product-link-latest"></div>',
-                           '<div class="rs-product-link-latest"><a href="/statistics/economy/price-indexes-and-'
-                           'inflation/consumer-price-index-australia/latest-release">Latest release</a></div>'))
-        releases = pages.abs_calendar(html[:row_end] + linked + html[row_end:], ABS_CALENDAR_URL)
-        self.assertEqual(len(releases), 2)
-        self.assertEqual(releases[1]["date"], "2027-01-06")
-        self.assertEqual(releases[1]["reference_period"], "November 2026")
-        self.assertIsNone(releases[1]["status"])
-        self.assertEqual(releases[1]["url"], "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/"
-                                             "consumer-price-index-australia/latest-release")
-
-    def test_empty_month_returns_no_releases(self):
-        html = '<div class="view view-release-calendar"><div class="view-empty">No releases</div></div>'
-        self.assertEqual(pages.abs_calendar(html, ABS_CALENDAR_URL), [])
-
-    def test_page_without_a_calendar_is_an_error(self):
-        with self.assertRaisesRegex(ValueError, "release calendar"):
-            pages.abs_calendar(fixture("abs_cpi_latest.html"), ABS_CALENDAR_URL)
 
 
 class AbsReleaseTests(unittest.TestCase):
