@@ -7,7 +7,7 @@ on:
     paths: [tools/inspect_sources.py, .github/workflows/inspect-sources.yml]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   inspect:
@@ -31,7 +31,19 @@ jobs:
                   p.with_suffix(".txt").write_text(text)
                   p.unlink()
           PY
-      - uses: actions/upload-artifact@v4
-        with:
-          name: inspect
-          path: inspect
+      - name: Scan the results for secrets
+        run: |
+          if grep -rIlE -- '-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36}|xox[baprs]-[A-Za-z0-9-]+' inspect; then
+            echo "Possible secret found, nothing saved"; exit 1
+          fi
+      - name: Save the results to the inspect-results branch
+        run: |
+          mv inspect "$RUNNER_TEMP/inspect"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --orphan inspect-results
+          git clean -fdxq
+          cp -r "$RUNNER_TEMP/inspect/." .
+          git add -A
+          git commit -qm "Source inspection from run $GITHUB_RUN_ID"
+          git push -f origin inspect-results
