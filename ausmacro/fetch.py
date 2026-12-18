@@ -91,10 +91,6 @@ def _abs_lf_methodology(src: Source, get: Get, f: Fetched) -> object:
     return out
 
 
-def _abs_calendar(src: Source, get: Get, f: Fetched) -> object:
-    return pages.abs_calendar(_text(f.get(get, src.url)), src.url)
-
-
 def _rba_table(src: Source, get: Get, f: Fetched) -> object:
     table = rba_csv.parse(f.get(get, src.url))
     start = src.get("start", "")
@@ -143,10 +139,6 @@ def _latest_smp_issue(index_html: str, base: str) -> str:
 
 def _rba_feed(src: Source, get: Get, f: Fetched) -> object:
     return {"latest": forecasts.latest_smp_url(_text(f.get(get, src.url)))}
-
-
-def _rba_schedules(src: Source, get: Get, f: Fetched) -> object:
-    return pages.rba_minutes_dates(_text(f.get(get, src.url)))
 
 
 def _rba_board_schedule(src: Source, get: Get, f: Fetched) -> object:
@@ -214,14 +206,12 @@ HANDLERS: dict[str, Callable[[Source, Get, Fetched], object]] = {
     "abs_data": _abs_data,
     "abs_release": _abs_release,
     "abs_lf_methodology": _abs_lf_methodology,
-    "abs_calendar": _abs_calendar,
     "abs_table": _abs_table,
     "rba_table": _rba_table,
     "rba_cash_rate": _rba_cash_rate,
     "rba_statement": _rba_statement,
     "rba_smp": _rba_smp,
     "rba_feed": _rba_feed,
-    "rba_schedules": _rba_schedules,
     "rba_board_schedule": _rba_board_schedule,
     "bis_data": _bis_data,
     "treasury_index": _treasury,

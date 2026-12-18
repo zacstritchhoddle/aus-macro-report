@@ -1,73 +1,131 @@
-# Australian macro report
+# Australian Macroeconomic Report
 
-Builds a single-page Australian macroeconomic report from official data published by the Australian Bureau of
-Statistics (ABS), the Reserve Bank of Australia (RBA), the Bank for International Settlements (BIS) and the
-Australian Treasury.
+A live report on the Australian economy, built entirely from data published by the Australian Bureau of Statistics (ABS), the Reserve Bank of Australia (RBA), the Bank for International Settlements (BIS) and the Australian Treasury.
 
-Every figure on the page comes from an archived official source or a calculation on one. Each raw response is
-stored unchanged with its fetch time, release vintage and SHA-256 hash, so any number can be traced back to the
-file it came from.
+**Read the report:** [zacstritchhoddle.github.io/aus-macro-report](https://zacstritchhoddle.github.io/aus-macro-report/)
 
-The December 2026 edition is in `editions/2026-12/index.html`.
+## Purpose
 
-## Requirements
+Australia's official statistics are authoritative but scattered. Inflation arrives in one release, jobs in another, the cash rate on a different website and the government's forecasts inside a PDF, each written in its publisher's own technical language. This report gathers them onto a single page, explains in plain words what has just changed and what such a change usually means, and sets what the RBA, Treasury and the ABS say about the economy beside what the data actually show.
 
-- Python 3.11 or later. The package uses only the standard library.
-- Optional: Node.js, for the page interaction tests in `tests/js_harness.mjs`.
-- Optional: `puppeteer-core` and `@sparticuz/chromium`, for the screenshot and layout tools in `tools/` and the
-  rendered layout test. Set `HEADLESS_DIR` to the directory whose `node_modules` holds them (default `/opt/headless`).
-  The test is skipped when they are not installed.
+No figure in the report is written by hand. Every figure, period, date, comparison and chart is computed from the publishers' latest data each time the page is built. Even the inflation target band drawn on the inflation chart is read from the wording of the RBA's latest statement, or failing that Treasury's latest update. When a publisher releases something new, the page changes to match, so the report describes the economy as it stands now rather than as it stood when the code was written.
 
-## Usage
+## What the report shows
 
-```
-python3 build_edition.py                      # build the edition from the archive
-python3 build_edition.py --fetch              # fetch sources first, then build
-python3 -m unittest discover -s tests         # run the tests (pytest also works)
-```
+Each section begins with what changed. A short lead states the latest move in plain language, how it compares with the series' own history, and what a move in that direction generally means for households and businesses. The detail follows beneath it.
 
-`--fetch` covers the ABS Data API queries, ABS release pages, and RBA pages and feeds. The BIS and ABS CSV
-series are read from the archive only.
+| Section | Contents |
+|---|---|
+| Summary | The indicator that moved most relative to its usual size of move, a one-line account of each section's main change, and a table of key indicators with the previous period and a year earlier |
+| Inflation | Monthly CPI and trimmed mean inflation against the RBA's target band, with goods and services inflation |
+| Jobs and wages | Unemployment, participation, wage growth and real wage growth, and whether the month's change in employment is larger than the ABS's own confidence interval for sampling error |
+| Economic activity | GDP growth, GDP per capita, the household saving ratio and business investment |
+| Trade, the current account and the dollar | The balance on goods, the current account, the terms of trade and the Australian dollar |
+| Interest rates and credit | The cash rate target and its decisions this year, the cash rate against underlying inflation, mortgage rates, credit growth and new housing loans |
+| Official forecasts | The RBA's forecast table from its latest Statement on Monetary Policy, and Treasury's economic forecasts and budget aggregates from the newer of the Budget and the Mid-Year Economic and Fiscal Outlook |
+| Upcoming releases | The next release date of each ABS publication the report uses, and the next RBA monetary policy decision |
+| About | Every source, linked to the address read, with the date its content last changed |
+
+Every chart is drawn separately for desktop and phone screens, gives a readout on hover or tap, and carries its data table.
+
+### Official statements, tested against the data
+
+Each section quotes, word for word, sentences from the RBA's latest monetary policy statement, Treasury's latest Mid-Year Economic and Fiscal Outlook, and the key statistics and commentary of each ABS release. Every quote is cited and dated, and is filed under the section whose terms it uses most. Beside each one sits a verdict that tests the sentence against the data.
+
+| Verdict | Meaning |
+|---|---|
+| Matches the data | The figure or direction the sentence states agrees with the data |
+| Not what the latest data show | The direction the sentence states disagrees with the data |
+| A forecast: not testable yet | The sentence forecasts a period that has not been published |
+| Latest data | The sentence names an indicator but makes no claim the rules can settle, so the latest figure is shown for context |
+
+A claim about the past is tested against the data as they stood when the document was published, and any newer data are reported beside it. A sentence that names a cause is noted as such, because the data show a change but not what caused it. Sentences about the budget are quoted without a verdict.
+
+### Definitions from the source
+
+The first use of each technical term in a section opens its definition, quoted from the issuing body's own glossary and linked to it. The glossaries are fetched live with everything else, so each definition is the publisher's current one. A term whose glossary entry cannot be found stops the build rather than appearing with a definition from anywhere else.
+
+### What is written once
+
+Three things are written in the code rather than fetched, and the data decide how each is used.
+
+- The sentences explaining what a move generally means are written once per indicator, for a rise, a fall and no change, in `ausmacro/meanings.py`. The direction of the latest move chooses which one appears. None of them states a figure.
+- The term lists that file each quote under a section and tie each claim to an indicator live in `ausmacro/quotes.py` and `ausmacro/verdict.py`.
+- Forecast table row labels are the publishers' row names as the parsers in `ausmacro/sources/forecasts.py` match them.
+
+## How it stays live
+
+Every hour the repository asks each publisher for its latest data. If nothing has changed, it stops. If anything has, it runs the tests, rebuilds the page and publishes it.
+
+The workflow in `.github/workflows/update.yml` runs at 17 minutes past each hour, on manual dispatch, and on pushes to `main` that change the code, assets, configuration or dependencies. Runs never overlap. Each run:
+
+1. Installs the dependencies, with the pip cache restored.
+2. Fetches every source once with `python -m ausmacro.fetch --strict`.
+3. Stops early on a scheduled run when nothing in `data/` changed.
+4. Runs the full test suite.
+5. Builds `index.html`.
+6. Scans the staged changes for credentials and private keys, then commits `data/` and `index.html` as `github-actions[bot]` and pushes to `main`, which GitHub Pages serves from the repository root.
+7. Marks the run as failed if any source could not be read, after publishing whatever did change. A source that fails keeps its last good data, so one unavailable publisher never blanks the page.
 
 ## How it works
 
-The pipeline runs in stages, each depending only on the ones before it:
+```
+config/sources.toml -> ausmacro.fetch -> data/*.json -> ausmacro.data -> ausmacro.report -> index.html
+                                         data/manifest.json
+```
 
-```
-registry -> sources -> archive -> series -> transforms -> checks -> charts -> edition
-```
+**Fetch.** `ausmacro.fetch` reads every source in `config/sources.toml` through one HTTP client with retries, parses it, and writes the result to `data/<source_id>.json` only when the parsed content has changed. The data folder therefore changes only when a publisher releases something new, and the repository's history is the record of every earlier version. `data/manifest.json` records, for each source, every address read with the SHA-256 and size of its raw response, the SHA-256 of the parsed content, and the time that content last changed.
+
+Some sources are found rather than addressed directly. The RBA's monetary policy statement is followed from its link on the cash rate page, the Statement on Monetary Policy from its RSS feed, the ABS balance of payments workbook from its link on the latest release page, ABS glossaries from the methodology link on each matching release page, and Treasury's PDFs from the Budget and MYEFO index pages. This keeps the report on the current edition of each document without any dated address in the configuration.
+
+**Model.** `ausmacro.data` turns the stored content into named series with their units and bases, and derives the few series that are calculations on published ones, such as real wage growth and the end-of-month cash rate.
+
+**Build.** `ausmacro.report` assembles the page. It writes each section's lead with `ausmacro.story`, draws the charts, collects and tests the official sentences, marks defined terms, and inlines `assets/report.css` and `assets/report.js` so the page is a single self-contained file.
 
 | Path | Contents |
 |---|---|
-| `config/sources.toml` | Source registry: every API query, release page and RSS feed, with series keys, release dates, update signals and the release calendar |
-| `config/glossary.json` | Definitions for technical terms, each with the official page it is drawn from |
-| `ausmacro/registry.py` | Reads the registry |
-| `ausmacro/sources/` | Fetchers and parsers for the ABS Data API (SDMX), ABS release pages and RBA pages and feeds, with a shared HTTP getter that retries |
-| `ausmacro/archive.py` | Stores raw responses unchanged with their provenance. Never overwrites a stored file |
-| `ausmacro/series.py` | Reads archived files into clean values |
-| `ausmacro/transforms.py` | Pure calculations: real growth, implied population growth, runs and step series |
-| `ausmacro/checks.py` | Confidence ranges, quote matching and colour contrast |
-| `ausmacro/charts.py`, `ausmacro/charts_m.py` | SVG charts for desktop and phone widths |
-| `ausmacro/glossary.py`, `ausmacro/fmt.py` | Glossary popovers and number formatting |
-| `ausmacro/sections/` | The borrowing, world and Treasury sections |
-| `ausmacro/edition.py` | Assembles the edition page |
-| `archive/` | Raw responses, organised by source, release vintage and fetch time |
-| `captures/2026-12-16/`, `scripts/import_captures_2026_12_16.py` | Source captures from 16 December 2026 and the script that archived them |
-| `tests/` | One test file per module, plus tests of the finished page: figures, chart data, links, interactions and contrast |
-| `tools/` | Screenshot and layout measurement scripts for a built edition |
+| `config/sources.toml` | Every source the report reads: ABS Data API queries, ABS release and methodology pages, the ABS Table 4 balance of payments workbook, RBA statistical tables, the cash rate page and monetary policy statement, the Statement on Monetary Policy and its feed, the RBA board meeting schedule, BIS data API queries, Treasury Budget and MYEFO documents, and the RBA and ABS glossaries. It holds no figures, periods or dates |
+| `config/terms.toml` | Each defined term, how it is written in the text, and the glossary entry that defines it |
+| `ausmacro/fetch.py` | Reads each source, saves what changed and maintains the manifest |
+| `ausmacro/sources/` | The HTTP client and the parsers for the ABS Data API (SDMX CSV), ABS workbooks, ABS and RBA pages, RBA statistical tables, BIS data, Treasury documents and forecast tables, and glossaries |
+| `ausmacro/data.py` | Series built from `data/` |
+| `ausmacro/story.py`, `ausmacro/meanings.py` | Plain-language leads, and what a move in each indicator generally means |
+| `ausmacro/quotes.py`, `ausmacro/verdict.py` | Official sentences filed by section, and the verdict on each |
+| `ausmacro/glossary.py` | Definitions from the publishers' glossaries |
+| `ausmacro/charts.py`, `ausmacro/charts_m.py` | SVG charts for desktop and phone |
+| `ausmacro/report.py` | Builds `index.html` |
+| `assets/` | Stylesheet and script inlined into the page |
+| `data/` | The latest parsed content of every source, and the manifest |
+| `tests/` | Parser tests against fixtures, and a build of the whole page from `data/` |
+| `.github/workflows/update.yml` | The hourly fetch, test, build and publish |
 
-## Data provenance
+## Running locally
 
-The archive entries for the December 2026 edition were captured without direct HTTP access to abs.gov.au and
-rba.gov.au. Their `meta.json` records the capture method as `fetch_tool_transcript` (a transcript of the page or
-API response) or `browser_read`, so they are never mistaken for unmodified HTTP responses. The fetchers in
-`ausmacro/sources/` have been tested against sample files. Running `build_edition.py --fetch` on a machine with
-direct access archives the raw responses with the method `http`.
+Requires Python 3.12 or later.
 
-Figures from release pages are stored as `facts.txt` files of `key=value` lines read from the page. The RBA
-statistical table files (F5, F6, D1 and F11) are not parsed yet, so the borrowing and world sections use the
-latest figures published on the release pages.
+```
+python -m pip install -r requirements.txt
+python -m ausmacro.fetch                  # read every source and save what changed
+python -m ausmacro.fetch abs_cpi_monthly  # read only the named sources
+python -m ausmacro.report                 # write index.html
+```
 
-## Adding a source
+`python -m ausmacro.fetch --strict` exits with status 1 if any source could not be read. The only dependency outside the standard library is `pypdf`, which reads Treasury's PDFs.
 
-Add one entry to `config/sources.toml`. A new publisher also needs a fetcher in `ausmacro/sources/`.
+## Testing
+
+```
+python -m unittest discover -s tests -p "test_*.py"
+```
+
+- `test_pages.py` and `test_forecasts.py` check every parser against fragments of official pages and documents in `tests/fixtures`, with expected values as the publishers print them. Some tests alter a fixture in memory to stand in for a later release, so the parsers are tested against new periods, extra rows and changed layouts.
+- `test_registry.py` checks that every source has a handler and a secure address.
+- `test_report.py` checks the wording helpers and, when `data/` is present, builds the whole page. It confirms that every term has a definition from its publisher, every quote is cited and dated, every section is present, no missing value reaches the page, and the current account series from the ABS Data API agrees with the ABS's own Table 4 workbook.
+
+## Adding a source or a term
+
+A source is one entry in `config/sources.toml`. A new kind of source also needs a parser in `ausmacro/sources/` and a handler in `ausmacro/fetch.py`. A defined term is one entry in `config/terms.toml`, pointing at the heading of its entry in a glossary source.
+
+## Data
+
+The data are published by the Australian Bureau of Statistics, the Reserve Bank of Australia, the Bank for International Settlements and the Australian Treasury, and remain subject to each publisher's copyright and terms of use. The page links every source it reads, beside the sections that use it and in the About panel. This report is independent and is not produced or endorsed by any of these publishers.
