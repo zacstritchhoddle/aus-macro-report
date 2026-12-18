@@ -625,3 +625,32 @@ def lf_sampling_error(html: str) -> dict:
         "standard_errors_file": urljoin(url or "", sheet.attrs["href"]) if sheet is not None else None,
         "movements": movements,
     }
+
+
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z\u201c\"])")
+_EXPLAINER_END = re.compile(r"^(references|footnotes|endnotes|sign up for|follow us|affiliate sites)\b", re.I)
+
+
+def explainer(html: str) -> dict:
+    """An RBA explainer page as its title and the sentences of its main text, in order. Text in navigation,
+    footers, figure captions and tables is left out, and reading stops at the references or footnotes."""
+    root = _parse(html)
+    body = root.find(id="content") or root.find("main") or root
+    h1 = body.find("h1") or root.find("h1")
+    title = _text(h1) if h1 is not None else ""
+    if not title:
+        raise ValueError("explainer page has no title")
+    skip = {"nav", "footer", "aside", "figure", "figcaption", "table", "form"}
+    sentences: list[str] = []
+    for node in body.iter():
+        if node.tag in ("h2", "h3", "h4") and _EXPLAINER_END.match(_text(node)):
+            break
+        if node.tag not in ("p", "li") or any(a.tag in skip | {"p", "li"} for a in _ancestors_within(node, body)):
+            continue
+        text = _text(node, _is_sup)
+        if len(text) < 40:
+            continue
+        sentences += [t.strip() for t in _SENTENCE_END.split(text) if t.strip()]
+    if not sentences:
+        raise ValueError("explainer page has no text")
+    return {"title": title, "sentences": sentences}

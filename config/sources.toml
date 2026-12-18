@@ -10,6 +10,7 @@
 #   rba_page       RBA page read by a parser
 #   treasury_index Treasury index page that links to the latest PDFs
 #   glossary       the publisher's own glossary, quoted where a term is first explained
+#   explainer      an RBA explainer, quoted where a section says what a move in an indicator means
 
 [sources.abs_cpi_monthly]
 publisher = "ABS"
@@ -290,3 +291,69 @@ kind = "glossary"
 format = "abs"
 url = "https://www.abs.gov.au/methodologies/lending-indicators-methodology/latest-release"
 release = "abs_lending_release"
+
+# RBA explainers. Each lists the report's indicators it explains. The sentence quoted for a move is chosen from the
+# explainer's own text each time the page is built.
+
+[sources.rba_explainer_inflation]
+publisher = "RBA"
+title = "Explainer: Inflation and its Measurement"
+kind = "explainer"
+url = "https://www.rba.gov.au/education/resources/explainers/inflation-and-its-measurement.html"
+explains = ["cpi_m_10001", "cpi_m_999902", "cpi_m_104101", "cpi_m_104104"]
+
+[sources.rba_explainer_inflation_target]
+publisher = "RBA"
+title = "Explainer: Australia's Inflation Target"
+kind = "explainer"
+url = "https://www.rba.gov.au/education/resources/explainers/australias-inflation-target.html"
+explains = ["cpi_m_10001", "cpi_m_999902"]
+
+[sources.rba_explainer_unemployment]
+publisher = "RBA"
+title = "Explainer: Unemployment: Its Measurement and Types"
+kind = "explainer"
+url = "https://www.rba.gov.au/education/resources/explainers/unemployment-its-measurement-and-types.html"
+explains = ["unemployment_rate", "participation_rate", "employment_to_population", "employed"]
+
+[sources.rba_explainer_full_employment]
+publisher = "RBA"
+title = "Explainer: Full Employment"
+kind = "explainer"
+url = "https://www.rba.gov.au/education/resources/explainers/full-employment.html"
+explains = ["unemployment_rate", "wpi", "real_wpi"]
+
+[sources.rba_explainer_growth]
+publisher = "RBA"
+title = "Explainer: Economic Growth"
+kind = "explainer"
+url = "https://www.rba.gov.au/education/resources/explainers/economic-growth.html"
+explains = ["gdp_q", "gdp_y", "gdppc_y"]
+
+[sources.rba_explainer_bop]
+publisher = "RBA"
+title = "Explainer: The Balance of Payments"
+kind = "explainer"
+url = "https://www.rba.gov.au/education/resources/explainers/the-balance-of-payments.html"
+explains = ["goods_balance", "current_account"]
+
+[sources.rba_explainer_tot]
+publisher = "RBA"
+title = "Explainer: Australia and the Global Economy, Terms of Trade"
+kind = "explainer"
+url = "https://www.rba.gov.au/education/resources/explainers/australia-and-the-global-economy.html"
+explains = ["tot"]
+
+[sources.rba_explainer_exchange_rate]
+publisher = "RBA"
+title = "Explainer: Exchange Rates and the Australian Economy"
+kind = "explainer"
+url = "https://www.rba.gov.au/education/resources/explainers/exchange-rates-and-the-australian-economy.html"
+explains = ["aud_usd"]
+
+[sources.rba_explainer_transmission]
+publisher = "RBA"
+title = "Explainer: The Transmission of Monetary Policy"
+kind = "explainer"
+url = "https://www.rba.gov.au/education/resources/explainers/the-transmission-of-monetary-policy.html"
+explains = ["cash_rate", "real_cash_rate", "mortgage_rate_outstanding", "credit_housing", "credit_business", "new_loans_q"]

@@ -276,5 +276,21 @@ class LabourForceReliabilityTests(unittest.TestCase):
             pages.lf_sampling_error(html)
 
 
+class ExplainerTests(unittest.TestCase):
+    PAGE = ("<html><body><nav><p>Skip to the content of this page and read the explainer.</p></nav>"
+            '<div id="content"><h1>Economic Growth</h1>'
+            "<p>Economic growth is an increase in the production of goods and services. It is measured by GDP."
+            "<sup>[1]</sup></p><figure><figcaption>Graph 1: GDP growth over the long run</figcaption></figure>"
+            "<ul><li>When growth is strong, firms hire more workers and the unemployment rate tends to fall.</li></ul>"
+            "<h2>References</h2><p>A reference that is long enough to count as a paragraph.</p></div></body></html>")
+
+    def test_sentences_of_the_main_text_only(self):
+        page = pages.explainer(self.PAGE)
+        self.assertEqual(page["title"], "Economic Growth")
+        self.assertEqual(page["sentences"], [
+            "Economic growth is an increase in the production of goods and services.", "It is measured by GDP.",
+            "When growth is strong, firms hire more workers and the unemployment rate tends to fall."])
+
+
 if __name__ == "__main__":
     unittest.main()
