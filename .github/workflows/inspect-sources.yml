@@ -1,0 +1,35 @@
+name: Inspect sources
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [live-sources]
+    paths: [tools/inspect_sources.py, .github/workflows/inspect-sources.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/inspect_sources.py inspect
+      - run: pip install pypdf && python - <<'PY'
+          from pathlib import Path
+          from pypdf import PdfReader
+          for name in ["treasury_myefo_part1.pdf", "treasury_bp1.pdf"]:
+              p = Path("inspect") / name
+              if p.exists():
+                  text = "\n\n=== page break ===\n\n".join((pg.extract_text() or "") for pg in PdfReader(p).pages[:40])
+                  p.with_suffix(".txt").write_text(text)
+                  p.unlink()
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inspect
+          path: inspect
