@@ -421,6 +421,19 @@
   "retrieved_at": "2026-12-18T05:31:57Z",
   "content_sha256": "d67ef3179b1d690dba34b016468576ae05bc73ac6223c4494bbe210094195e47"
  },
+ "rba_cash_rate_target": {
+  "publisher": "RBA",
+  "title": "Interest Rates and Yields, Money Market (Table F1): Cash Rate Target, daily",
+  "reads": [
+   {
+    "url": "https://www.rba.gov.au/statistics/tables/csv/f1-data.csv",
+    "sha256": "8d101d722ebd9c5c34a7b89850e0c5c779ac8c524cfa7bd832b48c03639962f4",
+    "bytes": 311037
+   }
+  ],
+  "retrieved_at": "2026-12-18T06:14:43Z",
+  "content_sha256": "910e4456326b86927e6cda4a1a43d247b8b4282b57be88f32506f8ef0471bdf4"
+ },
  "rba_commodity_prices": {
   "publisher": "RBA",
   "title": "Index of Commodity Prices (Table I2): all items and subindices, SDR and Australian dollar terms, monthly",
