@@ -157,20 +157,6 @@ def _rba_icp_release(src: Source, get: Get, f: Fetched) -> object:
     return release
 
 
-def _oce_req(src: Source, get: Get, f: Fetched) -> object:
-    """The newest Resources and Energy Quarterly edition that has been published, and its overview."""
-    seen = []
-    for url in pages.req_editions(src.url, dt.datetime.now(dt.timezone.utc).date()):
-        try:
-            edition = pages.req_overview(_text(f.get(get, url)))
-        except (OSError, ValueError) as err:  # not yet published
-            seen.append(f"{url.rsplit('-', 2)[-2]} {url.rsplit('-', 1)[-1]}: {err}")
-            continue
-        edition["url"] = url
-        return edition
-    raise ValueError("no Resources and Energy Quarterly edition found in the past five quarters: " + "; ".join(seen))
-
-
 def _rba_board_schedule(src: Source, get: Get, f: Fetched) -> object:
     return pages.board_meetings(_text(f.get(get, src.url)))
 
@@ -246,7 +232,6 @@ HANDLERS: dict[str, Callable[[Source, Get, Fetched], object]] = {
     "rba_smp": _rba_smp,
     "rba_board_schedule": _rba_board_schedule,
     "rba_icp_release": _rba_icp_release,
-    "oce_page": _oce_req,
     "treasury_index": _treasury,
     "glossary": _glossary,
     "explainer": _explainer,
