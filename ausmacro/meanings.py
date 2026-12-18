@@ -130,4 +130,14 @@ MEANINGS: dict[str, dict[str, str]] = {
         "down": "A lower real cash rate means interest rates have fallen relative to underlying inflation, so once price rises are allowed for, borrowing costs less and the brake on spending is lighter.",
         "flat": "A steady real cash rate means interest rates and underlying inflation are moving together, so the Reserve Bank's grip on spending has barely changed.",
     },
+    "icp": {
+        "up": "Higher prices for the commodities Australia exports, such as iron ore, coal, gas and gold, tend to lift mining profits, tax revenue and national income, and often support the Australian dollar.",
+        "down": "Lower prices for the commodities Australia exports tend to squeeze mining profits and tax revenue and slow the growth of national income, and can weigh on the Australian dollar.",
+        "flat": "When commodity prices barely move, the income Australia earns from its resource and farm exports, and the tax collected on it, gets no fresh lift or knock from prices.",
+    },
+    "commodity_exports": {
+        "up": "Higher earnings from commodity exports mean more money flowing into the country from mining and farming, which supports company profits, government revenue and the trade balance.",
+        "down": "Lower earnings from commodity exports mean less money flowing in from mining and farming, which tends to weigh on company profits, government revenue and the trade balance.",
+        "flat": "Commodity export earnings holding steady leave the money flowing in from mining and farming, and its support for profits and revenue, much as it was a year earlier.",
+    },
 }

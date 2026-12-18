@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 from .data import Data
 
-SECTIONS = ("inflation", "labour", "activity", "external", "policy", "budget")
+SECTIONS = ("inflation", "labour", "activity", "external", "commodities", "policy", "budget")
 
 # Terms that tie a sentence to a section, with a weight for how strongly each does.
 TERMS: dict[str, dict[str, float]] = {
@@ -23,8 +23,11 @@ TERMS: dict[str, dict[str, float]] = {
                  "activity": 1, "housing": 1, "dwelling": 1, "loan commitments": 2, "saving": 2, "productivity": 2,
                  "gross value added": 2, "profits": 1, "income": 1},
     "external": {"exports": 2, "imports": 2, "trade": 2, "current account": 3, "terms of trade": 3, "goods credits": 2,
-                 "goods debits": 2, "trading partners": 2, "global": 1, "exchange rate": 2, "commodity": 1,
-                 "oil": 1, "international investment": 2, "balance on goods": 3},
+                 "goods debits": 2, "trading partners": 2, "global": 1, "exchange rate": 2,
+                 "international investment": 2, "balance on goods": 3},
+    "commodities": {"commodity": 3, "commodities": 3, "iron ore": 3, "coal": 2, "lng": 2, "gas": 1, "oil": 1,
+                    "gold": 2, "copper": 2, "lithium": 2, "base metals": 3, "bulk commodities": 3, "resources": 1,
+                    "export earnings": 3, "mining": 1},
     "policy": {"cash rate": 3, "board": 1, "monetary policy": 3, "financial conditions": 2, "interest rate": 2,
                "mandate": 1, "restrictive": 1},
     "budget": {"budget": 3, "deficit": 1, "surplus": 1, "savings": 2, "receipts": 2, "payments": 1, "debt": 2,
@@ -36,6 +39,7 @@ ABS_RELEASES = {"abs_cpi_release": "inflation", "abs_lf_release": "labour", "abs
                 "abs_bop_release": "external"}
 
 PER_SOURCE = 3
+RELEASE_QUOTES = 5  # a commodity release is the section's own source, so more of it is quoted
 
 # A sentence that leans on the one before it reads wrongly on its own.
 DEPENDENT = re.compile(r"^(however|this|these|that|those|it|they|accordingly|also|as a result|in addition)\b", re.I)
@@ -108,6 +112,13 @@ def collect(d: Data) -> dict[str, list[Quote]]:
                        doc.get("pdf_url") or d.url(sid))
                  for s in doc.get("sentences", []) if economic(s)]
         _file(out, items)
+
+    for sid in ("rba_icp_release", "oce_req"):
+        r = d.raw.get(sid)
+        if isinstance(r, dict):
+            items = [Quote(s, d.publisher(sid), r["title"], r.get("date"), r["url"])
+                     for para in r.get("paragraphs", []) for s in sentences(para)]
+            _file(out, items, cap=RELEASE_QUOTES, only="commodities")
 
     for sid, home in ABS_RELEASES.items():
         r = d.releases.get(sid)

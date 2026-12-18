@@ -654,3 +654,101 @@ def explainer(html: str) -> dict:
     if not sentences:
         raise ValueError("explainer page has no text")
     return {"title": title, "sentences": sentences}
+
+
+# ------------------------------------------------------------------ commodity releases
+
+def _content(root: _Node) -> _Node:
+    """The main content of a page: its main element, or the element the skip link points to."""
+    return root.find("main") or root.find(id="content") or root.find(id="main-content") or root
+
+
+def _page_date(node: _Node) -> str:
+    """The first date the content shows, from a time element or from the text."""
+    time = node.find("time")
+    if time is not None and re.match(r"\d{4}-\d{2}-\d{2}", time.attrs.get("datetime", "")):
+        return time.attrs["datetime"][:10]
+    return _date_words(_text(node))
+
+
+def _blocks(node: _Node) -> list[tuple[str, str]]:
+    """Headings and paragraphs of a content area in order, as ("h", text) or ("p", text). List items count as
+    paragraphs. Navigation, asides, forms and footnote markers are left out."""
+    out = []
+    for n in node.iter():
+        above = _ancestors_within(n, node)
+        if any(a.tag in {"nav", "aside", "form", "header", "footer"} for a in [n, *above]):
+            continue
+        if n.tag in {"h2", "h3", "h4"}:
+            out.append(("h", _text(n)))
+        elif n.tag in {"p", "li"} and not any(a.tag in {"p", "li"} for a in above):
+            text = _text(n, _is_note_marker)
+            if text:
+                out.append(("p", text))
+    return out
+
+
+def latest_icp_url(index_html: str, base: str) -> str | None:
+    """The newest monthly Index of Commodity Prices release linked from an index page, such as .../2026/icp-1126.html."""
+    found = {(int(y), int(m)): urljoin(base, href)
+             for href, m, y in re.findall(r'href="([^"]*icp-(\d{2})(\d{2})\.html)"', index_html)}
+    return found[max(found)] if found else None
+
+
+def icp_year_urls(index_html: str, base: str) -> list[str]:
+    """The yearly release lists linked from the Index of Commodity Prices page, newest first."""
+    years = {int(y): urljoin(base, href) for href, y in
+             re.findall(r'href="([^"]*/commodity-prices/(\d{4})/(?:index\.html)?)"', index_html)}
+    return [years[y] for y in sorted(years, reverse=True)]
+
+
+def icp_release(html: str) -> dict:
+    """A monthly Index of Commodity Prices release: title, date (ISO) and paragraphs, in order. Only paragraphs about
+    the index are kept, so links to related pages are left out."""
+    root = _parse(html)
+    h1 = root.find("h1")
+    title = _text(h1, lambda n: "page-title-prefix" in n.classes) if h1 is not None else ""
+    if not re.search(r"commodity prices", title, re.I):
+        raise ValueError(f"not an Index of Commodity Prices release: {title!r}")
+    body = _content(root)
+    paragraphs = [t for kind, t in _blocks(body) if kind == "p" and re.search(r"\bindex\b|per cent", t, re.I)]
+    if not paragraphs:
+        raise ValueError("release has no paragraphs about the index")
+    return {"title": title, "date": _page_date(body), "paragraphs": paragraphs}
+
+
+_REQ_EDITION = re.compile(r'href="([^"]*/publications/resources-and-energy-quarterly-([a-z]+)-(\d{4}))/?"')
+
+
+def latest_req_url(index_html: str, base: str) -> str:
+    """The newest edition of the Resources and Energy Quarterly linked from its publication page."""
+    found = {}
+    for href, month, year in _REQ_EDITION.findall(index_html):
+        try:
+            found[(int(year), _month(month))] = urljoin(base, href)
+        except ValueError:
+            continue
+    if not found:
+        raise ValueError("no Resources and Energy Quarterly edition linked from the publication page")
+    return found[max(found)]
+
+
+def req_overview(html: str) -> dict:
+    """The overview of a Resources and Energy Quarterly edition: title, date (ISO) and the overview's paragraphs."""
+    root = _parse(html)
+    h1 = root.find("h1")
+    title = _text(h1) if h1 is not None else ""
+    if not re.search(r"resources and energy quarterly", title, re.I):
+        raise ValueError(f"not a Resources and Energy Quarterly edition: {title!r}")
+    body = _content(root)
+    paragraphs, inside = [], False
+    for kind, text in _blocks(body):
+        if kind == "h":
+            if inside:
+                break
+            inside = bool(re.match(r"(\d+(\.\d+)*\.?\s*)?overview\b", text.strip(), re.I))
+        elif inside:
+            paragraphs.append(text)
+    if not paragraphs:
+        raise ValueError("edition page has no Overview section")
+    return {"title": title, "date": _page_date(body), "paragraphs": paragraphs}

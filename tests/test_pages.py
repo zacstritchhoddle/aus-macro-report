@@ -294,3 +294,30 @@ class ExplainerTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CommodityReleaseTests(unittest.TestCase):
+    """Synthetic fragments in the publishers' link and heading formats, standing in for the live pages."""
+    ICP = "https://www.rba.gov.au/statistics/frequency/commodity-prices/"
+    REQ = "https://www.industry.gov.au/publications/resources-and-energy-quarterly"
+
+    def test_newest_icp_release_is_chosen_across_years(self):
+        html = ('<a href="/statistics/frequency/commodity-prices/2026/icp-1126.html">November</a>'
+                '<a href="/statistics/frequency/commodity-prices/2026/icp-1026.html">October</a>'
+                '<a href="/statistics/frequency/commodity-prices/2025/icp-1225.html">December</a>')
+        self.assertEqual(pages.latest_icp_url(html, self.ICP), self.ICP + "2026/icp-1126.html")
+        self.assertIsNone(pages.latest_icp_url("<p>none</p>", self.ICP))
+
+    def test_newest_req_edition_is_chosen_by_month(self):
+        html = ('<a href="/publications/resources-and-energy-quarterly-june-2026">June</a>'
+                '<a href="/publications/resources-and-energy-quarterly-september-2026">September</a>'
+                '<a href="/publications/resources-and-energy-quarterly-december-2025">December</a>')
+        self.assertEqual(pages.latest_req_url(html, self.REQ),
+                         "https://www.industry.gov.au/publications/resources-and-energy-quarterly-september-2026")
+
+    def test_req_overview_stops_at_the_next_heading(self):
+        html = ('<h1>Resources and Energy Quarterly September 2026</h1><main><time datetime="2026-09-29">29 Sep</time>'
+                '<h2>Overview</h2><p>Export earnings eased.</p><p>Iron ore prices fell.</p>'
+                '<h2>Iron ore</h2><p>Not part of the overview.</p></main>')
+        got = pages.req_overview(html)
+        self.assertEqual((got["date"], got["paragraphs"]), ("2026-09-29", ["Export earnings eased.", "Iron ore prices fell."]))

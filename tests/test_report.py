@@ -70,7 +70,10 @@ class BuildTests(unittest.TestCase):
                 self.assertTrue(q.date, q.text)
 
     def test_every_section_is_on_the_page(self):
-        for pid in ("summary", "inflation", "labour", "activity", "external", "policy", "outlook", "upcoming", "about"):
+        ids = ["summary", "inflation", "labour", "activity", "external", "policy", "outlook", "upcoming", "about"]
+        if "rba_commodity_prices" in self.d.raw:
+            ids.append("commodities")
+        for pid in ids:
             self.assertIn(f'id="{pid}"', self.html)
 
     def test_current_account_matches_the_release_table(self):
