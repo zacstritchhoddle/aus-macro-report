@@ -19,7 +19,9 @@ jobs:
         with:
           python-version: "3.12"
       - run: python tools/inspect_sources.py inspect
-      - run: pip install pypdf && python - <<'PY'
+      - run: |
+          pip install pypdf
+          python - <<'PY'
           from pathlib import Path
           from pypdf import PdfReader
           for name in ["treasury_myefo_part1.pdf", "treasury_bp1.pdf"]:
