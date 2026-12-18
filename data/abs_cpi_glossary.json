@@ -1,0 +1,365 @@
+{
+ "entries": {
+  "acquisitions approach": {
+   "definition": "The acquisitions approach defines the basket of goods and services as consisting of all those consumer goods and services acquired by households during the base period. See also Cost of Use approach and Outlays approach.",
+   "term": "Acquisitions approach"
+  },
+  "additivity": {
+   "definition": "The value of an aggregate is identical to the sum of the values of its components.",
+   "term": "Additivity"
+  },
+  "aggregation": {
+   "definition": "The process of combining lower level price indexes to produce higher level indexes.",
+   "term": "Aggregation"
+  },
+  "all groups": {
+   "definition": "Highest level of the CPI, containing all the groups, subgroups and expenditure classes.",
+   "term": "All groups"
+  },
+  "arithmetic mean of price relatives (apr)": {
+   "definition": "An elementary price index defined as a simple, or un-weighted, arithmetic average of the sample price relatives. Also known as the Carli price index.",
+   "term": "Arithmetic mean of price relatives (APR)"
+  },
+  "australian prudential regulation authority (apra)": {
+   "definition": "The Australian Prudential Regulation Authority is a statutory authority of the Australian Government and the prudential regulator of the Australian financial services industry.",
+   "term": "Australian Prudential Regulation Authority (APRA)"
+  },
+  "axiomatic approach": {
+   "definition": "The approach to index number theory that determines the choice of index number formula on the basis of its mathematical properties.",
+   "term": "Axiomatic approach"
+  },
+  "base period": {
+   "definition": "The base period is usually understood to mean the period with which all the other periods are compared.",
+   "term": "Base period"
+  },
+  "basket": {
+   "definition": "A specified set of quantities of goods and services consumed by an average household. The CPI basket of goods and services refers to the goods and services in the basket; how much of each good or service is in the basket; and a specified level of quality of each good or service.",
+   "term": "Basket"
+  },
+  "bias": {
+   "definition": "A systematic tendency for the calculated CPI to diverge from some ideal or preferred index, resulting from the method of data collection or processing, or the index formula used.",
+   "term": "Bias"
+  },
+  "chain drift": {
+   "definition": "Where the index fails to return to parity after prices and quantities revert back to their original values. Caused by quantities spiking when consumers stock up goods that are on sale, and not returning to their normal level immediately after the sales period.",
+   "term": "Chain drift"
+  },
+  "chain linking": {
+   "definition": "Joining together two indexes that overlap in one period by rescaling one of them to make its value equal to that of the other in the same period, therefore combining them into a single time series. More complex methods may be used to link together index that overlap by more than period. Also known as “chaining”. See Re-referencing and linking price indexes of this manual for more information.",
+   "term": "Chain linking"
+  },
+  "circularity (often called transitivity)": {
+   "definition": "This is a multi-period test (essentially a test of chaining). It requires that the multiplication of the price index obtained by going from period 0 to period 1 and from period 1 to 2 is the same as going directly from period 0 to period 2.",
+   "term": "Circularity (often called transitivity)"
+  },
+  "citation": {
+   "definition": "Print current page Opens in new tab; Print all pages Opens in new tab; Consumer Price Index: Concepts, Sources and Methods Reference Period 2018; Consumer Price Index: Concepts, Sources and Methods, 2017 Archive release Reference Period 2017; Consumer Price Index: Concepts, Sources and Methods, 2016 Archive release Reference Period 2016; View all releases",
+   "term": "Citation"
+  },
+  "classification of individual consumption by purpose (coicop)": {
+   "definition": "The classification of individual consumption by purpose is a classification used to classify both individual consumption expenditure and actual individual consumption. It is a part of the System of National Accounts 2008 and is maintained by the United Nations Statistics Division.",
+   "term": "Classification of Individual Consumption by Purpose (COICOP)"
+  },
+  "commensurability": {
+   "definition": "This test requires that if the units of measurement of the item are changed (e.g. from kilograms to tonnes), then the price index should not change.",
+   "term": "Commensurability"
+  },
+  "component": {
+   "definition": "A category, grouping or an individual item under an index, for example, 'Bread' is a component at the expenditure class level, while 'Food and non-alcoholic beverages' is a component at the group level.",
+   "term": "Component"
+  },
+  "consumer price index (cpi)": {
+   "definition": "Consumer Price Index - a general indicator of the rate of change in prices paid by households for consumer goods and services.",
+   "term": "Consumer Price Index (CPI)"
+  },
+  "cost of living index": {
+   "definition": "A measure of the change in household income required to maintain a constant level of utility.",
+   "term": "Cost of living index"
+  },
+  "cost of use approach": {
+   "definition": "The cost of use approach defines the basket as consisting of all those consumer goods and services consumed (or used up) in the base period, regardless of when they were acquired or paid for. See also Acquisitions approach, Outlays approach.",
+   "term": "Cost of use approach"
+  },
+  "coverage": {
+   "definition": "The set of goods and services of which the prices are included in the basket.",
+   "term": "Coverage"
+  },
+  "cpi basket": {
+   "definition": "A commonly used term for the goods and services priced for the purpose of compiling the CPI.",
+   "term": "CPI basket"
+  },
+  "cpi population group": {
+   "definition": "The subset of the Australian population to which the CPI specifically relates. For the 17th series CPI this is all metropolitan private households.",
+   "term": "CPI population group"
+  },
+  "current period": {
+   "definition": "The most recent period for which the index has been compiled. It is often referred to as the comparison period, which is the period that is compared to the base period.",
+   "term": "Current period"
+  },
+  "delphi method": {
+   "definition": "A method used to assess the value and utility consumers place on the change to the quality of a good or service. In this approach a panel of experts are asked to provide an estimate of the average and likely range of quality (expressed in dollars) placed on an aspect of a good or service. The median of responses is taken to guide the quality adjustment used in pricing goods and services whose quality changes between periods. See also Quality adjustment and Quality change and new products of this manual.",
+   "term": "Delphi method"
+  },
+  "elementary aggregate": {
+   "definition": "The lowest level of commodity classification in the CPI, and the only level for which index numbers are constructed by direct reference to price data. The range of goods and services covered by an elementary aggregate should be as homogeneous as possible.",
+   "term": "Elementary aggregate"
+  },
+  "expenditure aggregate": {
+   "definition": "The current cost in dollars per year of purchasing the same quantity of goods and services that were purchased in the weighting base period by the CPI population group.",
+   "term": "Expenditure aggregate"
+  },
+  "expenditure class": {
+   "definition": "A group of similar goods or services (i.e. products). The level at which weights are fixed for the life of an index series, and the lowest level for which indexes are regularly published. There are eighty-seven expenditure classes in the 17th series CPI.",
+   "term": "Expenditure class"
+  },
+  "fisher price index": {
+   "definition": "The geometric average of the Laspeyres price index and the Paasche price index. It is a symmetric and superlative index.",
+   "term": "Fisher price index"
+  },
+  "geometric mean of price relatives (gm)": {
+   "definition": "An elementary price index defined as the un-weighted geometric average of the sample price relatives. Also known as the Jevons price index.",
+   "term": "Geometric mean of price relatives (GM)"
+  },
+  "gini, eltetö, köves and szulc (geks)": {
+   "definition": "A multilateral method used for spatial/temporal price comparisons across three or more entities. The GEKS method takes the geometric mean of the ratios of all bilateral indexes (calculated using the same index number formula) between a number of entities.",
+   "term": "Gini, Eltetö, Köves and Szulc (GEKS)"
+  },
+  "goods and services tax (gst)": {
+   "definition": "An ad valorem tax applied to supplies (goods and services produced or delivered) by registered suppliers engaged in taxable activity. The GST is effectively only paid by final consumers. The current legislated rate of GST is 10 per cent.",
+   "term": "Goods and Services Tax (GST)"
+  },
+  "gross premiums": {
+   "definition": "Total premiums payable by policy holders for general insurance.",
+   "term": "Gross premiums"
+  },
+  "group": {
+   "definition": "The first level of disaggregation of the CPI. There are eleven groups in the 17th series CPI.",
+   "term": "Group"
+  },
+  "harmonised indices of consumer prices (hicp)": {
+   "definition": "An index structure devised and used by the European Union.",
+   "term": "Harmonised Indices of Consumer Prices (HICP)"
+  },
+  "hedonic model": {
+   "definition": "A technique used for quality adjustment where a relationship between a product's price and the characteristics it contains is estimated.",
+   "term": "Hedonic model"
+  },
+  "household expenditure classification (hec)": {
+   "definition": "The classification used to analyse the results of the Household Expenditure Survey.",
+   "term": "Household Expenditure Classification (HEC)"
+  },
+  "household expenditure survey (hes)": {
+   "definition": "A sample survey conducted by the ABS to determine the expenditure patterns of private households. Data from the 2015-16 HES are the primary source of information for the expenditure weights for the 17th series CPI.",
+   "term": "Household Expenditure Survey (HES)"
+  },
+  "household final consumption expenditure (hfce)": {
+   "definition": "Household Final Consumption Expenditure measures expenditure by resident households on goods and services, whether the expenditure is made within the domestic territory or by Australian residents abroad, and expenditure by Non-Profit Institutions Serving Households (NPISH). Conceptually, the measurement of HFCE aligns closely with the HES: data cover expenditure by Australian households only and exclude expenditure by non-residents in Australia.",
+   "term": "Household Final Consumption Expenditure (HFCE)"
+  },
+  "implicit price deflator (ipd)": {
+   "definition": "This is a derived price measure from the National Accounts. An implicit price deflator is obtained by dividing a current price value by its real counterpart (the chain volume measure). When calculated from the major national accounting aggregates such as GDP, IPDs relate to a broader range of goods and services in the economy than that represented by any of the individual price indexes (such as CPIs, PPIs). Movements in an implicit price deflator reflect both changes in price and changes in the composition of the aggregate for which the deflator is calculated.",
+   "term": "Implicit Price Deflator (IPD)"
+  },
+  "index reference period": {
+   "definition": "The period in which the index is given a value of 100.0. The CPI is currently on a index reference period of September 2025.",
+   "term": "Index reference period"
+  },
+  "indexation": {
+   "definition": "The periodic adjustment of a money value according to changes in a price index.",
+   "term": "Indexation"
+  },
+  "inflation": {
+   "definition": "A term commonly used to refer to changes in price levels. A rise in prices is called inflation, and a fall is called deflation.",
+   "term": "Inflation"
+  },
+  "international labour organization (ilo)": {
+   "definition": "The International Labour Organization is a United Nations agency dealing with labour issues, particularly international labour standards, social protection, and work opportunities for all.",
+   "term": "International Labour Organization (ILO)"
+  },
+  "laspeyres price index": {
+   "definition": "A price index which is obtained from the ratio of the revalued basket to the total price of the basket in the first period. The basket is composed of the actual quantities of goods and services in the earlier of the two periods compared.",
+   "term": "Laspeyres price index"
+  },
+  "link": {
+   "definition": "See Chain linking.",
+   "term": "Link"
+  },
+  "link factor": {
+   "definition": "A ratio used to join a new index series to an old index series to form a continuous series.",
+   "term": "Link factor"
+  },
+  "link period": {
+   "definition": "The link period is the period in which the index is calculated on both the old weights and structure and the new weights and structure. In the CPI, the link period usually follows the completion of the Household Expenditure Survey (HES), which currently runs once every 6 years. The weights in the CPI are updated during the link period to reflect the new expenditure data in the HES. The link period following the introduction of the Monthly CPI is September month 2025.",
+   "term": "Link period"
+  },
+  "living cost index": {
+   "definition": "A living cost index reflects changes over time in the purchasing power of the after-tax incomes of households. It measures the impact of changes in prices on the out-of-pocket expenses incurred by households to gain access to a fixed basket of consumer goods and services.",
+   "term": "Living cost index"
+  },
+  "lowe price index": {
+   "definition": "A price index that measures the proportionate price change between periods \\(0\\) and \\(t\\) in the total value of a specified basket of goods and services, where quantities are fixed in some earlier period \\(b\\). Most statistical offices make use of some form of Lowe price index in practice.",
+   "term": "Lowe price index"
+  },
+  "matched sample": {
+   "definition": "In a matched sample, items that are priced from period to period are identical in all respects.",
+   "term": "Matched sample"
+  },
+  "metropolitan": {
+   "definition": "For purposes of the CPI, metropolitan refers to the six State capital cities, as well as Darwin and Canberra.",
+   "term": "Metropolitan"
+  },
+  "multilateral price index": {
+   "definition": "Multilateral index numbers are often used for spatial price and output comparisons across economic entities (e.g. countries). In a temporal context, multilateral index numbers make price comparisons across more than two time periods.",
+   "term": "Multilateral price index"
+  },
+  "national standard": {
+   "definition": "Refers to the type of specifications for which a product is being priced. These products are available in all capital cities, and at the vast majority of respondent outlets. They can be readily and clearly defined by characteristics such as make, model, and size as a specification for use nationally. ABS staff have no latitude in choosing the product for pricing. An example is motor vehicles. See also Respondent standard.",
+   "term": "National standard"
+  },
+  "non-tradables component": {
+   "definition": "The component which includes the products not classified as tradable. The tradables component comprises all items whose price change is largely determined on the world market. An item is defined as tradable if a significant proportion of its domestic output is exported or if a significant proportion of its demand for domestic consumption is imported. In addition, products are defined as non-tradables where domestic taxes or subsidies make a significant contribution to the price paid by consumers.",
+   "term": "Non-tradables component"
+  },
+  "outlays approach": {
+   "definition": "The outlays (or payments) approach defines the basket in terms of the actual amounts paid out by households during the base period to gain access to consumer goods and services. See also Acquisitions approach, Cost of use approach.",
+   "term": "Outlays approach"
+  },
+  "paasche price index": {
+   "definition": "A price index which is obtained from the ratio of the total price of the basket in the second period compared to the total price of the basket valued at the first period’s prices. The basket is composed of the actual quantities of goods and services in the later of the two periods compared.",
+   "term": "Paasche price index"
+  },
+  "price bouncing": {
+   "definition": "The situation where there is considerable volatility in prices; for example, due to seasonal factors or sales competition.",
+   "term": "Price bouncing"
+  },
+  "price index": {
+   "definition": "A composite measure of the prices of items expressed relative to a defined base period.",
+   "term": "Price index"
+  },
+  "price levels": {
+   "definition": "Actual money values at a particular time.",
+   "term": "Price levels"
+  },
+  "price movements": {
+   "definition": "Changes in price levels between two or more periods. Movements can be expressed in money values, as price relatives, or as percentage changes.",
+   "term": "Price movements"
+  },
+  "price reference period": {
+   "definition": "The period that provides the prices to which the prices in other periods are compared. The price reference period following the introduction of the Monthly CPI is September 2025.",
+   "term": "Price reference period"
+  },
+  "price relative": {
+   "definition": "A measure of price movements: the ratio of the price of an individual product in one period to the price of that same product in some other period.",
+   "term": "Price relative"
+  },
+  "price updating": {
+   "definition": "A procedure whereby the expenditures in an earlier period are revalued at the prices of a later period. For the introduction of the complete Monthly CPI, the 2023-24 expenditure weights were price updated to the December 2024 month price reference period.",
+   "term": "Price updating"
+  },
+  "private households": {
+   "definition": "Households living in private dwellings. Private dwellings exclude prisons, nursing homes for the aged, defence establishments, hospitals, and other communal dwellings.",
+   "term": "Private households"
+  },
+  "purchaser's price": {
+   "definition": "The amount paid by the purchaser to acquire a good or service, inclusive of any non-deductible taxes on products, transport and trade margins.",
+   "term": "Purchaser's price"
+  },
+  "pure price change": {
+   "definition": "The change in the price of a good or service of which the characteristics are unchanged; or the change in the price after adjusting for any change in quality.",
+   "term": "Pure price change"
+  },
+  "quality adjusted unit value (qauv) index": {
+   "definition": "A multilateral method used for spatial/temporal price comparisons across three or more entities. The QAUV index expresses the quantity of products into common units, and then calculates a unit value across all products. Ratios of these 'standardised' unit values are then used to measure price change over time.",
+   "term": "Quality adjusted unit value (QAUV) index"
+  },
+  "quality adjustment": {
+   "definition": "The elimination of the effect that changes in the quality or composition of an item have on the price of that item in order to isolate the pure price change. This is done in the form of an adjustment to the change in the price of an item of which the characteristics change over time that is designed to remove the contribution of the change in the characteristics to the observed price change.",
+   "term": "Quality adjustment"
+  },
+  "relative of average prices (rap)": {
+   "definition": "An elementary price index defined as the ratio of the un-weighted arithmetic averages of the prices in the two periods compared. Also known as the Dutot price index.",
+   "term": "Relative of average prices (RAP)"
+  },
+  "respondent standard": {
+   "definition": "Refers to the type of specifications for which a product is being priced. These products can be readily defined by form and function, but a multitude of brands and models may exist making it impossible to guarantee that any one example of the product will be available Australia wide. A generic description is provided in sufficient detail to ensure that ABS staff will be able to locate an example of the product. See also National standard.",
+   "term": "Respondent standard"
+  },
+  "seasonal adjustment": {
+   "definition": "A process by which the systematic and calendar related influences are estimated and then removed from a time series. Examples of such influences include holidays, weather patterns and administrative dates such as annual education fee increases.",
+   "term": "Seasonal adjustment"
+  },
+  "spatial price index": {
+   "definition": "A spatial index compares the relative differences in prices between geographic locations, at the same point in time.",
+   "term": "Spatial price index"
+  },
+  "splicing": {
+   "definition": "A technique used to introduce new items or respondents into the index calculations so that the level of the index is not affected.",
+   "term": "Splicing"
+  },
+  "sub-group": {
+   "definition": "A collection of related expenditure classes. There are thirty three sub-groups in the 17th series CPI.",
+   "term": "Sub-group"
+  },
+  "superlative price index": {
+   "definition": "A superlative index is one of a small group of indexes that makes equal use of prices and quantities, and treats them in a symmetric manner in each pair of periods under observation. Examples are the Fisher Index and the Törnqvist Index. Superlative indexes require both price and expenditure values for all periods.",
+   "term": "Superlative price index"
+  },
+  "system of national accounts (sna)": {
+   "definition": "A coherent, consistent and integrated set of macro-economic accounts, balance sheets and tables based on a set of internationally agreed concepts, definitions, classifications and accounting rules.",
+   "term": "System of National Accounts (SNA)"
+  },
+  "temporal price index": {
+   "definition": "A temporal price index measures price change over time.",
+   "term": "Temporal price index"
+  },
+  "the new tax system (tnts)": {
+   "definition": "A package of changes to the taxation and social-welfare system including the introduction of GST, and the changes to business taxation announced in response to the review of business taxation.",
+   "term": "The New Tax System (TNTS)"
+  },
+  "time product dummy (tpd)": {
+   "definition": "A multilateral method used for temporal price comparisons across three or more entities. The TPD method is a regression approach that uses the statistical relationship between prices, products and time to directly estimate price change overtime.",
+   "term": "Time Product Dummy (TPD)"
+  },
+  "tradables component": {
+   "definition": "The tradables component comprises all products whose price change is largely determined on the world market. A product is defined as tradable if a significant proportion of its domestic output is exported or if a significant proportion of its demand for domestic consumption is imported. The non-tradable component consists of the remaining commodities.",
+   "term": "Tradables component"
+  },
+  "transactions data": {
+   "definition": "Also known as scanner data. An economic flow that is an interaction between institutional units by mutual agreement. In the case of the CPI, transactions data are the prices paid by consumers to acquire goods and services.",
+   "term": "Transactions data"
+  },
+  "transitivity": {
+   "definition": "See circularity.",
+   "term": "Transitivity"
+  },
+  "törnqvist price index": {
+   "definition": "A price index, which is a weighted geometric mean of the price relatives where the weights are the average shares of total values in the two periods. It is a symmetric and superlative index.",
+   "term": "Törnqvist price index"
+  },
+  "unit value": {
+   "definition": "Calculated by dividing a product's revenue by the quantity sold. A product's unit value represents the average price paid by consumers over a certain period of time, e.g. one month or one quarter.",
+   "term": "Unit value"
+  },
+  "utility": {
+   "definition": "Often defined as the satisfaction derived from consumption of a good or service.",
+   "term": "Utility"
+  },
+  "value": {
+   "definition": "Price times quantity - can also be referred to as expenditure in a CPI context.",
+   "term": "Value"
+  },
+  "web scraping": {
+   "definition": "An automated process that collects online prices.",
+   "term": "Web scraping"
+  },
+  "weight": {
+   "definition": "The measure of the importance of an item relative to the other items within the index. Weights can be expressed in either quantity or value terms. Value weights are used in the Australian CPI.",
+   "term": "Weight"
+  },
+  "weight reference period": {
+   "definition": "The period, usually one or more years, of which the expenditures serve as weights for the index. The weight reference period for the 17th series CPI is 2015-16.",
+   "term": "Weight reference period"
+  }
+ },
+ "url": "https://www.abs.gov.au/statistics/detailed-methodology-information/concepts-sources-methods/consumer-price-index-concepts-sources-and-methods/2025/glossary"
+}
