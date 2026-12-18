@@ -614,7 +614,7 @@ def build(d: Data | None = None, now: dt.datetime | None = None) -> str:
             + "".join(f'<a href="#{p.id}"{" aria-current=\"page\"" if i == 0 else ""}>{esc(p.tab)}</a>'
                       for i, (p, _) in enumerate(panels)) + "</div></nav>")
     released = max([r.release_date for r in d.releases.values() if r.release_date]
-                   + [d.raw.get("rba_statement", {}).get("date") or ""])
+                   + [d.raw.get(s, {}).get("date") or "" for s in ("rba_statement", "rba_icp_release")])
     publishers = ", ".join(sorted({s.publisher for sid, s in d.registry.items() if sid in d.raw}))
     description = (f"Australian macroeconomic report built live from official {publishers} data, updated "
                    f"{story.day(now.date().isoformat())}.")
