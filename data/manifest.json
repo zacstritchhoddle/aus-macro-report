@@ -460,6 +460,24 @@
   "retrieved_at": "2026-12-18T05:31:56Z",
   "content_sha256": "472310145d5a10dcfd382002056b0a44ef515b0fa6e1bc18a2058198c13f79d9"
  },
+ "rba_smp": {
+  "publisher": "RBA",
+  "title": "Statement on Monetary Policy, Outlook, detailed forecast table",
+  "reads": [
+   {
+    "url": "https://www.rba.gov.au/rss/rss-cb-smp.xml",
+    "sha256": "e44fa38d9e1d66f79c39d6a0337414f006f09654ba6825be58c42df9d982f116",
+    "bytes": 2634
+   },
+   {
+    "url": "https://www.rba.gov.au/publications/smp/2026/nov/outlook.html",
+    "sha256": "2f0da633a8aba95c04b8e52f4fc1b6daf17b25a623a72c8bd1c26d36c4a948f2",
+    "bytes": 101247
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:33:17Z",
+  "content_sha256": "41b32d72bd599562533dde91281c04a019e76f3e19b2fd7beebe542448305cea"
+ },
  "rba_statement": {
   "publisher": "RBA",
   "title": "Statement by the Monetary Policy Board, latest decision",
