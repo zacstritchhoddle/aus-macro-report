@@ -40,6 +40,10 @@ SUBJECTS: list[tuple[str, str, str]] = [
     (r"cash rate", "cash_rate", "level"),
 ]
 
+# The RBA publishes its commodity price indexes to one decimal place, so a change calculated from them can differ by
+# 0.1 from the change its release states.
+ROUNDED_LEVELS = {"rba_commodity_prices"}
+
 # In the commodities section 'the index' is the RBA's Index of Commodity Prices, which the RBA reports in SDR terms
 # unless it says otherwise. Export groups are shown for context only: the documents speak of financial years or
 # single commodities, which the ABS's monthly groups don't measure exactly.
@@ -48,12 +52,15 @@ COMMODITY_SUBJECTS: list[tuple[str, str, str]] = [
     (r"over the (past )?year", "icp_y_AI_SDR", "growth"),
     (r"australian dollar terms|a\$ terms", "icp_m_AI_AD", "growth"),
     (r"\bthe index\b|commodity prices", "icp_m_AI_SDR", "growth"),
+    (r"non-rural", "icp_m_NR_SDR", "growth"),
+    (r"(?<!non-)\brural\b", "icp_m_RC_SDR", "growth"),
+    (r"base metals", "icp_m_BM_SDR", "growth"),
+    (r"bulk commodities", "icp_m_BC_SDR", "growth"),
     (r"iron ore|metal ores", "exports_1400", "context"),
     (r"\bcoal\b", "exports_1450", "context"),
     (r"\blng\b|\bgas\b|mineral fuels", "exports_1500", "context"),
     (r"\bgold\b", "exports_1900", "context"),
     (r"\bmetals\b", "exports_1550", "context"),
-    (r"rural", "exports_1100", "context"),
     (r"export earnings|export values", "exports_1000", "context"),
 ]
 
@@ -200,7 +207,7 @@ def _test(claim_text: str, s: Series, mode: str, d: Data) -> str | None:
     if stated and mode != "balance":
         # A figure must be the latest value. One that isn't measures something else, such as a monthly change
         # beside an annual series, so the sentence is shown with the data but not judged.
-        if not any(round(abs(s.last), dp) == round(abs(v), dp) for v, dp in stated):
+        if not any(_near(s, v, dp) for v, dp in stated):
             return None
         return "inconsistent" if claimed is not None and actual is not None and claimed != actual else "consistent"
     if ELEVATED.search(claim_text) and s.key.startswith("cpi_m_"):
@@ -210,6 +217,13 @@ def _test(claim_text: str, s: Series, mode: str, d: Data) -> str | None:
     if claimed is None or actual is None:
         return None
     return "consistent" if actual == claimed else "inconsistent"
+
+
+def _near(s: Series, v: float, dp: int) -> bool:
+    """A stated figure is the latest value at the places it is written to, within 0.1 for series calculated from
+    rounded index levels."""
+    gap = abs(round(abs(s.last), dp) - round(abs(v), dp))
+    return round(gap, dp + 1) <= (10 ** -dp if s.source in ROUNDED_LEVELS else 0)
 
 
 def check(q: Quote, d: Data, section: str | None = None) -> Verdict | None:
@@ -251,6 +265,12 @@ def check(q: Quote, d: Data, section: str | None = None) -> Verdict | None:
         parts.append(story.sentence(f"since then, {reading(s)}"))
     if forecast:
         parts.append("The forecast in this sentence can be tested when the period it covers is published.")
+    stated = figures(q.text[end:])
+    if (result == "consistent" and s.source in ROUNDED_LEVELS and stated
+            and not any(round(abs(then.last), dp) == round(abs(v), dp) for v, dp in stated)):
+        parts.append(f"The change calculated from the index levels in the {d.publisher(s.source)}'s "
+                     f"{d.title(s.source).split(':')[0]}, which are "
+                     "published to one decimal place, differs from the release's figure by 0.1 percentage points.")
     text = " ".join(parts) + cause
     if result:
         return Verdict(result, text, s.key)

@@ -717,20 +717,18 @@ def icp_release(html: str) -> dict:
     return {"title": title, "date": _page_date(body), "paragraphs": paragraphs}
 
 
-_REQ_EDITION = re.compile(r'href="([^"]*/publications/resources-and-energy-quarterly-([a-z]+)-(\d{4}))/?"')
-
-
-def latest_req_url(index_html: str, base: str) -> str:
-    """The newest edition of the Resources and Energy Quarterly linked from its publication page."""
-    found = {}
-    for href, month, year in _REQ_EDITION.findall(index_html):
-        try:
-            found[(int(year), _month(month))] = urljoin(base, href)
-        except ValueError:
-            continue
-    if not found:
-        raise ValueError("no Resources and Energy Quarterly edition linked from the publication page")
-    return found[max(found)]
+def req_editions(base: str, today: dt.date, quarters: int = 5) -> list[str]:
+    """Addresses of the Resources and Energy Quarterly editions that could be the latest, newest first. Editions are
+    published each March, June, September and December at the publication page's address plus '-<month>-<year>'.
+    The publication page itself links no editions, so the newest one that exists is found by trying these in turn."""
+    y, m = today.year, today.month - today.month % 3
+    if m == 0:
+        y, m = y - 1, 12
+    out = []
+    for _ in range(quarters):
+        out.append(f"{base.rstrip('/')}-{dt.date(y, m, 1).strftime('%B').lower()}-{y}")
+        y, m = (y - 1, 12) if m == 3 else (y, m - 3)
+    return out
 
 
 def req_overview(html: str) -> dict:
@@ -750,5 +748,6 @@ def req_overview(html: str) -> dict:
         elif inside:
             paragraphs.append(text)
     if not paragraphs:
-        raise ValueError("edition page has no Overview section")
+        heads = [t for k, t in _blocks(body) if k == "h"][:8]
+        raise ValueError(f"edition page has no Overview section; its headings are {heads}")
     return {"title": title, "date": _page_date(body), "paragraphs": paragraphs}

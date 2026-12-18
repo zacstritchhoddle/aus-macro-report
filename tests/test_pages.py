@@ -1,6 +1,7 @@
 """Tests for the official page parsers. The fixtures in tests/fixtures/pages are fragments cut from pages downloaded
 on 18 December 2026, and the expected values are the ones those pages show. Tests named for a changed page alter a
 fixture in memory to stand in for a later release."""
+import datetime as dt
 import unittest
 from pathlib import Path
 
@@ -308,12 +309,10 @@ class CommodityReleaseTests(unittest.TestCase):
         self.assertEqual(pages.latest_icp_url(html, self.ICP), self.ICP + "2026/icp-1126.html")
         self.assertIsNone(pages.latest_icp_url("<p>none</p>", self.ICP))
 
-    def test_newest_req_edition_is_chosen_by_month(self):
-        html = ('<a href="/publications/resources-and-energy-quarterly-june-2026">June</a>'
-                '<a href="/publications/resources-and-energy-quarterly-september-2026">September</a>'
-                '<a href="/publications/resources-and-energy-quarterly-december-2025">December</a>')
-        self.assertEqual(pages.latest_req_url(html, self.REQ),
-                         "https://www.industry.gov.au/publications/resources-and-energy-quarterly-september-2026")
+    def test_req_editions_newest_first_across_the_year_end(self):
+        self.assertEqual(pages.req_editions(self.REQ, dt.date(2027, 2, 10), quarters=3), [
+            self.REQ + "-december-2026", self.REQ + "-september-2026", self.REQ + "-june-2026"])
+        self.assertEqual(pages.req_editions(self.REQ, dt.date(2026, 12, 18), quarters=1), [self.REQ + "-december-2026"])
 
     def test_req_overview_stops_at_the_next_heading(self):
         html = ('<h1>Resources and Energy Quarterly September 2026</h1><main><time datetime="2026-09-29">29 Sep</time>'
