@@ -159,15 +159,16 @@ def _rba_icp_release(src: Source, get: Get, f: Fetched) -> object:
 
 def _oce_req(src: Source, get: Get, f: Fetched) -> object:
     """The newest Resources and Energy Quarterly edition that has been published, and its overview."""
+    seen = []
     for url in pages.req_editions(src.url, dt.datetime.now(dt.timezone.utc).date()):
         try:
-            html = _text(f.get(get, url))
-        except OSError:  # not yet published
+            edition = pages.req_overview(_text(f.get(get, url)))
+        except (OSError, ValueError) as err:  # not yet published
+            seen.append(f"{url.rsplit('-', 2)[-2]} {url.rsplit('-', 1)[-1]}: {err}")
             continue
-        edition = pages.req_overview(html)
         edition["url"] = url
         return edition
-    raise ValueError("no Resources and Energy Quarterly edition found in the past five quarters")
+    raise ValueError("no Resources and Energy Quarterly edition found in the past five quarters: " + "; ".join(seen))
 
 
 def _rba_board_schedule(src: Source, get: Get, f: Fetched) -> object:
