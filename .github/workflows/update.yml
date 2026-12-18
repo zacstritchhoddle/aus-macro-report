@@ -30,11 +30,22 @@ jobs:
 
       - run: pip install -r requirements.txt
 
-      # Each source is read once. Sources that fail keep their last good data, and the run is marked failed at the end.
+      # Each source is read once and checked against the shape it should have. Sources that fail keep their last
+      # good data, and the run is marked failed at the end.
       - name: Fetch every source
         id: fetch
         continue-on-error: true
-        run: python -m ausmacro.fetch --strict
+        run: python -m ausmacro.fetch --strict --raw raw
+
+      # The raw responses behind every source that changed, kept for 90 days, the longest GitHub allows.
+      - name: Keep the raw responses
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: raw-${{ github.run_id }}
+          path: raw/
+          if-no-files-found: ignore
+          retention-days: 90
 
       - name: Stop if nothing changed
         id: changes
