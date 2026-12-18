@@ -1,15 +1,14 @@
 """Plain-language sentences generated from the data.
 
-Each section of the report opens with what changed in the latest release: which way, by how much, and what that
-means, before the level and the longer view. Every number, period and judgement word is computed here from the
-series themselves, so the words change when the data do.
+Each section of the report opens with what changed in the latest release: which way and by how much, before the
+level and the longer view. Every number, period and judgement word is computed here from the series themselves,
+so the words change when the data do.
 """
 from __future__ import annotations
 
 import datetime as dt
 import re
 
-from . import meanings
 from .data import Series, freq, shift
 from .fmt import MONTH, MINUS
 
@@ -206,12 +205,6 @@ def standardised_change(s: Series) -> float:
     if not s.previous or typical == 0:
         return 0.0
     return s.diff(s.previous, s.latest) / typical
-
-
-def meaning(key: str, d: int, **kw) -> str:
-    """The plain-language meaning of a move, from the wording in meanings.py."""
-    text = meanings.MEANINGS.get(key, {}).get({1: "up", -1: "down", 0: "flat"}[d])
-    return text.format(**kw) if text else ""
 
 
 def sentence(*parts: str | None) -> str:
