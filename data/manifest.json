@@ -434,6 +434,123 @@
   "retrieved_at": "2026-12-18T05:42:00Z",
   "content_sha256": "38e6da3486d71d32b180b2b659bec019d4b063cd8523cc7465594ff09cb015e7"
  },
+ "rba_explainer_bop": {
+  "publisher": "RBA",
+  "title": "Explainer: The Balance of Payments",
+  "reads": [
+   {
+    "url": "https://www.rba.gov.au/education/resources/explainers/the-balance-of-payments.html",
+    "sha256": "9336819d8a22665988a057e763ea80fdd6e234755ead76dd4f9001362684bb4f",
+    "bytes": 46619
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:45:03Z",
+  "content_sha256": "dba0d21940ea32046e5e394b53984153091c6838dd0bb050c09003d814531c9a"
+ },
+ "rba_explainer_exchange_rate": {
+  "publisher": "RBA",
+  "title": "Explainer: Exchange Rates and the Australian Economy",
+  "reads": [
+   {
+    "url": "https://www.rba.gov.au/education/resources/explainers/exchange-rates-and-the-australian-economy.html",
+    "sha256": "483663aaa1a431a4f5ba9d922a0c608efa83fb2852aad95c96ae15b437c0445a",
+    "bytes": 37727
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:45:03Z",
+  "content_sha256": "476201c6dbfe7adb309580d4c1df1ebf8ff7f89877941313e3e6b356fdd3aefc"
+ },
+ "rba_explainer_full_employment": {
+  "publisher": "RBA",
+  "title": "Explainer: Full Employment",
+  "reads": [
+   {
+    "url": "https://www.rba.gov.au/education/resources/explainers/full-employment.html",
+    "sha256": "80e765313171070b6f06832a0f7f1a9198aa6b627295814888645dca8c4cbcb9",
+    "bytes": 40736
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:45:02Z",
+  "content_sha256": "1bf22fd8926ac74b0db98733d57439b56df45a6fee5c3936542372dc98007f4b"
+ },
+ "rba_explainer_growth": {
+  "publisher": "RBA",
+  "title": "Explainer: Economic Growth",
+  "reads": [
+   {
+    "url": "https://www.rba.gov.au/education/resources/explainers/economic-growth.html",
+    "sha256": "09be5ebc7720cb84dbb5211ef513d5ccbde94d9dde6028c4d49012fda4d38437",
+    "bytes": 43639
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:45:03Z",
+  "content_sha256": "b0f48490e5a8f6a9aac37149d49f83bdc3f8861c3fe9d46ede9a34fe75336935"
+ },
+ "rba_explainer_inflation": {
+  "publisher": "RBA",
+  "title": "Explainer: Inflation and its Measurement",
+  "reads": [
+   {
+    "url": "https://www.rba.gov.au/education/resources/explainers/inflation-and-its-measurement.html",
+    "sha256": "dbcae3fb4bc804f754ebd3c318e513f41949e547f6d95bb03128774fba653ab6",
+    "bytes": 43257
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:45:01Z",
+  "content_sha256": "8db4dcefd7ec4d3f63677744fffb0e95d6352b07fcf5bfd4cb8acf5550248c74"
+ },
+ "rba_explainer_inflation_target": {
+  "publisher": "RBA",
+  "title": "Explainer: Australia's Inflation Target",
+  "reads": [
+   {
+    "url": "https://www.rba.gov.au/education/resources/explainers/australias-inflation-target.html",
+    "sha256": "415ca4e5c8988aa278dcd11d044cdd9bfaf7326ff336e2f2f1a3238659199994",
+    "bytes": 42430
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:45:02Z",
+  "content_sha256": "30e1bc383115b53f499fd7dabb78c6eeb602fb780e6257479deaaacd5af3b7cc"
+ },
+ "rba_explainer_tot": {
+  "publisher": "RBA",
+  "title": "Explainer: Australia and the Global Economy, Terms of Trade",
+  "reads": [
+   {
+    "url": "https://www.rba.gov.au/education/resources/explainers/australia-and-the-global-economy.html",
+    "sha256": "157327cbbe3ab5a7ce4a41178b3393fb99b8676988ded910c6ce63dbc2670524",
+    "bytes": 38343
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:45:03Z",
+  "content_sha256": "d09be7256f0e455edbb85a3d51d63cc2d45ea08f9c2e4ebf53fccedf6d2de324"
+ },
+ "rba_explainer_transmission": {
+  "publisher": "RBA",
+  "title": "Explainer: The Transmission of Monetary Policy",
+  "reads": [
+   {
+    "url": "https://www.rba.gov.au/education/resources/explainers/the-transmission-of-monetary-policy.html",
+    "sha256": "283825136aff936d53924542015aa99908ea48d06bafe36b8cc6fbef321404aa",
+    "bytes": 36372
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:45:04Z",
+  "content_sha256": "ef0376ca544347b92cd29c6d204154d546acb7cbf9cdcbee25b5e082695e2a3e"
+ },
+ "rba_explainer_unemployment": {
+  "publisher": "RBA",
+  "title": "Explainer: Unemployment: Its Measurement and Types",
+  "reads": [
+   {
+    "url": "https://www.rba.gov.au/education/resources/explainers/unemployment-its-measurement-and-types.html",
+    "sha256": "89b457f49c6527373f3b30d7c7950584eba00fa58cf4852ba659f14d32749f5e",
+    "bytes": 39457
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:45:02Z",
+  "content_sha256": "4866fa500fb93aca37fb93fb63c2d91f5dfd7b00165b97c87b93093d767891d2"
+ },
  "rba_glossary": {
   "publisher": "RBA",
   "title": "Glossary",
