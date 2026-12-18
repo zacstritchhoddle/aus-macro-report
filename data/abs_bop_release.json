@@ -1,0 +1,94 @@
+{
+ "commentary": [
+  {
+   "heading": "International accounts overview",
+   "section": "International accounts overview",
+   "text": "The current account balance (seasonally adjusted, current price) for September quarter 2026 was a deficit of $37.7b. This was an increase in the deficit of $4.9b, from the revised June quarter 2026 current account deficit of $32.8b."
+  },
+  {
+   "heading": "International accounts overview",
+   "section": "International accounts overview",
+   "text": "Australia's net international investment liability position was $640.0b at 30 September 2026, a decrease of $22.7b on the revised June quarter 2026 position of $662.8b."
+  },
+  {
+   "heading": "Current Account",
+   "section": "Current Account",
+   "text": "Australia's seasonally adjusted terms of trade on net goods and services for the September quarter 2026 rose 2.3% to 101.4. The quarterly rise in the terms of trade reflects a 1.2% fall in the goods and services debits IPD, and a 1.1% rise in the goods and services credits IPD."
+  },
+  {
+   "heading": "Current Account",
+   "section": "Current Account",
+   "text": "Differences between the IPD and International Trade Price Indexes can arise due to a number of methodological factors, including differences in pricing points, timing, coverage and weights."
+  },
+  {
+   "heading": "Balance on goods and services",
+   "section": "Current Account",
+   "text": "In seasonally adjusted chain volume terms, the balance on goods and services was a deficit of $14,842m, a decline of $6,211m on the revised June quarter 2026 deficit of $8,631m."
+  },
+  {
+   "heading": "Exports of goods (credits)",
+   "section": "Current Account",
+   "text": "In seasonally adjusted current price terms, goods credits rose $2,314m (1.7%) to $140,649m, with volumes up 0.6% and prices up 1.0%."
+  },
+  {
+   "heading": "Imports of goods (debits)",
+   "section": "Current Account",
+   "text": "In seasonally adjusted current price terms, goods debits rose $914m (0.7%) to $137,539m, with volumes up 2.7% while prices fell 2.0%."
+  },
+  {
+   "heading": "Services",
+   "section": "Current Account",
+   "text": "In seasonally adjusted current price terms, services credits fell $337m (0.9%) to $35,461m, with volumes down 2.2% and prices up 1.3%."
+  },
+  {
+   "heading": "Current Account",
+   "section": "Current Account",
+   "text": "In seasonally adjusted current price terms, services debits rose $3,467m (7.2%) to $51,455m, with volumes up 5.9% and prices up 1.3%."
+  },
+  {
+   "heading": "Income",
+   "section": "Current Account",
+   "text": "Net primary income deficit increased by $2,829m to $24,675m in the September quarter 2026."
+  },
+  {
+   "heading": "Primary income credits",
+   "section": "Current Account",
+   "text": "Primary income credits, in seasonally adjusted, current price terms rose $639m (2.0%). The key components contributing to the increase were:"
+  },
+  {
+   "heading": "Primary income debits",
+   "section": "Current Account",
+   "text": "Primary income debits, in seasonally adjusted, current price terms rose $3,468m (6.5%). The key components contributing to the increase were:"
+  },
+  {
+   "heading": "Secondary income",
+   "section": "Current Account",
+   "text": "In current price seasonally adjusted terms, the net secondary income deficit narrowed to $169m from a revised $503m deficit in the June quarter 2026."
+  },
+  {
+   "heading": "Capital and Financial Account",
+   "section": "Capital and Financial Account",
+   "text": "The capital and financial account recorded a surplus of $38.3b during the September 2026 quarter, driven by the financial account surplus of $38.5b."
+  },
+  {
+   "heading": "International Investment Position",
+   "section": "International Investment Position",
+   "text": "Australia's net IIP liability position was $640.0b in September 2026, a decrease of $22.7b on the revised 30 June 2026 figure of $662.8b. Australia's net foreign equity asset position increased $67.0b to $897.1b at 30 September 2026 and Australia's net foreign debt liability position increased $44.2b to $1,537.1b."
+  }
+ ],
+ "frequency": "quarterly",
+ "key_statistics": [
+  "The current account balance, seasonally adjusted, fell $4.9b to a deficit of $37.7b.",
+  "The capital and financial account surplus was $38.3b, an increase of $17.7b on the June quarter 2026 surplus.",
+  "The net international investment liability position was $640.0b at 30 September 2026."
+ ],
+ "methodology_url": "https://www.abs.gov.au/methodologies/balance-payments-and-international-investment-position-australia-methodology/sep-2026",
+ "next_release_date": "2027-03-02",
+ "next_release_title": "Balance of Payments and International Investment Position, Australia, December 2026",
+ "period": "2026-Q3",
+ "reference_period": "September quarter 2026",
+ "reference_period_text": "September 2026",
+ "release_date": "2026-12-01",
+ "title": "Balance of Payments and International Investment Position, Australia",
+ "url": "https://www.abs.gov.au/statistics/economy/international-trade/balance-payments-and-international-investment-position-australia/latest-release"
+}

@@ -1,0 +1,210 @@
+[
+ {
+  "date": "2026-12-17",
+  "frequency": null,
+  "href": "/statistics/tables/xls/a04hist.xlsx",
+  "table": "this_week",
+  "time": "11.30 am",
+  "title": "Foreign Exchange Transactions and Holdings of Official Reserve Assets - A4"
+ },
+ {
+  "date": "2026-12-18",
+  "frequency": "Monthly",
+  "href": "/statistics/frequency/commodity-prices/",
+  "table": "expected",
+  "time": "4.30 pm",
+  "title": "Index of Commodity Prices"
+ },
+ {
+  "date": "2026-12-18",
+  "frequency": null,
+  "href": "/statistics/tables/xls/a01.xlsx",
+  "table": "this_week",
+  "time": "4.30 pm",
+  "title": "RBA Balance Sheet - A1"
+ },
+ {
+  "date": "2026-12-18",
+  "frequency": null,
+  "href": "/statistics/balance-sheet/",
+  "table": "this_week",
+  "time": "4.30 pm",
+  "title": "Reserve Bank of Australia Balance Sheet"
+ },
+ {
+  "date": "2026-12-21",
+  "frequency": "Monthly",
+  "href": "/statistics/frequency/fin-agg/",
+  "table": "expected",
+  "time": "11.30 am",
+  "title": "Financial Aggregates"
+ },
+ {
+  "date": "2026-12-22",
+  "frequency": "Variable",
+  "href": "/monetary-policy/rba-board-minutes/",
+  "table": "expected",
+  "time": "11.30 am",
+  "title": "Minutes of Monetary Policy Meeting"
+ },
+ {
+  "date": "2026-12-31",
+  "frequency": "Monthly",
+  "href": "/statistics/xls/imf-monthly-survey-current.xlsx",
+  "table": "expected",
+  "time": "4.30 pm",
+  "title": "International Reserves & Foreign Currency Liquidity"
+ },
+ {
+  "date": "2027-01-05",
+  "frequency": "Yearly",
+  "href": "/statistics/frequency/weights-twi.html",
+  "table": "expected",
+  "time": "After 4.30 pm",
+  "title": "Weights for the TWI"
+ },
+ {
+  "date": "2027-01-07",
+  "frequency": "Monthly",
+  "href": "/statistics/frequency/reserve-assets.html",
+  "table": "expected",
+  "time": "4.30 pm",
+  "title": "Official Reserve Assets"
+ },
+ {
+  "date": "2027-01-12",
+  "frequency": "Monthly",
+  "href": "/statistics/frequency/retail-payments",
+  "table": "expected",
+  "time": "11.30 am",
+  "title": "Retail Payments"
+ },
+ {
+  "date": "2027-01-29",
+  "frequency": "Monthly",
+  "href": "/statistics/frequency/fin-agg/",
+  "table": "expected",
+  "time": "11.30 am",
+  "title": "Financial Aggregates"
+ },
+ {
+  "date": "2027-01-29",
+  "frequency": "Monthly",
+  "href": "/statistics/xls/imf-monthly-survey-current.xlsx",
+  "table": "expected",
+  "time": "4.30 pm",
+  "title": "International Reserves & Foreign Currency Liquidity"
+ },
+ {
+  "date": "2027-02-01",
+  "frequency": "Monthly",
+  "href": "/statistics/frequency/commodity-prices/",
+  "table": "expected",
+  "time": "4.30 pm",
+  "title": "Index of Commodity Prices"
+ },
+ {
+  "date": "2027-02-05",
+  "frequency": "Monthly",
+  "href": "/statistics/frequency/reserve-assets.html",
+  "table": "expected",
+  "time": "4.30 pm",
+  "title": "Official Reserve Assets"
+ },
+ {
+  "date": "2027-02-08",
+  "frequency": "Monthly",
+  "href": "/statistics/frequency/retail-payments",
+  "table": "expected",
+  "time": "11.30 am",
+  "title": "Retail Payments"
+ },
+ {
+  "date": "2027-02-10",
+  "frequency": "Variable",
+  "href": "/chart-pack/",
+  "table": "expected",
+  "time": "11.30 am",
+  "title": "Chart Pack"
+ },
+ {
+  "date": "2027-02-23",
+  "frequency": "Variable",
+  "href": "/monetary-policy/rba-board-minutes/",
+  "table": "expected",
+  "time": "11.30 am",
+  "title": "Minutes of Monetary Policy Meeting"
+ },
+ {
+  "date": "2027-02-26",
+  "frequency": "Monthly",
+  "href": "/statistics/frequency/fin-agg/",
+  "table": "expected",
+  "time": "11.30 am",
+  "title": "Financial Aggregates"
+ },
+ {
+  "date": "2027-02-26",
+  "frequency": "Monthly",
+  "href": "/statistics/xls/imf-monthly-survey-current.xlsx",
+  "table": "expected",
+  "time": "4.30 pm",
+  "title": "International Reserves & Foreign Currency Liquidity"
+ },
+ {
+  "date": "2027-03-01",
+  "frequency": "Monthly",
+  "href": "/statistics/frequency/commodity-prices/",
+  "table": "expected",
+  "time": "4.30 pm",
+  "title": "Index of Commodity Prices"
+ },
+ {
+  "date": "2027-03-05",
+  "frequency": "Monthly",
+  "href": "/statistics/frequency/reserve-assets.html",
+  "table": "expected",
+  "time": "4.30 pm",
+  "title": "Official Reserve Assets"
+ },
+ {
+  "date": "2027-03-08",
+  "frequency": "Monthly",
+  "href": "/statistics/frequency/retail-payments",
+  "table": "expected",
+  "time": "11.30 am",
+  "title": "Retail Payments"
+ },
+ {
+  "date": "2027-03-24",
+  "frequency": "Variable",
+  "href": "/chart-pack/",
+  "table": "expected",
+  "time": "11.30 am",
+  "title": "Chart Pack"
+ },
+ {
+  "date": "2027-03-25",
+  "frequency": "Half-yearly",
+  "href": "/publications/fsr/",
+  "table": "expected",
+  "time": "11.30 am",
+  "title": "Financial Stability Review"
+ },
+ {
+  "date": "2027-03-31",
+  "frequency": "Monthly",
+  "href": "/statistics/frequency/fin-agg/",
+  "table": "expected",
+  "time": "11.30 am",
+  "title": "Financial Aggregates"
+ },
+ {
+  "date": "2027-03-31",
+  "frequency": "Monthly",
+  "href": "/statistics/xls/imf-monthly-survey-current.xlsx",
+  "table": "expected",
+  "time": "4.30 pm",
+  "title": "International Reserves & Foreign Currency Liquidity"
+ }
+]

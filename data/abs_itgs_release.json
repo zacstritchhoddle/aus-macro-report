@@ -1,0 +1,54 @@
+{
+ "commentary": [
+  {
+   "heading": "Goods credits",
+   "section": "Goods credits",
+   "text": "Rural goods rose $348m (5.4%), driven by Cereal grains and cereal preparations, up $244m (20.6%)."
+  },
+  {
+   "heading": "Goods credits",
+   "section": "Goods credits",
+   "text": "Non-rural goods fell $311m (0.9%), driven by Metal ores and minerals, down $504m (3.7%)."
+  },
+  {
+   "heading": "Goods debits",
+   "section": "Goods debits",
+   "text": "Consumption goods rose $423m (3.4%), driven by Non-industrial transport equipment, up $197m (5.8%)."
+  },
+  {
+   "heading": "Goods debits",
+   "section": "Goods debits",
+   "text": "Capital goods fell $931m (7.2%), driven by ADP equipment, down $1,197m (27.0%)."
+  },
+  {
+   "heading": "Goods debits",
+   "section": "Goods debits",
+   "text": "Intermediate and other merchandise goods rose $1,766m (9.7%), driven by Fuels and lubricants, up $1,882m (30.8%)."
+  },
+  {
+   "heading": "Selected commodities",
+   "section": "Selected commodities",
+   "text": "Percentage movements of selected commodities by quantities and unit value. Commodities are selected from the Harmonized System Classification [1]. See footnotes and International Merchandise Trade, Australia: Concepts, Sources and Methods, 2018 | Australian Bureau of Statistics for further details."
+  },
+  {
+   "heading": "Selected commodities",
+   "section": "Selected commodities",
+   "text": "On an international merchandise trade basis, in original terms, the largest movements by country between the previous month and current month for the following selected commodities were:"
+  }
+ ],
+ "frequency": "monthly",
+ "key_statistics": [
+  "The seasonally adjusted balance on goods decreased $1,237m in October.",
+  "Goods credits (exports) decreased $435m (0.9%), driven by Metal ores and minerals.",
+  "Goods debits (imports) increased $802m (1.8%), driven by Fuels and lubricants."
+ ],
+ "methodology_url": "https://www.abs.gov.au/methodologies/international-trade-goods-methodology/oct-2026",
+ "next_release_date": "2027-01-11",
+ "next_release_title": "International Trade in Goods, November 2026",
+ "period": "2026-10",
+ "reference_period": "October 2026",
+ "reference_period_text": "October 2026",
+ "release_date": "2026-12-03",
+ "title": "International Trade in Goods",
+ "url": "https://www.abs.gov.au/statistics/economy/international-trade/international-trade-goods/latest-release"
+}

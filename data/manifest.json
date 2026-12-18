@@ -1,0 +1,613 @@
+{
+ "abs_bop_glossary": {
+  "publisher": "ABS",
+  "title": "Balance of Payments and International Investment Position, Australia methodology, Glossary",
+  "reads": [
+   {
+    "url": "https://www.abs.gov.au/statistics/economy/international-trade/balance-payments-and-international-investment-position-australia/latest-release",
+    "sha256": "facfcd4db7ea84216ba6431a1e65d6e347be95f2388c4ef45c9c852f9d1eb9a1",
+    "bytes": 444259
+   },
+   {
+    "url": "https://www.abs.gov.au/methodologies/balance-payments-and-international-investment-position-australia-methodology/sep-2026",
+    "sha256": "14347430cf665cf5f25cb6457a12fa246c81aa9ead1a84ede267a2628d067630",
+    "bytes": 251786
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:56Z",
+  "content_sha256": "dc480f257e93404be94ee7d82ee4a17663caa02e224c3f404db4fd8aa6970f18"
+ },
+ "abs_bop_release": {
+  "publisher": "ABS",
+  "title": "Balance of Payments and International Investment Position, Australia",
+  "reads": [
+   {
+    "url": "https://www.abs.gov.au/statistics/economy/international-trade/balance-payments-and-international-investment-position-australia/latest-release",
+    "sha256": "facfcd4db7ea84216ba6431a1e65d6e347be95f2388c4ef45c9c852f9d1eb9a1",
+    "bytes": 444259
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:25Z",
+  "content_sha256": "f5aa5178e9b78ef88784324f9dfae52c940ea44127e3c11595d675fdccd68429"
+ },
+ "abs_bop_table4": {
+  "publisher": "ABS",
+  "title": "Balance of Payments, Table 4, current account, seasonally adjusted",
+  "reads": [
+   {
+    "url": "https://www.abs.gov.au/statistics/economy/international-trade/balance-payments-and-international-investment-position-australia/latest-release",
+    "sha256": "facfcd4db7ea84216ba6431a1e65d6e347be95f2388c4ef45c9c852f9d1eb9a1",
+    "bytes": 444259
+   },
+   {
+    "url": "https://www.abs.gov.au/statistics/economy/international-trade/balance-payments-and-international-investment-position-australia/sep-2026/530204.xlsx",
+    "sha256": "f6231f4ae757818841b39a0698a9288e432098aa47a7ba958d13a140734e3b16",
+    "bytes": 166616
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:26Z",
+  "content_sha256": "a74e6b27807e5356ab59bab55d210cde8a822921f06b03d324969e1af93ef1fa"
+ },
+ "abs_business_investment": {
+  "publisher": "ABS",
+  "title": "National Accounts, private business investment, chain volume measures, seasonally adjusted",
+  "reads": [
+   {
+    "url": "https://data.api.abs.gov.au/rest/data/ABS,ANA_EXP/VCH.GFC_PBI.PSS.20.AUS.Q?startPeriod=2021-Q1",
+    "sha256": "7c4cb89594659d7d849d28754714749fb99ea9dd33344dd17735551d89320a7e",
+    "bytes": 5773
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:22Z",
+  "content_sha256": "adff5c9a33fc8dd9abd742c5b8072e9ebb69779e13061c2cc88b5ecabc023d7b"
+ },
+ "abs_calendar": {
+  "publisher": "ABS",
+  "title": "ABS release calendar, future releases",
+  "reads": [
+   {
+    "url": "https://www.abs.gov.au/release-calendar/future-releases",
+    "sha256": "bab67fec6f372057a818d9a5dea96c3b4b722602359da28c3a93ffcf3d89550f",
+    "bytes": 86337
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:27Z",
+  "content_sha256": "6dbda89a197b2e319432a773911e48301b9f182f0cf98a6cb7ca5caed6ef82d0"
+ },
+ "abs_cpi_analytical": {
+  "publisher": "ABS",
+  "title": "Consumer Price Index, Australia methodology, Analytical series",
+  "reads": [
+   {
+    "url": "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/consumer-price-index-australia/latest-release",
+    "sha256": "3282ac7a6a04d9769c62ed019056671d552ea87095fa916fefa55f370d546406",
+    "bytes": 415299
+   },
+   {
+    "url": "https://www.abs.gov.au/methodologies/consumer-price-index-australia-methodology/oct-2026",
+    "sha256": "ecfb1672bd8d65f2e25bc4dcd3bde50ce0821ea924e6e953216e724c5af52fdb",
+    "bytes": 145674
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:53Z",
+  "content_sha256": "6ba06804c039aac2d298beee3f2620db5595d186994d0c575d3a9bb7f99bb2e4"
+ },
+ "abs_cpi_glossary": {
+  "publisher": "ABS",
+  "title": "Consumer Price Index: Concepts, Sources and Methods, Glossary",
+  "reads": [
+   {
+    "url": "https://www.abs.gov.au/statistics/detailed-methodology-information/concepts-sources-methods/consumer-price-index-concepts-sources-and-methods",
+    "sha256": "dc4d128051375290474255bf5bc9bd6427be0e4026db0cec2c1d89e6accb9bcd",
+    "bytes": 81395
+   },
+   {
+    "url": "https://www.abs.gov.au/statistics/detailed-methodology-information/concepts-sources-methods/consumer-price-index-concepts-sources-and-methods/2025/glossary",
+    "sha256": "0d940dffc87e1bb5375553e52c85aff3338a8abda4da21a2d90235eaf6b949c7",
+    "bytes": 149607
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:53Z",
+  "content_sha256": "85837e1037384a28c4466a36fe34effc8e8ba5427ed3c402996dff56495959af"
+ },
+ "abs_cpi_monthly": {
+  "publisher": "ABS",
+  "title": "Consumer Price Index, monthly, annual change: all groups, goods, services, excluding volatile items, automotive fuel, electricity, Australia and capital cities",
+  "reads": [
+   {
+    "url": "https://data.api.abs.gov.au/rest/data/ABS,CPI/3.10001+104101+104104+104122+40081+40055.10.50+1+2+3+4+5+6+7+8.M?startPeriod=2024-01",
+    "sha256": "949f3e5641eb8fa29a16c0c162c573959483cd114ba349abac8b8465804e64a3",
+    "bytes": 221149
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:20Z",
+  "content_sha256": "113bddaa008e41ec529f3f5477653e366b823ff399569f3dde95979fa030cbd3"
+ },
+ "abs_cpi_monthly_sa": {
+  "publisher": "ABS",
+  "title": "Consumer Price Index, monthly, annual change, seasonally adjusted: trimmed mean and weighted median",
+  "reads": [
+   {
+    "url": "https://data.api.abs.gov.au/rest/data/ABS,CPI/3.999902+999903.20.50.M?startPeriod=2024-01",
+    "sha256": "519e6930e4e87d7b7672a19af8797f283b573b6676f098c4ac555c10ae70d5e8",
+    "bytes": 7050
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:20Z",
+  "content_sha256": "19ad8aad096734983f2841710a9ca24dedbe7d4c43ab4fe0cb6dc276864bd4c4"
+ },
+ "abs_cpi_quarterly": {
+  "publisher": "ABS",
+  "title": "Consumer Price Index, quarterly, annual change, seasonally adjusted: all groups, trimmed mean, weighted median",
+  "reads": [
+   {
+    "url": "https://data.api.abs.gov.au/rest/data/ABS,CPI_Q/3.999901+999902+999903.20.50.Q?startPeriod=2019-Q1",
+    "sha256": "9f59072c4c0a8d9afb9dc7b77db6c2c0b35073e7c2d9029b0a8084a24cf9d320",
+    "bytes": 21519
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:21Z",
+  "content_sha256": "3fc1455e9262b649cd8b78a834df16dd722e40f14a135e32cecffe9fbf2b417b"
+ },
+ "abs_cpi_release": {
+  "publisher": "ABS",
+  "title": "Consumer Price Index, Australia",
+  "reads": [
+   {
+    "url": "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/consumer-price-index-australia/latest-release",
+    "sha256": "3282ac7a6a04d9769c62ed019056671d552ea87095fa916fefa55f370d546406",
+    "bytes": 415299
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:23Z",
+  "content_sha256": "03fe269b9bfa02ecfefa8bfe011fc74fdf18f17bf4930deef1d7bbee918385ee"
+ },
+ "abs_current_account": {
+  "publisher": "ABS",
+  "title": "Balance of Payments, balance on current account, seasonally adjusted, current prices",
+  "reads": [
+   {
+    "url": "https://data.api.abs.gov.au/rest/data/ABS,BOP/1.100.20.Q?startPeriod=2023-Q1",
+    "sha256": "bbd7b683f15a565002ee4a3c24befb1e3c980181d23edbcc1a25eaa23fd44afc",
+    "bytes": 2417
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:23Z",
+  "content_sha256": "6ac6035ddfd98f8d5e1bc9aac25afd631862578751e786ee02f1070b029992ff"
+ },
+ "abs_goods_trade": {
+  "publisher": "ABS",
+  "title": "International Trade in Goods, balance on goods, seasonally adjusted, current prices",
+  "reads": [
+   {
+    "url": "https://data.api.abs.gov.au/rest/data/ABS,ITGS/M1.170.20.AUS.M?startPeriod=2024-01",
+    "sha256": "fb1447ae39d30242f84b7c2beb22f56fe45ec2064a45d18ff3b157fc94c9a890",
+    "bytes": 5667
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:23Z",
+  "content_sha256": "e03e1d4e45163faa9319b60b9adb9f2e072026c8249f41301d10bdbb3edeb558"
+ },
+ "abs_housing_lending": {
+  "publisher": "ABS",
+  "title": "Lending Indicators, new loan commitments for dwellings, value, seasonally adjusted: total, owner occupier, investor",
+  "reads": [
+   {
+    "url": "https://data.api.abs.gov.au/rest/data/ABS,LEND_HOUSING/FIN_VAL.NEWCOMMITS.DV8368.TOTDWELL.TOT.TOT+DV5167+DV5168.20.AUS.Q?startPeriod=2022-Q1",
+    "sha256": "6fa1a283d9a835d98958bcafae665930656e3b15a29c567bb05ac71bc44c1639",
+    "bytes": 18732
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:22Z",
+  "content_sha256": "96c29353bff36ee7c0a421fdfd04476cf97e8f81bf48fe2e903cf4a1b1aa40d1"
+ },
+ "abs_itgs_release": {
+  "publisher": "ABS",
+  "title": "International Trade in Goods",
+  "reads": [
+   {
+    "url": "https://www.abs.gov.au/statistics/economy/international-trade/international-trade-goods/latest-release",
+    "sha256": "b669232431ac8911472465acc3b0015de6b2fed723ddbb1f2d8a181610185a4c",
+    "bytes": 412268
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:25Z",
+  "content_sha256": "8cddfaa413416a689fe6a6097d3a37a6463787db334bde29395c11b9a399921e"
+ },
+ "abs_labour_force": {
+  "publisher": "ABS",
+  "title": "Labour Force, seasonally adjusted: employed, unemployed, participation, unemployment, employment to population, underemployment and underutilisation rates",
+  "reads": [
+   {
+    "url": "https://data.api.abs.gov.au/rest/data/ABS,LF/M3+M6+M12+M13+M16.3.1599.20.AUS.M?startPeriod=2023-01",
+    "sha256": "7f6862447075173989b90608b837a36c47d99e8869dfcbb6113d896707516c66",
+    "bytes": 40721
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:21Z",
+  "content_sha256": "064fe6d0ae3163638e3d43563aad65ac30e24b7a718ca13d187932194141b4ca"
+ },
+ "abs_labour_force_trend": {
+  "publisher": "ABS",
+  "title": "Labour Force, trend: unemployment rate",
+  "reads": [
+   {
+    "url": "https://data.api.abs.gov.au/rest/data/ABS,LF/M13.3.1599.30.AUS.M?startPeriod=2023-01",
+    "sha256": "7197e5bf62af074686e8780d6eb8c7d2bde43e9f78078d7211b20337eafc1108",
+    "bytes": 7458
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:21Z",
+  "content_sha256": "2bfa6c00c32bf3e84caba783544898df30c26b1ca7b60c8e9498a39eb0ffbb8a"
+ },
+ "abs_lending_glossary": {
+  "publisher": "ABS",
+  "title": "Lending Indicators methodology, Glossary",
+  "reads": [
+   {
+    "url": "https://www.abs.gov.au/statistics/economy/finance/lending-indicators/latest-release",
+    "sha256": "58294e018d10112c41c721806fe1b022b56929b373514d213e53608839276603",
+    "bytes": 477439
+   },
+   {
+    "url": "https://www.abs.gov.au/methodologies/lending-indicators-methodology/sep-quarter-2026",
+    "sha256": "be327ac3b1fa3c3969ca202cfe8962b1a9039728f4022852d47cd8fc3cf49676",
+    "bytes": 142599
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:56Z",
+  "content_sha256": "95cbe50b7ab9532488069a36cd35a969f414b38ff17f1395b2f53567275e19e5"
+ },
+ "abs_lending_release": {
+  "publisher": "ABS",
+  "title": "Lending Indicators",
+  "reads": [
+   {
+    "url": "https://www.abs.gov.au/statistics/economy/finance/lending-indicators/latest-release",
+    "sha256": "58294e018d10112c41c721806fe1b022b56929b373514d213e53608839276603",
+    "bytes": 477439
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:25Z",
+  "content_sha256": "6b2194d2b1d2b53630594894368ed62f6e3628e6d0872c75962123dc914f99fc"
+ },
+ "abs_lf_glossary": {
+  "publisher": "ABS",
+  "title": "Labour Force, Australia methodology, Glossary",
+  "reads": [
+   {
+    "url": "https://www.abs.gov.au/statistics/labour/employment-and-unemployment/labour-force-australia/latest-release",
+    "sha256": "d93d315bafe465cefb4fee55e9bcdb4d010fc03391aa8707ce2c744690b6e425",
+    "bytes": 576894
+   },
+   {
+    "url": "https://www.abs.gov.au/methodologies/labour-force-australia-methodology/nov-2026",
+    "sha256": "40dcadc88af6c50bdbcf9b9c773350b5779504cb8f108c23581966d9b1af7b4f",
+    "bytes": 257827
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:54Z",
+  "content_sha256": "62add016802f94a38792077802ffe0713feb19a3c82722f1a413bf52137919ff"
+ },
+ "abs_lf_methodology": {
+  "publisher": "ABS",
+  "title": "Labour Force, Australia methodology, confidence intervals for monthly movements",
+  "reads": [
+   {
+    "url": "https://www.abs.gov.au/statistics/labour/employment-and-unemployment/labour-force-australia/latest-release",
+    "sha256": "d93d315bafe465cefb4fee55e9bcdb4d010fc03391aa8707ce2c744690b6e425",
+    "bytes": 576894
+   },
+   {
+    "url": "https://www.abs.gov.au/methodologies/labour-force-australia-methodology/nov-2026",
+    "sha256": "40dcadc88af6c50bdbcf9b9c773350b5779504cb8f108c23581966d9b1af7b4f",
+    "bytes": 257827
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:27Z",
+  "content_sha256": "4fb3808da154d7ae507eda07c3e2767d00f244501617481f7f6cdb19c7e47dd8"
+ },
+ "abs_lf_release": {
+  "publisher": "ABS",
+  "title": "Labour Force, Australia",
+  "reads": [
+   {
+    "url": "https://www.abs.gov.au/statistics/labour/employment-and-unemployment/labour-force-australia/latest-release",
+    "sha256": "bbe8767db9db4d1c515aa1814a093eee4d97705a5b744e9134384a344c68c77b",
+    "bytes": 576894
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:24Z",
+  "content_sha256": "ebb6a1dfdc98038fb2000842254354eeb70eedbde4309e54507ed4b273855d3e"
+ },
+ "abs_na_glossary": {
+  "publisher": "ABS",
+  "title": "Australian National Accounts: National Income, Expenditure and Product methodology, Glossary",
+  "reads": [
+   {
+    "url": "https://www.abs.gov.au/statistics/economy/national-accounts/australian-national-accounts-national-income-expenditure-and-product/latest-release",
+    "sha256": "1d0982ebab44da5bd396b9bfdf47ea4ca6ce67c53b3a44f60d22cb00e056b87e",
+    "bytes": 550931
+   },
+   {
+    "url": "https://www.abs.gov.au/methodologies/australian-national-accounts-national-income-expenditure-and-product-methodology/sep-2026",
+    "sha256": "a7d3161861354f6396b3c901c05971ca8d05cb34c2245c27164b62230fe9d892",
+    "bytes": 205235
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:55Z",
+  "content_sha256": "8646224507b9e083c7c426bc0ae68a70411013ad79e02673a3029b7ba742c931"
+ },
+ "abs_na_release": {
+  "publisher": "ABS",
+  "title": "Australian National Accounts: National Income, Expenditure and Product",
+  "reads": [
+   {
+    "url": "https://www.abs.gov.au/statistics/economy/national-accounts/australian-national-accounts-national-income-expenditure-and-product/latest-release",
+    "sha256": "1d0982ebab44da5bd396b9bfdf47ea4ca6ce67c53b3a44f60d22cb00e056b87e",
+    "bytes": 550931
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:24Z",
+  "content_sha256": "ddaeb288efa8f226cf6ddc317047331e6f735b29ed8905a4e50cd3d0ddb77d78"
+ },
+ "abs_national_accounts": {
+  "publisher": "ABS",
+  "title": "National Accounts, seasonally adjusted: GDP, GDP per capita and real net national disposable income per capita (chain volume), household saving ratio, terms of trade and hours worked",
+  "reads": [
+   {
+    "url": "https://data.api.abs.gov.au/rest/data/ABS,ANA_AGG/M1+M5+M7.GPM+GPM_PCA+NNDI_PCA+HSR+TTR+GPM_HRW.20.AUS.Q?startPeriod=2021-Q1",
+    "sha256": "dee2c78278a03808da25d2bad038011f2156ec4d6587286d222cb49a308a9a38",
+    "bytes": 26646
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:22Z",
+  "content_sha256": "1e47e620118316fe32fc8c2439618e1fe41d73069542f7061bc9133dcb76a1c8"
+ },
+ "abs_wpi": {
+  "publisher": "ABS",
+  "title": "Wage Price Index, total hourly rates of pay excluding bonuses, private and public, all industries, seasonally adjusted, annual change",
+  "reads": [
+   {
+    "url": "https://data.api.abs.gov.au/rest/data/ABS,WPI/3.THRPEB.7.TOT.20.AUS.Q?startPeriod=2019-Q1",
+    "sha256": "e0e0e44fcb07bbb45222ff9609605269d5bae61cdca497fab6f4a74e49536603",
+    "bytes": 8193
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:22Z",
+  "content_sha256": "a89c02168abd55dd9afebfeee48cceefcfa48e5a5828e0e3efd68f4a27244435"
+ },
+ "abs_wpi_glossary": {
+  "publisher": "ABS",
+  "title": "Wage Price Index, Australia methodology, Glossary",
+  "reads": [
+   {
+    "url": "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/wage-price-index-australia/latest-release",
+    "sha256": "771fde93ce346019d2570f3d7e6074e0890b6aed9374a9b821a2c17dd0cc0ab5",
+    "bytes": 416398
+   },
+   {
+    "url": "https://www.abs.gov.au/methodologies/wage-price-index-australia-methodology/sep-2026",
+    "sha256": "0cbefdcd658f31e163b49772a90bf1e607fa655068919760a9d50a01308537d0",
+    "bytes": 184711
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:54Z",
+  "content_sha256": "fd9fe245dcdf2e6334149a2e8e3913c5f8c1bdf0f8cc92dd7ec59bf697b36c91"
+ },
+ "abs_wpi_release": {
+  "publisher": "ABS",
+  "title": "Wage Price Index, Australia",
+  "reads": [
+   {
+    "url": "https://www.abs.gov.au/statistics/economy/price-indexes-and-inflation/wage-price-index-australia/latest-release",
+    "sha256": "771fde93ce346019d2570f3d7e6074e0890b6aed9374a9b821a2c17dd0cc0ab5",
+    "bytes": 416398
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:24Z",
+  "content_sha256": "d5a69f8579a3bbbda72ec0e62333895532324a848827b9a14eb81b4a051f001c"
+ },
+ "bis_aud_usd": {
+  "publisher": "BIS",
+  "title": "Bank for International Settlements data API, Australian dollars per US dollar, monthly average (WS_XRU M.AU.AUD.A)",
+  "reads": [
+   {
+    "url": "https://stats.bis.org/api/v1/data/WS_XRU/M.AU.AUD.A?format=csv&startPeriod=2024-01",
+    "sha256": "4362cf5c6a2a7d9c872f81f91984af3703c2bea1e4eaa6ee329f9352e9988d9b",
+    "bytes": 5306
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:33Z",
+  "content_sha256": "d015572c943dabdc494d336870451734f38a644948523cd5a9b408ecb3f7092e"
+ },
+ "bis_policy_rate": {
+  "publisher": "BIS",
+  "title": "Bank for International Settlements data API, central bank policy rate, Australia, monthly, end of period (WS_CBPOL M.AU)",
+  "reads": [
+   {
+    "url": "https://stats.bis.org/api/v1/data/WS_CBPOL/M.AU?format=csv&startPeriod=2023-01",
+    "sha256": "906e1447da52e599797dbb93ab920377853dffda934d1e64bb6751776ebd8528",
+    "bytes": 32663
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:35Z",
+  "content_sha256": "a3d566aec5a8b95698d745592b49cd1c6728145357b78a1e3907ca9ed780dfca"
+ },
+ "rba_board_schedule": {
+  "publisher": "RBA",
+  "title": "Monetary Policy Board meeting schedules",
+  "reads": [
+   {
+    "url": "https://www.rba.gov.au/schedules-events/board-meeting-schedules.html",
+    "sha256": "8a45fd691f849a0bd2702e40419571bee97f0a253d95f5be97dd3c9b2de277bb",
+    "bytes": 25115
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:33Z",
+  "content_sha256": "aabf35a47a378aa332144b79a3ba669dccdac9a6b9cedd4ac1e8c906c13ed931"
+ },
+ "rba_cash_rate": {
+  "publisher": "RBA",
+  "title": "Cash Rate Target, table of decisions",
+  "reads": [
+   {
+    "url": "https://www.rba.gov.au/statistics/cash-rate/",
+    "sha256": "b811a67618199583aae13709c8600ca3e51b5b9cab556b530171c7cfa6558c74",
+    "bytes": 145373
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:30Z",
+  "content_sha256": "d67ef3179b1d690dba34b016468576ae05bc73ac6223c4494bbe210094195e47"
+ },
+ "rba_credit": {
+  "publisher": "RBA",
+  "title": "Growth in Selected Financial Aggregates (Table D1): credit, 12-month ended growth",
+  "reads": [
+   {
+    "url": "https://www.rba.gov.au/statistics/tables/csv/d1-data.csv",
+    "sha256": "cc08f2b2de1b2d4dae47e63bbcbc60afc6fafadd10d47b13a0c7ffadf09bcc8d",
+    "bytes": 59538
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:28Z",
+  "content_sha256": "cb43455e490158431a183818d204d400212312b0e7e5d695b408e319059590ab"
+ },
+ "rba_exchange_rates": {
+  "publisher": "RBA",
+  "title": "Exchange Rates, daily (Table F11.1)",
+  "reads": [
+   {
+    "url": "https://www.rba.gov.au/statistics/tables/csv/f11.1-data.csv",
+    "sha256": "d70e992d30a4624ef8a032e1dffb45d7eb483ef5b437243cbed7c30b682b8bab",
+    "bytes": 148293
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:30Z",
+  "content_sha256": "bcf5b4f3c8471650247769cd01cba3cae9ecca38dde8632bcba42bea793501bf"
+ },
+ "rba_glossary": {
+  "publisher": "RBA",
+  "title": "Glossary",
+  "reads": [
+   {
+    "url": "https://www.rba.gov.au/glossary/",
+    "sha256": "051414c7a3c02d69f5dab583ddbc2adb4f57da7f2e5a357430b8a0c54b4c124d",
+    "bytes": 173084
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:52Z",
+  "content_sha256": "a47b982d5e84e21e6f684da113232503f9ef72d30b22ba387d7fd32438cce970"
+ },
+ "rba_housing_rates": {
+  "publisher": "RBA",
+  "title": "Housing Lending Rates (Table F6)",
+  "reads": [
+   {
+    "url": "https://www.rba.gov.au/statistics/tables/csv/f6-data.csv",
+    "sha256": "1b697e9a8fc303a46416db4c21a997dc1d07cc4bd63c3c9157ca4007435da019",
+    "bytes": 38160
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:28Z",
+  "content_sha256": "472310145d5a10dcfd382002056b0a44ef515b0fa6e1bc18a2058198c13f79d9"
+ },
+ "rba_schedules": {
+  "publisher": "RBA",
+  "title": "Schedules and Events",
+  "reads": [
+   {
+    "url": "https://www.rba.gov.au/schedules-events/",
+    "sha256": "bfa8e323c1508fdad3fa6260264abaf3bde1fa26eb871a7653410b0c24a20976",
+    "bytes": 27323
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:33Z",
+  "content_sha256": "5f842dd5ab38936e3fd7ec777063a31ac34ba9b4c25f2931755dbc1445e9d145"
+ },
+ "rba_smp": {
+  "publisher": "RBA",
+  "title": "Statement on Monetary Policy, Outlook, detailed forecast table",
+  "reads": [
+   {
+    "url": "https://www.rba.gov.au/rss/rss-cb-smp.xml",
+    "sha256": "e44fa38d9e1d66f79c39d6a0337414f006f09654ba6825be58c42df9d982f116",
+    "bytes": 2634
+   },
+   {
+    "url": "https://www.rba.gov.au/publications/smp/2026/nov/outlook.html",
+    "sha256": "2f0da633a8aba95c04b8e52f4fc1b6daf17b25a623a72c8bd1c26d36c4a948f2",
+    "bytes": 101247
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:32Z",
+  "content_sha256": "41b32d72bd599562533dde91281c04a019e76f3e19b2fd7beebe542448305cea"
+ },
+ "rba_smp_feed": {
+  "publisher": "RBA",
+  "title": "Statement on Monetary Policy RSS feed",
+  "reads": [
+   {
+    "url": "https://www.rba.gov.au/rss/rss-cb-smp.xml",
+    "sha256": "e44fa38d9e1d66f79c39d6a0337414f006f09654ba6825be58c42df9d982f116",
+    "bytes": 2634
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:31Z",
+  "content_sha256": "1e3cb5308bef14169e15f96b166b315694c50cd91f62a0b0bf8f6b241cee190e"
+ },
+ "rba_statement": {
+  "publisher": "RBA",
+  "title": "Statement by the Monetary Policy Board, latest decision",
+  "reads": [
+   {
+    "url": "https://www.rba.gov.au/statistics/cash-rate/",
+    "sha256": "b811a67618199583aae13709c8600ca3e51b5b9cab556b530171c7cfa6558c74",
+    "bytes": 145373
+   },
+   {
+    "url": "https://www.rba.gov.au/media-releases/2026/mr-26-33.html",
+    "sha256": "3806e5494722fe7f1878dd39127c93e95d8048df60320afe51cb0357828b2904",
+    "bytes": 27184
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:31Z",
+  "content_sha256": "35bb5c9a2aceb0206a4931a085f0324351b9d1e3fdcf51d608661a64d5405a47"
+ },
+ "treasury_budget": {
+  "publisher": "Treasury",
+  "title": "Budget Paper No. 1, Budget Strategy and Outlook, latest",
+  "reads": [
+   {
+    "url": "https://budget.gov.au/content/bp1/index.htm",
+    "sha256": "582ee89ea9cbc6f109ac4db770ce5099c9c846cef2192f89cb2f58f5b64c0668",
+    "bytes": 16596
+   },
+   {
+    "url": "https://budget.gov.au/content/bp1/download/bp1_2026-27.pdf",
+    "sha256": "866add61b185cc98e493714800b129e33079baccdd3d7bf107764c4001199bd0",
+    "bytes": 7336254
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:51Z",
+  "content_sha256": "38016d591197318bc0cc7fd8b4fcea9aadc780a5a5a9d554d025dee039f7c67d"
+ },
+ "treasury_myefo": {
+  "publisher": "Treasury",
+  "title": "Mid-Year Economic and Fiscal Outlook, latest",
+  "reads": [
+   {
+    "url": "https://budget.gov.au/content/myefo/index.htm",
+    "sha256": "f943f5821d0b5496c556fb34a998ba120468802d1d36e37e8b4aa3a539c6911f",
+    "bytes": 16226
+   },
+   {
+    "url": "https://budget.gov.au/content/myefo/download/01_Part_1.pdf",
+    "sha256": "9ccdd33df677d8c29be996dc42cbe506fcc121eace6db70237ea60ec6a27564c",
+    "bytes": 454945
+   }
+  ],
+  "retrieved_at": "2026-12-18T05:12:38Z",
+  "content_sha256": "cc1829e5f4f8a4a18f8fb34366987806e328c559dcf7e7190a3d29662ff8c13a"
+ }
+}

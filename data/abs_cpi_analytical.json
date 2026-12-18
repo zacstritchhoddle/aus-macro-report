@@ -1,0 +1,57 @@
+{
+ "entries": {
+  "all groups cpi excluding 'volatile items'": {
+   "definition": "All groups CPI excluding 'volatile items': Comprises the All groups CPI excluding Fruit and vegetables and Automotive fuel",
+   "term": "All groups CPI excluding 'volatile items'"
+  },
+  "all groups cpi excluding food and energy": {
+   "definition": "All groups CPI excluding food and energy: Comprises the All groups CPI excluding the Food and non-alcoholic beverages group (except restaurant meals); Electricity, gas and other household fuels; and Automotive fuel",
+   "term": "All groups CPI excluding food and energy"
+  },
+  "all groups cpi excluding housing and insurance and financial services": {
+   "definition": "All groups CPI excluding Housing and Insurance and financial services: Reflecting the changing composition of the CPI, from the September quarter 1989 to the June quarter 1998, comprises the All groups CPI excluding Housing, House contents insurance, Vehicle insurance and Consumer credit charges; from the September quarter 1998 to the June quarter 2000 comprises the All groups CPI excluding Housing, House insurance, House contents insurance and Vehicle insurance; from the September quarter 2000 to the June quarter 2005 comprises the All groups CPI excluding Housing and Insurance services; from the September quarter 2005 to the June quarter 2011 comprises the All groups CPI excluding Housing and Financial and insurance services; from the September 2011 comprises the All groups CPI excluding Housing and insurance and financial services",
+   "term": "All groups CPI excluding Housing and Insurance and financial services"
+  },
+  "all groups cpi excluding insurance and financial services": {
+   "definition": "All groups CPI excluding Insurance and financial services: reflecting the changing composition of the CPI, from the September quarter 1989 to the June quarter 1998, comprises the All groups CPI excluding House insurance, House contents insurance, Vehicle insurance and Mortgage interest charges and consumer credit charges; from the September quarter 1998 to the June quarter 2000 comprises the All groups CPI excluding House insurance, House contents insurance and Vehicle insurance; from the September quarter 2000 to the June quarter 2005 comprises the All groups CPI excluding Insurance services; from the September quarter 2005 to the June quarter 2011 comprises the All groups CPI excluding Financial and insurance services; from the September 2011 comprises the All groups CPI excluding Insurance and financial services",
+   "term": "All groups CPI excluding Insurance and financial services"
+  },
+  "all groups cpi, goods component": {
+   "definition": "Comprises the groups/sub-groups: Food and non-alcoholic beverages group (except restaurant meals); Alcohol and tobacco group; Clothing and footwear group (except cleaning, repair and hire of clothing and footwear); Furnishings, household equipment and services group (except Domestic and household services sub-group); Utilities sub-group; Audio, visual and computing equipment and services sub-group; Newspapers, books and stationery sub-group. Comprises the expenditure classes: New dwelling purchase by owner-occupiers; Pharmaceutical products; Motor vehicles; Automotive fuel; Spare parts and accessories for motor vehicles; Equipment for sports, camping and open-air recreation; Games, toys and hobbies; Pets and related products",
+   "term": "All groups CPI, goods component"
+  },
+  "all groups cpi, seasonally adjusted": {
+   "definition": "All groups CPI, seasonally adjusted: comprises all components included in the All groups CPI, seasonally adjusted where seasonality has been identified at the weighted average of eight capital cities level. Seasonal adjustment factors are calculated using the history of price changes up to the current month CPI and are revised each month. All 87 expenditure classes are assessed for seasonal patterns. Where no seasonal pattern is identified, a seasonal factor of one is used to seasonally adjust; A seasonally adjusted measure of All groups CPI is calculated by aggregating the seasonally adjusted expenditure classes",
+   "term": "All groups CPI, seasonally adjusted"
+  },
+  "all groups cpi, services component": {
+   "definition": "All groups CPI, services component: comprises all items not included in the 'All groups CPI, goods component'. A description of which series are goods or services is published in the Appendix of the December 2017 issue of Consumer Price Index, Australia",
+   "term": "All groups CPI, services component"
+  },
+  "international comparisons": {
+   "definition": "In analysing price movements in Australia, an important consideration is Australia's performance relative to other countries. However, a simple comparison of All groups (or headline) CPIs is often inappropriate because of the different measurement approaches used by countries for certain products, particularly Housing and Financial and insurance services. To provide a better basis for international comparisons, the 17th International Conference of Labour Statisticians adopted a resolution which called for countries to 'if possible, compile and provide for dissemination to the international community an index that excludes housing and financial services' in addition to the all-items index.",
+   "term": "International comparisons"
+  },
+  "international trade exposure series": {
+   "definition": "The International Trade Exposure series was reviewed and updated for the December quarter 2016. There were eight changes of classification outlined in the September quarter 2016 feature article 'Review of the Consumer Price Index International Trade Exposure Series': Breakfast cereals; Waters, soft drinks and juices; Gas and other household fuels; Therapeutic appliances and equipment; and Newspaper, magazines and stationery were reclassified from non-tradables to tradables: and Spirits; Tobacco; and Pharmaceutical products were reclassified from tradables to non-tradables. These changes are included from the December quarter 2016. The historical tradables and non-tradables series will not be revised. A description of which expenditure classes are tradables or non-tradables is published in the Appendix of the December 2017 issue of Consumer Price Index, Australia.",
+   "term": "International Trade Exposure series"
+  },
+  "international trade exposure series, non-tradables component": {
+   "definition": "International Trade Exposure series, Non-tradables component: comprises all items whose prices are largely determined by domestic factors. All items not included in the Tradables component are included in the Non-tradables component",
+   "term": "International Trade Exposure series, Non-tradables component"
+  },
+  "international trade exposure series, tradables component": {
+   "definition": "International Trade Exposure series, Tradables component: comprises all items whose prices are largely determined on the world market",
+   "term": "International Trade Exposure series, Tradables component"
+  },
+  "market goods and services excluding 'volatile items'": {
+   "definition": "Market goods and services excluding 'volatile items', in addition to the items excluded from the series, All groups CPI excluding 'volatile items', this series also excludes: Utilities; Property rates and charges; Child care; Health; Other services in respect of motor vehicles; Urban transport fares; Postal services; Education",
+   "term": "Market goods and services excluding 'volatile items'"
+  },
+  "underlying trend series, 'trimmed mean' and 'weighted median'": {
+   "definition": "The trimmed mean and weighted median are two analytical measures of trend inflation, first calculated from the June quarter 2002. Both measures are derived using standard ABS seasonal adjustment techniques. For further details, refer to the Information Paper: Seasonal Adjustment of Consumer Price Indexes, 2011; The trimmed mean and weighted median are constructed from the distribution of expenditure classes, which are derived as follows : The CPI expenditure classes are ranked from lowest to highest according to the seasonally adjusted percentage change from the previous month; The seasonally adjusted relative weight of each expenditure class is calculated based on its previous month contribution to the All groups CPI; The 'Trimmed mean' is calculated using a weighted average of percentage change from the previous month (seasonally adjusted) from the middle 70 per cent of the distribution; The 'Weighted median' is calculated using the percentage change from the previous month (seasonally adjusted) from the expenditure class at the 50th percentile of the distribution",
+   "term": "Underlying trend series, 'Trimmed mean' and 'Weighted median'"
+  }
+ },
+ "url": "https://www.abs.gov.au/methodologies/consumer-price-index-australia-methodology/oct-2026"
+}

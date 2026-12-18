@@ -1,0 +1,81 @@
+{
+ "entries": {
+  "bonuses": {
+   "definition": "Payments made to a job occupant that are in addition to regular wages and salaries and which generally relate to the job occupant’s, or the organisation’s, performance. In the WPI, the term 'bonuses' refers to bonuses and commissions.",
+   "term": "Bonuses"
+  },
+  "elementary aggregates": {
+   "definition": "The finest aggregations of jobs, in terms of state/territory, sector and industry group, for which expenditure weights are available.",
+   "term": "Elementary aggregates"
+  },
+  "employee job": {
+   "definition": "A job for which the occupant receives remuneration in wages, salary, payment in kind, or piece rates.",
+   "term": "Employee job"
+  },
+  "employer": {
+   "definition": "Organisation with one or more employees.",
+   "term": "Employer"
+  },
+  "expenditure weights": {
+   "definition": "A measure of the relative importance of each elementary aggregate, based on employers’ total expenditure on wages and salaries. Expenditure weights are used to combine elementary aggregate indexes into broader level indexes.",
+   "term": "Expenditure weights"
+  },
+  "index number": {
+   "definition": "Measures the ratio of the price of labour between the commencement of the index series and a later period.",
+   "term": "Index number"
+  },
+  "index reference period": {
+   "definition": "The period for which an index series is given the value of 100.0. The current index reference period for the WPI is the 2008-09 financial year.",
+   "term": "Index reference period"
+  },
+  "industry": {
+   "definition": "Classified according to the Australian and New Zealand Standard Industrial Classification (ANZSIC), 2006 (cat. no. 1292.0).",
+   "term": "Industry"
+  },
+  "micro business": {
+   "definition": "A business that employs between 0 and 4 people.",
+   "term": "Micro business"
+  },
+  "ordinary time hourly rates of pay index": {
+   "definition": "Measures change in ordinary time hourly rates of pay.",
+   "term": "Ordinary time hourly rates of pay index"
+  },
+  "ordinary time hours": {
+   "definition": "Award, standard or agreed hours of work paid for at the ordinary rate.",
+   "term": "Ordinary time hours"
+  },
+  "overtime hours": {
+   "definition": "The number of hours paid for in excess of ordinary time hours.",
+   "term": "Overtime hours"
+  },
+  "reference date": {
+   "definition": "The reference date for this survey is the last pay period ending on or before the third Friday of the middle month of the quarter, except for bonuses which are collected in respect to those paid during the three month period ending on the third Friday of the middle month of the quarter.",
+   "term": "Reference date"
+  },
+  "seasonal adjustment": {
+   "definition": "Process of removing systematic calendar related effects from the original series.",
+   "term": "Seasonal adjustment"
+  },
+  "sector": {
+   "definition": "Public sector comprises local government authorities and all government departments and agencies created by, or reporting to, the Commonwealth, or state/territory parliaments. The private sector comprises all organisations not classified as public sector.",
+   "term": "Sector"
+  },
+  "total hourly rates of pay index": {
+   "definition": "Measures change in combined ordinary time and overtime hourly rates of pay.",
+   "term": "Total hourly rates of pay index"
+  },
+  "trend": {
+   "definition": "A measure of the underlying direction of a series.",
+   "term": "Trend"
+  },
+  "wage price index": {
+   "definition": "Measures changes in the price of wages.",
+   "term": "Wage price index"
+  },
+  "weight reference period": {
+   "definition": "The period to which the expenditure weights relate.",
+   "term": "Weight reference period"
+  }
+ },
+ "url": "https://www.abs.gov.au/methodologies/wage-price-index-australia-methodology/sep-2026"
+}

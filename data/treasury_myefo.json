@@ -1,0 +1,591 @@
+{
+ "aggregates": [
+  [
+   "gross_debt_bn",
+   "2026-27",
+   1026.0
+  ],
+  [
+   "gross_debt_bn",
+   "2027-28",
+   1115.0
+  ],
+  [
+   "gross_debt_bn",
+   "2028-29",
+   1208.0
+  ],
+  [
+   "gross_debt_bn",
+   "2029-30",
+   1268.0
+  ],
+  [
+   "gross_debt_pct_gdp",
+   "2026-27",
+   33.2
+  ],
+  [
+   "gross_debt_pct_gdp",
+   "2027-28",
+   35.1
+  ],
+  [
+   "gross_debt_pct_gdp",
+   "2028-29",
+   36.3
+  ],
+  [
+   "gross_debt_pct_gdp",
+   "2029-30",
+   36.2
+  ],
+  [
+   "net_debt_bn",
+   "2026-27",
+   584.5
+  ],
+  [
+   "net_debt_bn",
+   "2027-28",
+   646.1
+  ],
+  [
+   "net_debt_bn",
+   "2028-29",
+   716.8
+  ],
+  [
+   "net_debt_bn",
+   "2029-30",
+   766.7
+  ],
+  [
+   "net_debt_pct_gdp",
+   "2026-27",
+   18.9
+  ],
+  [
+   "net_debt_pct_gdp",
+   "2027-28",
+   20.4
+  ],
+  [
+   "net_debt_pct_gdp",
+   "2028-29",
+   21.6
+  ],
+  [
+   "net_debt_pct_gdp",
+   "2029-30",
+   21.9
+  ],
+  [
+   "underlying_cash_balance_bn",
+   "2026-27",
+   -25.1
+  ],
+  [
+   "underlying_cash_balance_bn",
+   "2027-28",
+   -34.2
+  ],
+  [
+   "underlying_cash_balance_bn",
+   "2028-29",
+   -46.6
+  ],
+  [
+   "underlying_cash_balance_bn",
+   "2029-30",
+   -29.8
+  ],
+  [
+   "underlying_cash_balance_pct_gdp",
+   "2026-27",
+   -0.8
+  ],
+  [
+   "underlying_cash_balance_pct_gdp",
+   "2027-28",
+   -1.1
+  ],
+  [
+   "underlying_cash_balance_pct_gdp",
+   "2028-29",
+   -1.4
+  ],
+  [
+   "underlying_cash_balance_pct_gdp",
+   "2029-30",
+   -0.9
+  ]
+ ],
+ "economic": [
+  [
+   "cpi",
+   "2025-26",
+   3.9
+  ],
+  [
+   "cpi",
+   "2026-27",
+   3.5
+  ],
+  [
+   "cpi",
+   "2027-28",
+   2.5
+  ],
+  [
+   "cpi",
+   "2028-29",
+   2.5
+  ],
+  [
+   "cpi",
+   "2029-30",
+   2.5
+  ],
+  [
+   "employment",
+   "2025-26",
+   1.1
+  ],
+  [
+   "employment",
+   "2026-27",
+   1.25
+  ],
+  [
+   "employment",
+   "2027-28",
+   1.25
+  ],
+  [
+   "employment",
+   "2028-29",
+   1.75
+  ],
+  [
+   "employment",
+   "2029-30",
+   2.0
+  ],
+  [
+   "nominal_gdp",
+   "2025-26",
+   5.4
+  ],
+  [
+   "nominal_gdp",
+   "2026-27",
+   5.0
+  ],
+  [
+   "nominal_gdp",
+   "2027-28",
+   2.75
+  ],
+  [
+   "nominal_gdp",
+   "2028-29",
+   4.75
+  ],
+  [
+   "nominal_gdp",
+   "2029-30",
+   5.25
+  ],
+  [
+   "real_gdp",
+   "2025-26",
+   2.3
+  ],
+  [
+   "real_gdp",
+   "2026-27",
+   1.5
+  ],
+  [
+   "real_gdp",
+   "2027-28",
+   1.75
+  ],
+  [
+   "real_gdp",
+   "2028-29",
+   2.5
+  ],
+  [
+   "real_gdp",
+   "2029-30",
+   2.5
+  ],
+  [
+   "unemployment_rate",
+   "2025-26",
+   4.5
+  ],
+  [
+   "unemployment_rate",
+   "2026-27",
+   5.0
+  ],
+  [
+   "unemployment_rate",
+   "2027-28",
+   5.25
+  ],
+  [
+   "unemployment_rate",
+   "2028-29",
+   5.0
+  ],
+  [
+   "unemployment_rate",
+   "2029-30",
+   4.5
+  ],
+  [
+   "wpi",
+   "2025-26",
+   3.2
+  ],
+  [
+   "wpi",
+   "2026-27",
+   3.5
+  ],
+  [
+   "wpi",
+   "2027-28",
+   3.25
+  ],
+  [
+   "wpi",
+   "2028-29",
+   3.0
+  ],
+  [
+   "wpi",
+   "2029-30",
+   3.25
+  ]
+ ],
+ "outcome_years": [
+  "2025-26"
+ ],
+ "pdf_url": "https://budget.gov.au/content/myefo/download/01_Part_1.pdf",
+ "published": null,
+ "release_date": "2026-12-11",
+ "sentences": [
+  "The major focus of the 2026–27 Mid-Year Economic and Fiscal Outlook (MYEFO) is delivering substantial savings to repair the budget and help take pressure off inflation.",
+  "The MYEFO delivers a much stronger budget in the near-term and net saves in every year.",
+  "The Government's decision to deliver net savings and to bank all tax receipt upgrades in the current financial year means the underlying cash deficit in 2026–27 has improved by $6.5 billion compared to the Budget forecast.",
+  "This results in a much stronger near-term position, with an underlying cash deficit of $25.1 billion in 2026-27.",
+  "This update achieves the largest net save of any MYEFO on record, with $13.2 billion in positive net policy decisions.",
+  "Together with the 2026–27 Budget, positive net policy decisions this year total $21.5 billion, the most ever delivered in a single calendar year.",
+  "The $26.6 billion in savings and reprioritisations in this update take total savings and reprioritisations to over $200 billion since the 2022 Pre-Election Economic and Fiscal Outlook (PEFO).",
+  "To help alleviate demand pressures in capacity-constrained sectors, the Government has decided to reprofile infrastructure spending to beyond the forward estimates.",
+  "Structural pressures in the care economy are being addressed by freezing price caps and the indexation of National Disability Insurance Scheme (NDIS) plans.",
+  "The Government is also reprofiling defence expenditure, better aligning Cheaper Home Batteries with the original policy intent and tightening expenditure in the public service.",
+  "These savings will help take pressure off inflation, which has been too high.",
+  "Conflicts in the Middle East and Ukraine continue to disrupt energy supply chains and put upward pressure on global inflation through elevated oil prices.",
+  "Combined with existing domestic capacity pressures, these higher oil prices mean inflation is expected to persist for longer than previously anticipated.",
+  "Higher oil prices, higher inflation and higher interest rates are combining to dampen the economy.",
+  "While the total impact of five rate rises this year is yet to fully flow through the economy, there is already evidence they are weighing on economic activity and softening the labour market.",
+  "Real GDP growth is forecast to slow to less than 2 per cent for the next two years.",
+  "Softening of the labour market is expected to continue, with the unemployment rate expected to peak at 5¼ per cent in the middle of 2028.",
+  "Economic conditions are expected to remain challenging in 2027, but strong nominal wages and a return to real wage growth by the end of next year will support a pick-up in activity from 2028.",
+  "This difficult outlook is impacting the budget.",
+  "A combination of higher unemployment and automatic parameter variations has increased payments by $12.8 billion over the forward estimates, while higher bond yields account for $2.8 billion of increased interest payments.",
+  "Excluding GST and policy decisions, tax receipts over the forward estimates have been revised down by $12.5 billion compared to at Budget.",
+  "This reflects that the four largest tax categories have cumulatively been downgraded by $14.4 billion.",
+  "In the face of this challenging economic environment, the Government is responding with responsible economic management and targeted support for Australian families by:",
+  "delivering responsible budgets to help take pressure off inflation",
+  "easing cost-of-living pressures on Australians",
+  "driving growth by boosting productivity and investment",
+  "strengthening Medicare and investing in the NDIS and aged care",
+  "building more homes and making the housing market fairer",
+  "investing in a more resilient and secure Australia at a time of global uncertainty.",
+  "The Australian economy is slowing due to the impact of higher global oil prices, higher inflation and higher interest rates.",
+  "These are driven by several factors including international conflicts and domestic capacity pressures.",
+  "Together, they are contributing to slower economic growth and a softer labour market.",
+  "While there are substantial risks ahead, Australia remains better placed than other countries to navigate these challenges.",
+  "Conflicts in the Middle East and Ukraine are disrupting global energy supply chains, slowing growth and pushing inflation higher around the world.",
+  "Crude oil, petrol and diesel prices have increased, global inventory buffers have been substantially depleted, and markets are vulnerable to renewed escalation of these conflicts.",
+  "These vulnerabilities are compounded by impaired refining capacity and high shipping costs, which are adding to price pressures throughout international fuel supply chains.",
+  "Existing domestic capacity pressures, combined with these global factors, mean that inflation in Australia is expected to persist for longer than previously anticipated.",
+  "Inflation is forecast to peak in the December quarter 2026 and then be 3½ per cent through the year to the June quarter 2027, a percentage point higher than forecast at Budget.",
+  "Both headline and underlying inflation are expected to return to the RBA’s target band by the end of 2027 and reach the midpoint of the target band by the middle of 2028.",
+  "Together with higher interest rates, this is slowing growth in the Australian economy.",
+  "The full impact of the five rate rises in 2026 is yet to fully flow through, but evidence suggests they are weakening demand and weighing on investment.",
+  "Discretionary household spending fell in the September quarter 2026 and activity in the established housing market has contracted sharply since the start of the year.",
+  "Higher inflation and higher interest rates are expected to weigh on real household disposable incomes, household consumption and dwelling investment over the forecast period.",
+  "Household consumption growth is forecast to slow from 2.4 per cent growth in 2025–26 to 1¼ per cent in 2026–27 and 1¾ per cent in 2027–28.",
+  "Dwelling investment growth is forecast to slow from 6 per cent growth in 2025–26 to 3 per cent in 2026–27 and ½ per cent in 2027–28 as tighter financial conditions, elevated input costs and a shift in sentiment weigh on activity.",
+  "All these factors mean real GDP growth is forecast to slow from 2.3 per cent in 2025–26 to 1½ per cent in 2026–27 and 1¾ per cent in 2027–28.",
+  "Weaker economic conditions are contributing to a softening in the labour market which is expected to continue.",
+  "The unemployment rate has already increased from 4.1 per cent in January to 4.9 per cent in October 2026.",
+  "It is expected to rise further to 5 per cent in the June quarter 2027, before peaking at 5¼ per cent in the June quarter 2028.",
+  "Even with this expected rise in the unemployment rate, it remains low by historical standards.",
+  "Employment has increased by more than 80,000 over the past year and almost 1.2 million since the middle of 2022.",
+  "Employment growth is expected to continue, at 1¼ per cent through the year to the June quarter 2027 and June quarter 2028.",
+  "Taken together, economic conditions are expected to remain challenging for most of 2027.",
+  "There are some positive signs though, with nominal wage growth expected to remain above 3 per cent over the next two years, well above the 10-year pre-pandemic average.",
+  "This is expected to support the return of real wage growth by the end of 2027 as inflationary pressures ease.",
+  "This is one of the primary drivers of the forecast improvement in real household incomes and is expected to help the gradual recovery in economic activity from early 2028.",
+  "Business investment has picked up substantially in the past year and growth is forecast to continue.",
+  "New business investment reached its highest in over a decade, at 13.9 per cent of nominal GDP in the September quarter 2026.",
+  "This recent growth was underpinned by a strong pipeline of data centre and renewable energy projects, alongside business digitisation.",
+  "New business investment is forecast to grow by 9 per cent in 2026–27 and remain at an elevated level, growing by an additional 1 per cent in 2027–28.",
+  "The overwhelming driver of growth remains private final demand, while the growth outlook for public final demand has been revised down.",
+  "The Commonwealth component of new public final demand contracted in the September quarter 2026.",
+  "New public final demand is now forecast to grow by 2¾ per cent in 2026–27 and 2¼ per cent in 2027–28, far below the 10-year annual average of 4.7 per cent.",
+  "The Australian economy is comparatively well placed to navigate these challenges.",
+  "Compared to the major advanced economies, Australia has the equal-second fastest growth through-the-year, stronger employment growth since mid-2022 and lower gross debt to GDP.",
+  "However, the risks to the economic outlook are significant.",
+  "Domestically, the full impact of higher interest rates remains uncertain and could lead to a larger-than-forecast softening in private sector demand or the labour market.",
+  "Escalation of international conflicts would further strain global energy supply chains and put more upward pressure on inflation.",
+  "Inflation could also persist if domestic capacity pressures are stronger than expected, particularly if productivity growth does not keep pace with assumptions.",
+  "There are other factors that are adding uncertainty to the global outlook.",
+  "High government debt levels across major advanced economies, rapid increases in borrowing costs and uncertainty surrounding AI-related capital market valuations all mean global financial market risks are elevated.",
+  "The El Niño weather event could also add to global inflationary pressures, particularly in agricultural products, and weigh on global growth.",
+  "On the upside, an earlier-than-expected realisation of the productivity gains from AI adoption could extend the current global and domestic investment cycle, lifting business investment and growth.",
+  "The Government’s responsible fiscal management delivers record net savings to repair the budget and helps take pressure off inflation.",
+  "The combination of net saves in 2026–27 and returning all revenue upgrades means that the underlying cash deficit in 2026–27 has improved by $6.5 billion to $25.1 billion (0.8 per cent of GDP).",
+  "The Government’s strong track record of finding savings means that a net save of $13.2 billion has been achieved, the largest of any MYEFO update on record.",
+  "This is the third consecutive positive net policy spend delivered in an update and the first time this has been achieved in a single parliamentary term in almost 15 years.",
+  "An additional $26.6 billion of savings and reprioritisations over the five years to 2029–30 have been identified in this MYEFO.",
+  "This brings the total savings and reprioritisations this Government has identified to $204.5 billion since the 2022 PEFO.",
+  "These savings have contributed to real payments growth averaging 1.1 per cent per year over the four years to 2029–30, one-third of the 30–year average.",
+  "In 2026–27, real spending growth is forecast to be 1.8 per cent, much less than half the previous year.",
+  "These improvements have been achieved despite the challenging economic environment and urgent and unavoidable spending pressures.",
+  "While the underlying cash balance improves by $6.5 billion in 2026–27, over the four years to 2029–30 it deteriorates by $13.4 billion.",
+  "This reflects the budget’s automatic stabilisers responding to changing economic conditions, lowering tax receipts and increasing payments.",
+  "This MYEFO includes $12.8 billion in automatic payment variations, primarily due to higher payment indexation and higher unemployment benefit recipients.",
+  "For the first time in six years, tax receipts have been downgraded in this update.",
+  "Excluding GST and policy decisions, tax receipts have been revised down by $12.5 billion over the four years to 2029–30.",
+  "This reflects that the four largest tax categories have cumulatively been downgraded by $14.4 billion.",
+  "While tax receipts excluding GST and policy decisions have been revised up by $8.7 billion in 2026–27, due to stronger tax collections in superannuation and investment income, they have been revised down by $21.1 billion over the three years to 2029–30.",
+  "This primarily reflects the expected deterioration in the labour market, which weighs heavily on projections for personal income tax receipts.",
+  "This MYEFO also includes $6.4 billion in urgent and unavoidable spending, including to add new medicines to the Pharmaceutical Benefits Scheme (PBS) and more services to the Medicare Benefits Schedule (MBS), extend Commonwealth health and aged care programs, respond to avian influenza, and modernise core end-of-life ICT platforms that allow Services Australia to effectively deliver payments and services.",
+  "Gross debt is expected to be $1,026 billion (33.2 per cent of GDP) by the end of 2026–27 and $1,268 billion (36.2 per cent of GDP) by the end of 2029–30.",
+  "The Government’s savings are improving the structural position of the budget over the medium term.",
+  "Over the medium term, the underlying cash balance is projected to return to surplus in 2035–36.",
+  "Gross debt as a share of the economy is projected to stabilise at 36.3 per cent of GDP in 2028–29, 8.5 percentage points lower than the expected peak at the 2022 PEFO, before falling to 29.1 per cent at 30 June 2037.",
+  "By reforming structural inefficiencies, realigning programs with their original policy intent and addressing fraud, the Government has maintained its record of fiscal discipline and delivered its ninth consecutive update with a significant savings package.",
+  "Identifying structural efficiencies is an important way to deliver responsible savings.",
+  "This MYEFO provides $26.6 billion in savings and reprioritisations, with a focus on easing capacity pressures in the economy and realigning programs with their intended policy aims.",
+  "This includes reprofiling infrastructure spending to beyond the forward estimates to better align existing infrastructure projects with project delivery timeframes and help alleviate demand pressures in capacity-constrained sectors.",
+  "These changes maintain the 10-year infrastructure investment pipeline at over $120 billion and 10-year funding commitments to states.",
+  "The Government will reprofile funding over five years from 2026–27 to align expenditure within the Defence Integrated Investment Program with delivery requirements.",
+  "This results in additional funding of $175.0 million in 2026–27 for accelerated capability acquisition and reprofiling of a further $2.0 billion.",
+  "Total Defence funding continues to increase and is estimated to reach 3 per cent of GDP by 2033.",
+  "Building on its long-standing commitment to reduce reliance on external labour, the Government will achieve savings of $2.0 billion over three years from 2027–28 by further reducing spending on consultants, contractors and labour hire and other non-wage expenses in the public sector.",
+  "This brings the total savings from reducing external labour and non-wage costs to $16.8 billion since 2022–23.",
+  "The Government will achieve savings of $658.1 million over four years from 2026–27 by uplifting Services Australia’s capability to disrupt serious and organised fraud, and by ensuring debts are managed efficiently, transparently and proportionately to individual circumstances.",
+  "This includes reinstating the 6-year statutory limit on debt recovery, as recommended by the Royal Commission into the Robodebt Scheme.",
+  "The Government is also providing the Australian Taxation Office (ATO) $490.8 million to continue its GST Compliance Program to help businesses meet their GST obligations and address unintended errors, and deter, detect and correct deliberate non-compliance.",
+  "This is estimated to deliver $5.0 billion in increased GST receipts and $4.3 billion of other tax receipts over three years from 2027–28.",
+  "The Government is also realigning significant programs to their intended policy purpose to ensure they can continue to sustainably support Australians into the future, while also supporting fiscal sustainability.",
+  "The Cheaper Home Batteries program has delivered more than 630,000 subsidised batteries since 1 July 2025 and is on track to support the installation of around 2 million batteries.",
+  "These batteries help households reduce their electricity bills by storing rooftop solar energy for use when grid electricity is more expensive.",
+  "Higher uptake also benefits all consumers by reducing peak demand and putting downward pressure on wholesale electricity prices.",
+  "The Government will adjust the program to ensure support sustainably responds to declining prices for batteries while aligning with contemporary battery technologies and household needs and continued household uptake.",
+  "These changes will save $3.2 billion over five years from 2027–28, bringing the total estimated value of the program to $7.6 billion.",
+  "The Government is taking further action to secure the future of the National Disability Insurance Scheme (NDIS) and make the Scheme sustainable.",
+  "Increases in price caps and participant plan budgets will be paused for one year from 1 July 2027, generating savings of $3.5 billion over the forward estimates and ensuring overall scheme payments remain broadly in line with the 2026–27 Budget estimates.",
+  "Under this pause the value of participant plans will be maintained, with participants able to continue to buy similar levels of support.",
+  "In addition, the Government will introduce registration-based differentiated pricing from 1 January 2027, generating further savings of $307.1 million over the forward estimates.",
+  "Ongoing sustainability in research and school funding is critical to maintaining Australia’s education system into the future.",
+  "Reducing future growth for select research programs will save $795.2 million over four years.",
+  "The Government will also save $387.6 million over four years by increasing assurance and transparency of student with disability loadings for schools, including working with states and territories to further strengthen the Nationally Consistent Collection of Data on School Students with Disability Guidelines, and aligning non-government and government schools’ practices.",
+  "This measure builds on previous action taken by the Government, including in the 2026–27 Budget, to increase assurance and transparency of student with disability loadings.",
+  "The Government recognises the significant pressures Australians are facing from higher prices, interest rates and global economic uncertainty.",
+  "This MYEFO continues the delivery of substantial cost-of-living relief, with further targeted support for households, while maintaining the fiscal discipline needed to help take pressure off inflation.",
+  "The Government continues to roll out tax cuts for every Australian taxpayer this year and next year.",
+  "From 1 July 2026, the 16 per cent rate, which applies to income between $18,201 and $45,000, was reduced to 15 per cent, and from 1 July 2027 it will reduce further to 14 per cent.",
+  "These tax cuts will provide cost-of-living relief and return bracket creep, building on tax cuts that took effect in 2024.",
+  "Australian workers will receive further tax relief through the Working Australians Tax Offset (WATO).",
+  "The WATO will provide an annual tax offset of up to $250 for income earned by Australian workers, from the 2027–28 income year onwards, paid automatically in workers’ tax returns.",
+  "The WATO will provide a tax cut to over 13 million working Australians, including 1.5 million sole traders.",
+  "Individuals earning income from work will also be able to receive an instant tax deduction of up to $1,000 from the 2026–27 income year onwards, making the tax system simpler and delivering more relief to Australian workers.",
+  "The Government has also increased the Medicare levy low-income thresholds for singles, families, and seniors and pensioners by 2.9 per cent from the 2025–26 income year.",
+  "This increase will benefit more than one million Australians on lower incomes who will continue to be exempt from the Medicare levy or pay a reduced levy rate.",
+  "The Government is providing $636.3 million over four years from 2026–27 (and $269.2 million per year ongoing) to support some health, disability and community services organisations that deliver Commonwealth-funded grant programs to meet increased wages following the Fair Work Commission’s (FWC) gender-based undervaluation priority awards review.",
+  "The FWC’s decisions to award these pay rises are a direct result of the Government’s reforms to put gender equality at the centre of the Fair Work Act.",
+  "The Government is committing an additional $3.6 billion to extend the Early Childhood Education and Care (ECEC) Worker Retention Payment for a further two years until 30 June 2028.",
+  "The Government is also expanding eligibility for the payment to Family Day Care and In Home Care services that engage their educators as employees.",
+  "The Fee Growth Cap will continue under the extension, limiting the size of fee increases and supporting affordability for families.",
+  "This investment will enable ECEC providers to continue funding the historic 15 per cent wage increase for early childhood educators, helping to attract and retain high-quality educators.",
+  "The FWC has decided to phase out junior pay rates for eligible 18- to 20-year-olds in the retail, fast food and pharmacy modern awards, with the first increase taking effect from 1 December 2026.",
+  "Once fully implemented from 1 July 2029, workers in this age group will be entitled to the adult pay rate for their classification after they have been employed by their employer for more than six months.",
+  "The Government is freezing the PBS maximum general co-payment at $25 until 31 December 2029, saving Australians over $250 million and assisting households with cost-of-living pressures.",
+  "This builds on the existing freeze to the PBS co-payment for concession card holders at $7.70, which applies until 31 December 2029.",
+  "To further improve access and affordability of medicines, the Government is also providing $5.9 billion for new and amended listings on the PBS, including treatments for cystic fibrosis, motor neuron disease and various cancers, and support for the management of high-risk pregnancies.",
+  "The Government’s record investment in Medicare is helping to increase the national GP bulk billing rate, delivering more free doctor visits to Australians.",
+  "The latest quarterly Medicare data shows the national GP bulk billing rate reached 83.6 per cent, up from 77.6 per cent in the previous year.",
+  "The Government is investing $182.1 million over four years to expand the Commonwealth Prac Payment to people training in an additional ten key frontline health professions.",
+  "This will provide cost-of-living relief for students and support our future healthcare workforce.",
+  "The expansion will support students while they complete mandatory placements from 1 July 2027 and builds on the existing Commonwealth Prac Payment for students in teaching, nursing, midwifery and social work.",
+  "In addition, the Government has made Free TAFE a permanent feature of the national Vocational Education and Training (VET) system, committing to invest over $1.6 billion to support at least 100,000 Free TAFE and VET places per year from 2027.",
+  "Places are prioritised for cohorts who typically face barriers to education and training and are offered in fields of study in high demand and that are national and state priorities.",
+  "This will make it easier for Australians to access education and training opportunities while also helping to meet skill shortages in key sectors.",
+  "From 1 July 2026, the Government’s Paid Parental Leave scheme expanded to six months, with eligible families being $14,000 better off than they would have been in 2022.",
+  "The Government also began providing Superannuation Guarantee equivalent payments to recipients of Paid Parental Leave for parents of babies born or adopted on or after 1 July 2025.",
+  "These measures recognise the contribution parents make to the economy while helping reduce the impact of time out of the paid workforce to care for children on their superannuation balances.",
+  "The Government is aligning employers’ payment of the superannuation guarantee with their workers’ pay, benefitting the retirement savings of millions of employees through greater compounding returns.",
+  "It is also addressing unpaid superannuation, estimated at $7.3 billion in 2023–24, by enabling employees to more easily track the payment of their entitlements to ensure they are being paid on time and in full and empowering the ATO to detect unpaid superannuation earlier and recover unpaid amounts.",
+  "The Government is also boosting the Low Income Super Tax Offset (LISTO) to provide greater support for low-income workers.",
+  "From 1 July 2027, the LISTO income threshold will increase to $45,000, aligning with the top of the second personal income tax bracket.",
+  "The maximum annual payment will rise to $810, reflecting the increase in the Superannuation Guarantee rate to 12 per cent.",
+  "As a result of these changes, in 2027–28 more than 770,000 additional Australians will become eligible to receive the LISTO and around 490,000 will receive a higher payment.",
+  "The Government is supporting Australia’s transport, freight and logistics sectors by not proceeding with the annual increase to the heavy vehicle road user charge (RUC) on 1 January 2027.",
+  "This measure builds on the swift, temporary actions the Government took to respond to the fuel crisis and support our trucking industry through the 2026–27 Budget, as part of the $15 billion Strengthening Australia’s Fuel Resilience package.",
+  "This includes more than halving the fuel excise and reducing the heavy vehicle RUC to zero, from 1 April to 30 June 2026, with tapered relief of 16 cents a litre then provided until 2 August 2026.",
+  "The Government is driving productivity growth, encouraging private investment and strengthening competition to support a more resilient economy and higher living standards.",
+  "This includes unlocking new opportunities for investment and growth as the economy navigates challenging global conditions.",
+  "The Government has announced the broadest package of reforms to lift productivity across the economy in a generation.",
+  "The package announced at the Budget will reduce regulatory compliance costs by $10.2 billion once implemented, making it easier and cheaper to do business, build the essential infrastructure and unlock investment, skills and innovation.",
+  "Significant progress has been made since the Budget, with reforms underway to cut business costs, speed up approvals, improve access to skilled workers and make it easier for businesses to invest, grow and compete.",
+  "Businesses are spending less time and money navigating unnecessary regulation and paperwork.",
+  "In September 2026, the Regulatory Reform Omnibus Act 2026 streamlined regulatory processes across 26 Acts and improved the sharing and use of information provided to government.",
+  "The Government is also providing reporting relief for smaller proprietary companies by raising the large proprietary company financial thresholds, so they will no longer have to prepare annual audited financial, directors’ and sustainability reports for financial years beginning on or after 1 July 2027.",
+  "The Government has also abolished another 497 nuisance tariffs, from 1 July 2026, and streamlined biosecurity processes for imported fertilisers.",
+  "Investors and businesses will benefit from faster approvals and greater certainty, helping projects get underway sooner.",
+  "Reforms to the Foreign Investment Framework will introduce a 30-day decision target for low-risk applications from 1 January 2027.",
+  "The Environment Protection and Biodiversity Conservation Act 1999 reforms have also improved environmental approval processes, with 93 per cent of statutory decisions in 2025–26 being made on time.",
+  "Businesses will have greater certainty and support to invest in new equipment, technology and innovation.",
+  "The Government has made the $20,000 Instant Asset Write-Off permanent from 1 July 2026, permanently reintroduced two–year loss carry back for companies up to $1 billion in turnover and introduced legislation to expand venture capital tax incentives from 1 July 2027, helping businesses invest, innovate and grow.",
+  "Australians will have more opportunities to use and build on their qualifications, while businesses will find it easier to access skilled workers.",
+  "Agreed national licensing models for engineers and electricians will support workers to go where the work is needed, while a National Credit Recognition Framework will make it easier for VET graduates to study at university.",
+  "Australian businesses will be able to trade more easily and at lower cost, opening up opportunities to compete and grow.",
+  "On 25 November 2026, the Electronic Transactions Amendment (Transferable Records for Australia’s Digital Economy) Bill 2026 (eTRADE Bill) was introduced by the Government to unlock the benefits of paperless trade by laying the legal foundation for using digital trade records.",
+  "A 2025 Asia-Pacific Economic Cooperation study estimates that paperless trade could contribute around $44 billion to the Australian economy over ten years.",
+  "Australia’s AI standards, including minimum mandatory requirements for large data centres and conditions for frontier AI training investment in Australia.",
+  "The standards will be a clear, nationally consistent framework, designed to ensure AI is appropriately governed, delivers benefits for Australians and certainty for investors.",
+  "The Government is providing funding of $11.3 million in 2026–27 to establish the Office of Artificial Intelligence and design and implement Australia’s AI standards.",
+  "Competition supports productivity growth by strengthening firms’ incentives to innovate.",
+  "Recent Treasury analysis shows that Australian firms facing greater competitive pressure are more likely to innovate.",
+  "Implementing priority reforms under the National Competition Policy continues in partnership with the states and territories, boosting competition, mobility and productivity across Australia so households and businesses benefit from a dynamic national economy.",
+  "States and territories have committed to reforms spanning goods and worker markets in planning and construction, consumer goods, transport and health which, once fully implemented, will boost long-run GDP by around $13 billion a year.",
+  "To date, the federal Government has committed $193.0 million to states and territories that deliver an initial pipeline of reforms to remove barriers to modern methods of construction and streamline commercial planning and zoning requirements.",
+  "The Government, states and territories, industry and unions have now agreed models and implementation plans for national licensing for electricians and engineers, which will allow electricians and engineers to be licensed consistently, pay one fee, and work around the country.",
+  "Consultation will begin on draft laws to extend Australia’s right to repair framework to agricultural machinery and improve the existing Motor Vehicle Information Scheme.",
+  "These reforms will help consumers, small businesses and farmers to save time and money, and boost Australia’s annual agricultural output by an estimated $97.0 million once fully implemented.",
+  "The Government continues to hold supermarkets to account and help Australians get a better deal at the checkout.",
+  "Legislation banning supermarket price gouging came into effect on 1 July 2026, prohibiting very large supermarkets from charging excessive prices when compared to the cost of supply plus a reasonable margin.",
+  "The Government is also implementing the Australian Competition and Consumer Commission’s Supermarket Inquiry recommendations to strengthen the Unit Pricing Code, tackle shrinkflation and improve transparency on prices, promotions and loyalty programs.",
+  "Australia’s superannuation system is delivering for members.",
+  "Targeted reforms will reduce investment constraints, which could unlock up to $90 billion of investment in emerging assets with strong potential returns for members, and broaden performance scrutiny, expanding protection against underperformance for up to 1.4 million additional superannuation members.",
+  "The Government has ensured all 2.7 million active small businesses and 98 per cent of all active businesses will be eligible for the small business 50 per cent active asset Capital Gains Tax (CGT) reduction by increasing the turnover threshold from $2 million to $10 million from 2027–28 onwards.",
+  "This is expected to provide businesses with additional tax concessions of $300.0 million over the forward estimates.",
+  "In addition to the loss refundability support for start-ups announced in Budget, the Government is also supporting founders, employee share scheme participants and early investors in innovative start-ups through the Innovative Business CGT Concession (IBCC), providing a 50 per cent discount to eligible equity in these businesses.",
+  "The IBCC will apply alongside other existing tax supports for small businesses and innovation.",
+  "This MYEFO provides $25.2 million to continue targeted support for small businesses.",
+  "This includes $12.3 million to extend the NewAccess for Small Business Owners Program for two years, $10.3 million to extend the Small Business Debt Helpline for three years, and $2.6 million to extend the Small Businesses Cyber Resilience Service for one year.",
+  "Together, these services will help small business owners manage financial pressures, strengthen their cyber security and support their mental health and wellbeing.",
+  "The Government is progressing reforms to ensure retailers, car dealers and other businesses are not left bearing the costs when a product fails because a manufacturer refuses to meet its obligations.",
+  "Supplier indemnification provisions under the Australian Consumer Law will be strengthened to allow regulators to pursue civil penalties of up to $100 million against manufacturers who do not reimburse suppliers when required.",
+  "The Government is also extending unfair contract terms protections to all franchisees and extending unfair trading practices protections to small businesses and franchisees, subject to the agreement of states and territories.",
+  "The Government continues to work with states and territories to modernise the National Construction Code, making it simpler, more consistent and less costly to use while maintaining high standards of building quality and safety.",
+  "The Government is delivering a suite of targeted migration reforms to strengthen the integrity of Australia’s migration system, reduce pressure on net overseas migration, and ensure migration works in the national interest.",
+  "Building on measures already announced in the 2026–27 Budget, these reforms provide the Government with greater control over who arrives, who stays and who leaves.",
+  "The reforms prevent people from misusing the visa system to prolong their stay in Australia.",
+  "The Government is continuing to focus on attracting the skills Australia needs, supporting economic growth and productivity, including migrants with construction trade skills to support housing construction.",
+  "The Australian Parliament has now passed the legislative package underpinning the Domestic Gas Reservation Scheme (DGRS).",
+  "From 1 January 2028, liquefied natural gas exporters must hold a licence to export gas and supply the equivalent of up to 20 per cent of their export volumes to the domestic market as a key licence condition.",
+  "This will strengthen our domestic energy security and shield consumers from volatile international gas markets, keeping downward pressure on prices for households and industry.",
+  "The Government has agreed that the Australian Energy Regulator, alongside the Department of Industry, Science and Resources and the Department of Climate Change, Energy, the Environment and Water, will administer the DGRS, with costs to be recovered from export licence holders through an agreed cost recovery framework.",
+  "In addition, the Government will transfer all energy market functions to the Australian Energy Regulator from the Australian Competition and Consumer Commission from 1 July 2027 to streamline regulation and reduce potential duplication of activities.",
+  "A robust, accessible, and modern care system is one of the Government’s core priorities.",
+  "Additional investments in Medicare, the PBS, essential services and research are improving healthcare outcomes for Australians, and ongoing improvements to at-home and residential aged care will support Australians now and into the future.",
+  "The Government is also restoring the NDIS to its original intent of supporting people with permanent and significant disability.",
+  "The Government is keeping the costs of medicines down by freezing the PBS maximum general co-payment at $25 until 31 December 2029.",
+  "This will collectively save Australians over $250 million and aligns with the existing freeze to the PBS co-payment for concession card holders at $7.70, which applies until 31 December 2029.",
+  "This MYEFO includes $5.9 billion for new and amended listings on the PBS to improve access and affordability of medicines.",
+  "This investment will help many patients, including those with cystic fibrosis, motor neuron disease and various cancers, and will support the management of high-risk pregnancies.",
+  "The Government is continuing to strengthen Medicare by providing $169.6 million for new and amended listings on the MBS.",
+  "These investments will support contemporary clinical practice, reduce out-of-pocket costs for electromyography and diagnostic services, and improve access to myocardial perfusion studies for rural and remote patients.",
+  "The Government is also committing $524.0 million to increase disbursements from the Medical Research Future Fund to $1.0 billion annually from 2030–31.",
+  "Additional disbursements will support research priorities including cancer, genomics, epilepsy and diabetes.",
+  "As well as investing in medicines and research, the Government is also supporting access to health services in rural, regional and remote communities by providing $109.5 million to the Royal Flying Doctor Service to ensure the delivery of essential health services.",
+  "The Government is also investing $60.1 million to continue increased financial incentives for rural generalists with specialist skills and qualifications, and a further $35.5 million to extend the Rural Locum Assistant Program Aged Care and the Remote Northern Territory Locum program, supporting rural and remote communities to continue to access care.",
+  "The Government is investing $445.1 million to continue strengthening Australia’s mental health and suicide prevention system.",
+  "This includes funding to ensure continuity of support services for people with a severe psychosocial disability, maintain mental health services in remote communities and deliver suicide prevention activities in schools.",
+  "The Commonwealth Home Support Program (CHSP) is being extended for two years to 30 June 2029, following a $1.4 billion investment that will give certainty to more than 800,000 older people who use CHSP services each year while longer-term arrangements are considered by Government.",
+  "This support is critical to helping older Australians access supports such as community transport and meals on wheels that help them live independently at home.",
+  "From January 2027, older people with extenuating circumstances not captured by the existing assessment arrangements will be able to access a new Escalation Pathway for Support at Home assessment decisions.",
+  "The Government is providing $508.6 million over two years to deliver the new Escalation Pathway, delivering a new avenue for review of classification and priority decisions.",
+  "The Government increased the Australian National Aged Care Classification price from $295.64 to $303.19 from 1 October 2026, based on advice from the Independent Health and Aged Care Pricing Authority.",
+  "A further $1.1 billion will be released from the Contingency Reserve to increase and restructure the Accommodation Supplement.",
+  "It will also fund an additional payment for aged care homes with more than 60 per cent supported residents.",
+  "This builds on the Budget measure to encourage construction of up to 5,000 new aged care beds a year, and to protect equity for supported residents.",
+  "The Government will provide $367.5 million over four years from 2026–27 to improve the quality and sustainability of supports delivered through the NDIS.",
+  "The funding will be used to establish the Inclusive Communities Fund, implement support determinations and ensure participants with high support needs receive critical supports, extend the Commonwealth National Early Childhood program and to enable the NDIS Quality and Safeguards Commission to consult on and undertake greater regulatory action to reduce participant harm and implement stronger whistleblower protections.",
+  "The Government also continues to strengthen the sustainability of the NDIS by saving an additional $3.5 billion over four years from 2026–27 and $1.2 billion ongoing from 2030–31, by maintaining price caps in the 2026–27 NDIS Pricing Schedule for a further year and pausing indexation on participant plans in 2027–28.",
+  "Under this pause all participant plans will be frozen at the same level as in 2026–27.",
+  "Building on Budget measures to ensure the NDIS supports those who need it most while delivering quality services, the Government has provisioned around $390 million over four years from 2026–27 for time-limited viability supports for Supported Independent Living (SIL) providers.",
+  "This includes around $330 million to increase price caps for SIL supports only in 2027–28.",
+  "The Government is implementing the Homes for Australia Plan, including through more grant funding for women, children and youth in need of crisis and transitional accommodation and expanding access to home ownership.",
+  "From 1 July 2027, the Government will limit negative gearing for residential properties to new builds which genuinely add to housing supply.",
+  "The Government is also replacing the 50 per cent CGT discount with a discount based on inflation and a 30 per cent minimum tax on capital gains.",
+  "Together, these tax changes are estimated to help around 75,000 additional homeowners into the market over the next decade, compared to no policy change, and will help level the playing field for first home buyers.",
+  "The Government has reached a significant milestone, securing a commitment from state and territory governments to deliver 100,000 Homes for First Home Buyers, with Victoria and New South Wales becoming the sixth and seventh to sign onto the program.",
+  "On 21 October 2026, the Government announced $499.1 million in funding and $2.0 billion in concessional loans to unlock 25,691 new homes reserved for sale to first home buyers in Victoria.",
+  "On 2 December 2026 the Government announced $605.9 million in funding and $2.4 billion in concessional loans to unlock 32,184 new homes reserved for sale to New South Wales first home buyers.",
+  "This agreement continues work begun in Budget 2025–26 with the Government’s commitment of $2.0 billion in funding and $8.0 billion in loans to deliver up to 100,000 homes reserved for sale to first home buyers.",
+  "The seven deals to date are expected to deliver at least 100,000 new homes reserved for first home buyers, with an additional 182,000 homes delivered to the general market by 30 June 2034.",
+  "Construction on the initial projects will start in 2026–27, with first home buyers to begin moving in from 2027–28.",
+  "Unlocking more grants to deliver crisis and transitional accommodation Safe and appropriate accommodation is invaluable for women and children experiencing family and domestic violence and young people experiencing or at risk of homelessness.",
+  "On 14 September 2026, the Government announced an investment of $300.0 million in additional capital grants to be delivered through the Housing Australia Future Fund Crisis and Transitional program.",
+  "This converts the previously announced concessional loan component to capital grants, increasing total grant funding from $700.0 million to $1.0 billion.",
+  "This decision responds to the strong demand for grant funding and is expected to deliver around 500 additional crisis and transitional homes supporting up to 19,000 women, children and young people for up to 20 years.",
+  "The total $1.0 billion in grants under this program is expected to support over 50,000 women, children and young people over this period.",
+  "These grants also support activities being delivered through the National Plan to End Violence against Women and Children 2022–2032 and the Government’s broader objective of boosting housing supply.",
+  "Australia’s Indigenous Home Ownership Program over two years from 2026–27.",
+  "This investment will provide access to approximately 160 additional loans for First Nations Australians on low to moderate incomes, with most being first home buyers.",
+  "This builds on the $70.9 million redirected to the program in the 2025–26 Budget.",
+  "It will leverage broader policy settings, including the Government’s commitment to levelling the playing field for first home buyers so more Australians can own a home of their own.",
+  "The Government continues to invest in the wellbeing and economic prosperity of women by prioritising their safety and supporting more and better choices for their employment and health.",
+  "This MYEFO includes $615.9 million to keep women and children safe from family, domestic and sexual violence, including for supporting victim-survivors, strengthening prevention, and working with men and boys to help build safer and more respectful communities.",
+  "$300.0 million in additional capital grant funding for crisis and transitional accommodation for women and children experiencing family and domestic violence and young people at risk of, or experiencing, homelessness, in place of concessional loans",
+  "$66.8 million to extend the Leaving Violence Program Regional Trials to help people access financial support and services to leave violence and rebuild their lives",
+  "$33.8 million to establish a new grants program to deliver primary prevention campaigns with a focus on young men and boys aged 10 to 18 years old",
+  "$16.5 million to continue the delivery of frontline services that support victim-survivors of family, domestic and sexual violence, including programs such as No to Violence, and Keeping Women Safe in Their Homes and Safe Connections.",
+  "These measures take the Government’s total investment to deliver the National Plan to End Violence against Women and Children 2022–2032 to over $5.1 billion since the 2022–23 October Budget.",
+  "The Government continues to invest in improving women’s health outcomes, including:",
+  "$113.1 million to implement a new home-based self-collection pathway for the National Cervical Screening Program",
+  "$19.4 million to continue the Australian Longitudinal Study on Women’s Health and improve sexual and reproductive health services",
+  "$10.0 million to support infrastructure upgrades to the existing Birthing, Maternity and Neonatal Intensive Care Unit at the Royal Darwin Hospital to address maternity service capacity constraints",
+  "$5.3 million to support placement costs for health professionals to undertake long-acting reversible contraception insertion and removal training",
+  "$2.9 million to extend the Obstetrics and Gynaecology Education and Training program",
+  "$2.2 million to support the mental health of new and expectant parents.",
+  "The Government continues to invest in women’s wages and workforce participation through:",
+  "$636.3 million to support some Commonwealth-funded grant programs to meet increased wage costs arising from the FWC gender-based undervaluation priority awards review",
+  "A further $3.6 billion to extend the ECEC Worker Retention Payment, which supports a wage increase for ECEC workers through to 30 June 2028",
+  "The expansion of the Commonwealth Prac Payment to people training in an additional ten key frontline health professions. This will provide cost-of-living relief for students and support our future healthcare workforce",
+  "$16.5 million to expand the Primary Care and Midwifery Scholarship program to deliver an additional 100 graduate certificate/diploma scholarships and 100 masters scholarships per year to support nurses and midwives to undertake postgraduate study",
+  "In addition, the Government is providing $6.1 million to support the implementation of the Women Veterans’ Strategy, better recognising and responding to the lived experience of women veterans across service, transition and post-service life.",
+  "In the current environment of global instability, the Government is improving our defence capabilities, strengthening social cohesion, and reducing gambling harms.",
+  "In this MYEFO the Government is investing additional equity over four years into Australian Naval Infrastructure Pty Ltd for the Osborne Naval Shipyard.",
+  "This will support the delivery of some of the Royal Australian Navy’s most critical capabilities and strengthen Australia’s sovereign naval shipbuilding and sustainment capability.",
+  "The Government is also investing $165.4 million over four years in infrastructure projects across our region through Defence partnerships to expand our presence across the Indo-Pacific and support our partners.",
+  "The Government has provisioned $1.3 billion over the forward estimates to maintain the Humanitarian Program at 20,000 places annually from 2027–28 to support people facing acute or protracted humanitarian need.",
+  "This will provide a lawful pathway to resettle in Australia for people to rebuild their lives and contribute to our economy and society.",
+  "The Government is providing an additional $28.6 million to address the lasting impacts of the Bondi terrorist attack, including funding to support the “We are One” Memorial Event and the mental health of the Jewish community, first responders and the broader community.",
+  "The Government has also committed a further $22.4 million for mental health services to multicultural communities impacted by global conflict or traumatic events.",
+  "The Royal Commission on Antisemitism and Social Cohesion is due to deliver its Final Report on 18 December 2026.",
+  "The Government will consider the Final Report and recommendations of the Royal Commission.",
+  "The Government will provide $60.8 million to implement the Government Response to the Special Envoy’s National Response to Islamophobia, including funding for multicultural grants to combat Islamophobia through education, community support and social cohesion initiatives.",
+  "The Government will also provide $6.0 million in 2027–28 to extend the Special Envoys to Combat Antisemitism and Islamophobia.",
+  "On 8 December 2026, the Joint Standing Committee on Aboriginal and Torres Strait Islander Affairs tabled the report of its inquiry into racism, hate and violence directed at Aboriginal and Torres Strait Islander peoples.",
+  "In response to key recommendations the Government will commit an initial $11.4 million over two years to support safety and security at significant First Nations events, healing and wellbeing and cultural celebrations and awareness.",
+  "The Government is providing $7.8 million over two years to support the Office of the Registrar of Indigenous Corporations to strengthen Aboriginal and Torres Strait Islander corporations.",
+  "The Government is also supporting First Nations children and families with $18.8 million over three years for Children’s Ground, to be consolidated under the National Indigenous Australians Agency, to support the continued delivery of its programs.",
+  "The Government is providing $12.8 million to fund the Wagering Advertising Opt-out Register, as well as $10.7 million to monitor and enforce new restrictions on commissions and inducement advertising.",
+  "These reforms will reduce exposure to potentially harmful gambling advertising, strengthen protections for vulnerable Australians from gambling harms and be eventually fully funded by levies on gambling companies."
+ ]
+}
