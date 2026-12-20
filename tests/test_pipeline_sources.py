@@ -195,5 +195,31 @@ class AbsGlossaryTests(unittest.TestCase):
         self.assertEqual(sorted(glossary.abs_headings(page)), ["index"])
 
 
+    def test_a_section_named_outside_a_heading_ends_at_the_next_h2(self):
+        page = ('<div class="accordion"><button>Glossary</button><h3>Index</h3><p>A number that shows change.</p>'
+                '<h2>Data downloads</h2><h3>Weight</h3><p>The importance of an item.</p></div>')
+        self.assertEqual(sorted(glossary.abs_headings(page)), ["index"])
+
+
+class GlossaryLengthTests(unittest.TestCase):
+    SENTENCE = "A" + "a" * 98 + "."  # one sentence of exactly 100 characters
+
+    def test_an_ordinary_definition_is_kept_whole(self):
+        definition = " ".join([self.SENTENCE] * 4)  # 403 characters, far more than any short cut-off
+        page = (f'<ul><li><a href="#" class="glossary-term">Inflation</a> &ndash; {definition}</li>'
+                '<li><a href="#" class="glossary-term">Cash rate</a> - The interest rate on overnight loans.</li></ul>')
+        entries = glossary.rba(page)
+        self.assertEqual(entries["inflation"], {"term": "Inflation", "definition": definition})
+        self.assertEqual(entries["cash rate"]["definition"], "The interest rate on overnight loans.")
+        heads = glossary.abs_headings(f"<h2>Glossary</h2><h4>Index</h4><p>{definition}</p>")
+        self.assertEqual(heads["index"]["definition"], definition)
+
+    def test_a_very_long_entry_keeps_whole_sentences_up_to_3000_characters(self):
+        # 35 sentences of 100 characters: 29 fit in 3,000 characters with the spaces between them (2,928), 30 do not
+        self.assertEqual(len(self.SENTENCE), 100)
+        text = " ".join([self.SENTENCE] * 35)
+        self.assertEqual(glossary._trim(text), " ".join([self.SENTENCE] * 29))
+
+
 if __name__ == "__main__":
     unittest.main()

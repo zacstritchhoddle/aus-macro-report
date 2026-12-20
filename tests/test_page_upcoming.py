@@ -77,6 +77,9 @@ class ReadNoteTests(unittest.TestCase):
         self.assertEqual(notes, ["The ABS scheduled Consumer Price Index, Australia, November 2026 for 6 January "
                                  "2027, but the release page read for this page still shows October 2026."])
 
+    def test_a_release_due_today_is_not_overdue(self):
+        self.assertEqual(report.read_notes(made_up(), ["abs_cpi_release"], dt.date(2027, 1, 6)), [])
+
     def test_no_note_when_the_manifest_has_no_status_and_nothing_is_overdue(self):
         d = made_up()
         d.manifest["rba_exchange_rates"] = {"retrieved_at": "2026-12-18T05:31:54Z"}

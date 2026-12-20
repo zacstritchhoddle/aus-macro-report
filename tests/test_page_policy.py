@@ -47,6 +47,22 @@ class DecisionDateTests(unittest.TestCase):
         d = blank(rba_cash_rate=cash(), rba_statement=statement("2026-11-03", "2026-30"), rba_board_schedule=SCHEDULE)
         self.assertEqual(report.decision(d), ("2026-12-08", False))
 
+    def test_the_latest_meeting_before_the_change_took_effect_when_a_row_is_missing(self):
+        # the table skips November; the December decision took effect on 9 December, so it was decided on the 8th
+        changes = [["2026-09-30", 0.25, 4.6], ["2026-12-09", 0.25, 4.85]]
+        d = blank(rba_cash_rate=cash(changes), rba_board_schedule=SCHEDULE)
+        self.assertEqual(report.decision(d), ("2026-12-08", False))
+
+    def test_an_unnumbered_statement_counts_only_on_the_meeting_day(self):
+        c = cash()
+        c["latest"]["media_release_number"] = None
+        st = statement("2026-11-03")
+        st.pop("number")
+        d = blank(rba_cash_rate=c, rba_statement=st, rba_board_schedule=SCHEDULE)
+        self.assertEqual(report.decision(d), ("2026-12-08", False))
+        d.raw["rba_statement"] = dict(st, date="2026-12-08")
+        self.assertEqual(report.decision(d), ("2026-12-08", True))
+
     def test_unknown_decision_date(self):
         d = blank(rba_cash_rate=cash(), rba_board_schedule=[])
         self.assertEqual(report.decision(d), (None, False))
@@ -130,6 +146,21 @@ class RealCashRateTests(unittest.TestCase):
         self.assertEqual(report.real_gap_before(self.d)[0], "2026-11-25")
         self.assertAlmostEqual(report.real_gap_before(self.d)[1], 1.0)
 
+    def test_the_target_on_a_day_is_the_f1_value_of_that_day(self):
+        self.assertEqual(report.target_on(self.d, "2026-12-09"), 5.1)  # the rise took effect that day
+        self.assertEqual(report.target_on(self.d, "2026-12-08"), 4.6)
+        self.assertEqual(report.target_on(self.d, "2026-12-12"), 5.1)  # a Saturday: the business day before
+        self.assertIsNone(report.target_on(self.d, "2026-09-29"))  # before F1 and before any decision read
+        del self.d.raw["rba_cash_rate_target"]  # without F1, the level the decisions in force set
+        self.assertEqual(report.target_on(self.d, "2026-12-08"), 4.6)
+        self.assertEqual(report.target_on(self.d, "2026-12-09"), 5.1)
+
+    def test_the_earlier_gap_is_read_the_day_before_the_release(self):
+        # released the day the rise took effect: the gap before it is 4.60 - 3.6, not 5.10 - 3.6
+        self.d.releases["abs_cpi_release"].release_date = "2026-12-09"
+        self.assertEqual(report.real_gap_before(self.d)[0], "2026-12-09")
+        self.assertAlmostEqual(report.real_gap_before(self.d)[1], 1.0)
+
     def test_no_direction_when_the_release_read_is_not_the_latest_figure(self):
         self.d.releases["abs_cpi_release"].period = "2026-09"
         self.assertEqual(report.real_direction(self.d), 0)
@@ -153,6 +184,14 @@ class CashRateSeriesTests(unittest.TestCase):
 
     def test_a_finished_month_has_no_note(self):
         self.assertEqual(self.build(["2026-12-30", "2026-12-31"]).notes, {})
+
+    def test_months_f1_covers_take_its_last_observation(self):
+        f1 = {"FIRMMCRTD": {"title": "Cash Rate Target", "units": "Per cent", "frequency": "Daily",
+                            "observations": {"2026-11-30": 4.85, "2026-12-30": 4.85, "2026-12-31": 4.6}}}
+        d = blank(rba_cash_rate=cash(), rba_cash_rate_target=f1)
+        data._cash_rate(d)
+        self.assertEqual(d["cash_rate"].values["2026-12"], 4.6)
+        self.assertEqual(d["cash_rate"].source, "rba_cash_rate_target")
 
 
 @unittest.skipUnless(HAVE_DATA, "needs the fetched data in data/")

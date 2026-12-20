@@ -1,7 +1,9 @@
 """Tests for the report's wording and layout helpers, and a build of the whole page from the fetched data when the
 data folder is present (it is in the scheduled workflow, after the fetch)."""
+import datetime as dt
 import re
 import unittest
+from html import unescape
 
 from ausmacro import data, glossary, quotes, report, story, verdict
 
@@ -48,26 +50,106 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(story.mid("Wage Price Index"), "the Wage Price Index")
 
 
+class ExcerptTests(unittest.TestCase):
+    def test_excerpt_keeps_whole_sentences_up_to_the_limit(self):
+        text = "First sentence here. Second sentence here. " + "Long " * 200 + "end."
+        self.assertEqual(glossary.excerpt(text), "First sentence here. Second sentence here.")
+        self.assertEqual(glossary.excerpt("One. Two."), "One. Two.")
+
+    def test_excerpt_takes_the_sentences_that_mention_a_phrase_and_ends_with_a_full_stop(self):
+        text = ("Inflation is a rise in prices; The trimmed mean drops extremes. Another thing entirely. The trimmed "
+                "mean is underlying inflation")
+        self.assertEqual(glossary.excerpt(text, "trimmed mean"),
+                         "The trimmed mean drops extremes. The trimmed mean is underlying inflation.")
+        # a piece that only introduces a list is left out; a trailing semicolon becomes a full stop
+        self.assertEqual(glossary.excerpt("It has two forms; the forms are:; one; two;"), "It has two forms; one; two.")
+
+
+def sentences(text: str) -> list[str]:
+    return [p.strip() for p in re.split(r"(?<=[.;])\s+", text) if p.strip()]
+
+
+def page_text(html: str) -> str:
+    """The text a reader sees: no scripts, styles or tags, entities turned back into characters."""
+    text = re.sub(r"<(script|style)[^>]*>.*?</\1>", "", html, flags=re.S)
+    return unescape(re.sub(r"<[^>]+>", " ", text))
+
+
+# Words and marks that mean a value or a piece of markup failed to turn into text.
+MISSING = re.compile(r"(?<![\w-])(None|nan|NaN|inf|Infinity|undefined|null)(?![\w-])|[{}\x00]")
+SIGNED_ZERO = re.compile(r"(?<![\w.])[−-]\$?0(?:\.0+)?(?![\d.])")
+TAG = re.compile(r"</?[a-zA-Z][^>]*>")
+
+
+class PageTextCheckTests(unittest.TestCase):
+    """The checks on the page's text, on made-up text, so they are known to see what they are meant to see."""
+
+    def test_the_checks_find_missing_values_signed_zeros_and_leaked_tags(self):
+        bad = ("<p>Employment grew nan% in None, and fell 15.5% in None. The balance was undefined; prices fell "
+               "−0.0% and the deficit was −$0.0 billion {x}. &lt;p class=&quot;lede2&quot;&gt;</p>")
+        text = page_text(bad)
+        self.assertEqual([m.group(1) or m.group(0) for m in MISSING.finditer(text)],
+                         ["nan", "None", "None", "undefined", "{", "}"])
+        self.assertEqual(SIGNED_ZERO.findall(text), ["−0.0", "−$0.0"])
+        self.assertEqual(TAG.findall(text), ['<p class="lede2">'])
+
+    def test_the_checks_pass_ordinary_text(self):
+        text = page_text("<p>Inflation fell 0.3% to −0.1%, nominal GDP was null-free and $0.0 billion; "
+                         "in 2025-0 none.</p>")
+        self.assertEqual(MISSING.findall(text), [])
+        self.assertEqual(SIGNED_ZERO.findall(text), [])
+        self.assertEqual(TAG.findall(text), [])
+
+
 @unittest.skipUnless(HAVE_DATA, "no fetched data")
 class BuildTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.d = data.load()
-        cls.html = report.build(cls.d)
+        cls.html = report.build(cls.d, dt.datetime(2026, 12, 20, 9, tzinfo=report.ZONE))
 
-    def test_every_term_has_a_definition_from_its_publisher(self):
+    def test_every_term_has_a_whole_definition_from_its_publisher(self):
+        """Each definition is whole sentences of the publisher's entry, in the entry's order, and stops only where
+        the next sentence would take it past the 600 characters a definition is given on the page."""
         defs = glossary.definitions(self.d.raw, self.d.registry)
         self.assertEqual(set(defs), {t.id for t in glossary.terms()})
         for k, v in defs.items():
-            self.assertTrue(v.text.strip(), k)
-            self.assertTrue(v.url.startswith("https://"), k)
+            with self.subTest(term=k):
+                self.assertTrue(v.url.startswith("https://"))
+                entry = self.d.raw[v.term.source]["entries"][v.term.entry]["definition"]
+                pieces = sentences(entry)
+                if v.term.mentions:
+                    pieces = [p for p in pieces if v.term.mentions.lower() in p.lower()] or pieces
+                pieces = [p for p in pieces if not p.rstrip(" .;").endswith(":")]
+                shown = sentences(v.text)
+                self.assertTrue(shown)
+                self.assertTrue(v.text.endswith("."))
+                strip = lambda x: x.rstrip(".;,")
+                self.assertEqual([strip(x) for x in shown], [strip(x) for x in pieces[:len(shown)]])
+                if len(shown) < len(pieces):
+                    self.assertGreater(len(" ".join(pieces[:len(shown) + 1])), 600)
 
-    def test_every_quote_is_cited_and_dated(self):
-        for section, items in quotes.collect(self.d).items():
+    def test_every_section_with_a_quotable_source_has_quotes_that_are_cited_and_dated(self):
+        found = quotes.collect(self.d)
+        expected = {home for sid, home in quotes.ABS_RELEASES.items()
+                    if sid in self.d.releases and self.d.releases[sid].key_statistics}
+        icp = self.d.raw.get("rba_icp_release")
+        if isinstance(icp, dict) and icp.get("paragraphs"):
+            expected.add("commodities")
+        self.assertTrue(expected)
+        for section in sorted(expected):
+            with self.subTest(section=section):
+                self.assertTrue(found[section], f"no quotes for {section}")
+        for sid, home in quotes.ABS_RELEASES.items():
+            r = self.d.releases.get(sid)
+            if r and r.key_statistics:
+                with self.subTest(release=sid):
+                    self.assertTrue(any(q.url == r.url for q in found[home]), f"nothing quoted from {sid}")
+        for section, items in found.items():
             for q in items:
                 self.assertTrue(q.url.startswith("https://"), q.text)
                 self.assertTrue(q.document, q.text)
-                self.assertTrue(q.date, q.text)
+                self.assertRegex(q.date or "", r"^\d{4}-\d{2}-\d{2}$", q.text)
 
     def test_every_section_is_on_the_page(self):
         ids = ["summary", "inflation", "labour", "activity", "external", "policy", "outlook", "upcoming", "about"]
@@ -87,11 +169,12 @@ class BuildTests(unittest.TestCase):
         for p in shared:
             self.assertAlmostEqual(api[p], table[p], places=0, msg=p)
 
-    def test_no_missing_values_reach_the_page(self):
-        text = re.sub(r"<(script|style)[^>]*>.*?</\1>", "", self.html, flags=re.S)
-        text = re.sub(r"<[^>]+>", " ", text)
-        for bad in ("None", "nan", "{", "}"):
-            self.assertNotIn(bad, text.split(), bad)
+    def test_no_missing_values_signed_zeros_or_leaked_tags_reach_the_page(self):
+        text = page_text(self.html)
+        self.assertGreater(len(text.split()), 2000)
+        self.assertEqual(MISSING.findall(text), [])
+        self.assertEqual(SIGNED_ZERO.findall(text), [])
+        self.assertEqual(TAG.findall(text), [])
 
 
 if __name__ == "__main__":
