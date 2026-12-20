@@ -18,13 +18,13 @@ DEFAULT = ("cpi_q_999901", "wpi")  # inflation against wages growth, when both a
 def rounded(s: Series, v: float) -> float | int:
     """A value rounded exactly as the report prints it (see story.value), so the readout matches its tables to the
     digit and the page stays small."""
-    # A value just under the point where the report switches to billions or millions stays just under it, so it is
-    # printed in the same words.
+    # Money switches to billions on the value as printed in millions (story.money), so a value that rounds to
+    # $1,000 million is carried as 1000, which the panel prints "$1.0 billion" as the report does. A people count just
+    # under a million stays just under it, so it is printed in the same words.
     if s.unit == "$m":
         if abs(v) >= 1000:
             return int(float(f"{v / 1000:.1f}") * 1000)
-        r = int(f"{v:.0f}")
-        return r if abs(r) < 1000 else (999.5 if r > 0 else -999.5)
+        return int(f"{v:.0f}")
     if s.unit == "persons":
         if abs(v) >= 1e6:
             return round(float(f"{v / 1e6:.2f}") * 1e6)
