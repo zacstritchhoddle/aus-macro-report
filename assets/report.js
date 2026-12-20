@@ -116,6 +116,8 @@ function next(p){if(p.indexOf('-Q')>0){var y=+p.slice(0,4),q=+p.slice(-1);return
  var y2=+p.slice(0,4),m=+p.slice(5);return m===12?(y2+1)+'-01':y2+'-'+(m<9?'0':'')+(m+1)}
 function tOf(p){var y=+p.slice(0,4);return p.indexOf('-Q')>0?y+(3*p.slice(-1)-1.5)/12:y+(p.slice(5)-0.5)/12}
 function full(p){return p.indexOf('-Q')>0?MON[p.slice(-1)*3-1]+' '+p.slice(0,4)+' quarter':MON[p.slice(5)-1]+' '+p.slice(0,4)}
+// a period with the series' note on it, such as 'December 2026 (preliminary estimate)'
+function fulln(s,p){return full(p)+(s.nt&&s.nt[p]?' ('+s.nt[p]+')':'')}
 function short(p){return p.indexOf('-Q')>0?MON[p.slice(-1)*3-1]+' '+p.slice(0,4):MON[p.slice(5)-1]+' '+p.slice(0,4)}
 function grp(n,d){var s=Math.abs(n).toFixed(d).split('.');s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');return s.join('.')}
 function sign(v,d){return v<0&&+Math.abs(v).toFixed(d)!==0?MINUS:''}
@@ -186,7 +188,7 @@ function draw(){
   var head=document.createElement('div');head.className='cmp-unit';head.textContent=unitName(g.g,g.u,g.ax[2]);wrap.appendChild(head);
   var svg=el('svg',{viewBox:'0 0 '+width+' '+H,width:width,height:H,role:'img',class:'cmpsvg'},wrap);
   svg.setAttribute('aria-label',head.textContent+'. '+g.lines.map(function(x){var q=x.in[x.in.length-1];
-   return x.s.n+', '+fmt(x.s,x.in[0].v)+' in '+full(x.in[0].p)+' and '+fmt(x.s,q.v)+' in '+full(q.p)}).join('. '));
+   return x.s.n+', '+fmt(x.s,x.in[0].v)+' in '+full(x.in[0].p)+' and '+fmt(x.s,q.v)+' in '+fulln(x.s,q.p)}).join('. '));
   g.ticks.forEach(function(v,i){el('line',{class:'grid',x1:ML,x2:ML+pw,y1:Y(v),y2:Y(v)},svg);
    el('text',{class:'ytick',x:ML-6,y:Y(v)+4},svg).textContent=g.tl[i]});
   if(g.ax[0]<0&&g.ax[1]>0)el('line',{class:'axis',x1:ML,x2:ML+pw,y1:Y(0),y2:Y(0)},svg);
@@ -216,7 +218,7 @@ function at(x,T){if(T<0)return x.in[x.in.length-1];var half=x.s.s.indexOf('-Q')>
 function readout(i){if(!state)return;state.at=i;var T=i<0?-1:state.targets[i];read.textContent='';
  var cap=document.createElement('div');cap.className='cmp-cap';cap.textContent=i<0?'Latest':'At the date marked';read.appendChild(cap);
  state.picks.forEach(function(x){var q=at(x,T),row=document.createElement('div'),k=document.createElement('i'),b=document.createElement('b'),n=document.createElement('span');
-  row.className='cmp-row';k.className='s'+x.c;b.textContent=q?fmt(x.s,q.v):'No figure';n.textContent=x.s.n+(q?', '+full(q.p):'');
+  row.className='cmp-row';k.className='s'+x.c;b.textContent=q?fmt(x.s,q.v):'No figure';n.textContent=x.s.n+(q?', '+fulln(x.s,q.p):'');
   row.appendChild(k);row.appendChild(b);row.appendChild(n);read.appendChild(row)});
  state.gs.forEach(function(g){g.xh.style.opacity=i<0?0:1;if(i>=0){var x=state.X(T);g.xh.setAttribute('x1',x);g.xh.setAttribute('x2',x)}
   g.lines.forEach(function(x,j){var q=i<0?null:at(x,T),m=g.marks[j];
@@ -225,7 +227,7 @@ function nearest(clientX){var svg=plot.querySelector('svg');if(!svg||!state)retu
  var T=state.x0+(clientX-r.left-state.ML)/state.pw*(state.x1-state.x0),b=0;
  state.targets.forEach(function(t,i){if(Math.abs(t-T)<Math.abs(state.targets[b]-T))b=i});return b}
 function table(picks){var box=root.querySelector('.cmp-tbl div'),rows={},keys=[];box.textContent='';
- picks.forEach(function(x,c){x.in.forEach(function(q){if(!rows[q.p]){rows[q.p]={t:q.t,v:{}};keys.push(q.p)}rows[q.p].v[c]=fmt(x.s,q.v)})});
+ picks.forEach(function(x,c){x.in.forEach(function(q){if(!rows[q.p]){rows[q.p]={t:q.t,v:{}};keys.push(q.p)}rows[q.p].v[c]=fmt(x.s,q.v)+(x.s.nt&&x.s.nt[q.p]?' ('+x.s.nt[q.p]+')':'')})});
  keys.sort(function(a,b){return rows[b].t-rows[a].t});
  var t=document.createElement('table'),hr=t.createTHead().insertRow(),tb=t.createTBody();
  ['Period'].concat(picks.map(function(x){return x.s.n})).forEach(function(h){var th=document.createElement('th');th.textContent=h;hr.appendChild(th)});

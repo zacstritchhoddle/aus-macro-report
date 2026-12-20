@@ -78,9 +78,12 @@ def payload(d: Data, label) -> dict:
         while p <= s.latest:  # every period from the first to the latest, null where the series has none
             values.append(rounded(s, s.values[p]) if p in s.values else None)
             p = shift(p, 1)
-        out.append({"k": s.key, "n": shown[s.key], "b": s.basis[0].upper() + s.basis[1:], "u": s.unit,
-                    "g": group(s), "d": 2 if s.unit == "rate" else s.decimals, "src": s.source,
-                    "s": s.periods[0], "v": values})
+        row = {"k": s.key, "n": shown[s.key], "b": s.basis[0].upper() + s.basis[1:], "u": s.unit,
+               "g": group(s), "d": 2 if s.unit == "rate" else s.decimals, "src": s.source,
+               "s": s.periods[0], "v": values}
+        if s.notes:  # a period the publisher calls preliminary, or a month not over yet, as the rest of the page notes it
+            row["nt"] = dict(s.notes)
+        out.append(row)
     carried = {r["k"] for r in out}
     default = [k for k in DEFAULT if k in carried] or [out[0]["k"]]
     return {"series": out, "sources": sources, "default": default, "limit": LIMIT}

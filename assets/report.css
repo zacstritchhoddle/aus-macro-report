@@ -315,3 +315,4 @@ section.panel h2[tabindex]:focus:not(:focus-visible){outline:none}
 .cmpsvg .xt{stroke:var(--axis)}
 .cmp-help{font-family:var(--sans);font-size:12px;color:var(--ink2);margin:6px 0 0}
 .cmp-src p{margin:6px 0 0}
+p.readnote{font-family:var(--sans);font-size:14px;color:var(--ink2);border-left:3px solid var(--c-ink2);padding-left:10px;margin:8px 0}
