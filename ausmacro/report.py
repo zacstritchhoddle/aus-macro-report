@@ -614,10 +614,11 @@ def basis_note(label: str, notes: list[str] | None) -> str | None:
     sentences = [s.strip() for n in notes for s in re.split(r"(?<=\.)\s+", re.sub(r"^\(?[a-z]\)\s*", "", n.strip()))]
     name = re.sub(r"\s*\(.*\)\s*$", "", label).strip().lower()
     for s in sentences:
-        if name and re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", s.lower()):
-            m = re.search(r"\b(?:is|are)\s+(.+?)\.?$", s)
-            if m:
-                return m.group(1)
+        # The row must be the subject the note describes: named before the note's verb, and not as part of a longer
+        # name ("Real Wage Price Index ... are both deflated by Consumer Price Index" says nothing of the CPI's basis).
+        m = re.search(r"^(.*?)\b(?:is|are)\s+(.+?)\.?$", s)
+        if name and m and re.search(rf"(?:^|,|\band|\bthe)\s*{re.escape(name)}(?![\w-])", m.group(1).lower()):
+            return m.group(2)
     for s in sentences:
         if re.search(r"\bunless otherwise\b", s, re.I):
             s = s.rstrip(".")

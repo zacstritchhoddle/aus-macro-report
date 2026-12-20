@@ -1,8 +1,10 @@
 """The forecast section's leads and notes, on made-up parsed forecasts carrying the notes the publishers print
 under their tables (the wording is Treasury's MYEFO 2026-27 Table 1.1 note a) and the caption of the RBA's November
 2026 Table 3.1, from tests/fixtures/forecasts)."""
+import json
 import re
 import unittest
+from pathlib import Path
 
 from ausmacro import data, registry, report
 
@@ -84,6 +86,34 @@ class OutlookLeadTests(unittest.TestCase):
         lead = text(report.outlook(d).lead)
         self.assertIn("the consumer price index at 3.5% (through-the-year growth to the June quarter) for 2026-27 and "
                       "the unemployment rate at 5.25% (the rate for the June quarter) for 2027-28", lead)
+
+
+class StoredNotesTests(unittest.TestCase):
+    """The notes to the RBA's November 2026 forecast table as the fetcher stored them on 21 December 2026: the
+    subtitle, then footnotes (a) to (i) run together in one string, then the sources line."""
+
+    STORED = json.loads((Path(__file__).parent / "fixtures" / "forecasts" /
+                         "rba_smp_2026-11_notes_as_stored.json").read_text(encoding="utf-8"))
+
+    def test_the_cpi_basis_is_the_tables_subtitle_not_a_footnote(self):
+        basis = report.basis_note(self.STORED["labels"]["cpi"], self.STORED["notes"])
+        self.assertEqual(basis, "percentage change through the four quarters to quarter shown, unless otherwise "
+                                "specified")
+
+    def test_a_note_that_names_a_row_only_as_a_deflator_is_not_its_basis(self):
+        notes = ["(i) Real Wage Price Index and non-farm average earnings per hour worked are both deflated by "
+                 "Consumer Price Index."]
+        self.assertIsNone(report.basis_note("Consumer Price Index", notes))
+        self.assertEqual(report.basis_note("Real Wage Price Index", notes), "both deflated by Consumer Price Index")
+
+    def test_treasury_notes_still_give_each_rows_basis(self):
+        notes = ["a) Real GDP and nominal GDP are percentage change on preceding year. Employment, the consumer "
+                 "price index and the wage price index are through-the-year growth to the June quarter. The "
+                 "unemployment rate is the rate for the June quarter."]
+        self.assertEqual(report.basis_note("Consumer price index", notes),
+                         "through-the-year growth to the June quarter")
+        self.assertEqual(report.basis_note("Unemployment rate", notes), "the rate for the June quarter")
+        self.assertEqual(report.basis_note("Real GDP", notes), "percentage change on preceding year")
 
 
 if __name__ == "__main__":

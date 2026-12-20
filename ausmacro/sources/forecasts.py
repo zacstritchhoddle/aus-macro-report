@@ -954,6 +954,8 @@ class _TableCollector(HTMLParser):
             self._cell = (tag, [], a.get("class") or "")
         elif tag == "sup":
             self._sup += 1
+        elif tag == "br" and self._note is not None:
+            self._note.append("\n")
 
     def handle_endtag(self, tag: str) -> None:
         if tag == "title":
@@ -973,8 +975,7 @@ class _TableCollector(HTMLParser):
         elif tag == "tfoot":
             self._tfoot = False
         elif tag in ("p", "li") and self._note is not None:
-            note = _clean_text("".join(self._note))
-            if note:
+            for note in _split_notes("".join(self._note)):
                 self.tables[-1]["notes"].append(note)
             self._note = None
         elif tag in ("td", "th") and self._cell is not None and self._row is not None:
@@ -1001,6 +1002,13 @@ class _TableCollector(HTMLParser):
             self._note.append(data)
         if self._cell is not None and not self._sup:
             self._cell[1].append(data)
+
+
+def _split_notes(text: str) -> list[str]:
+    """A footnote block as its notes: split at line breaks and where a marker such as "(b) " follows the end of a
+    sentence ("... 28 October.(b) Forecasts ...")."""
+    parts = re.split(r"\n|(?<=[.!?])\s*(?=\([a-z]\)\s)", text.replace("\u00a0", " "))
+    return [c for c in (_clean_text(p) for p in parts) if c]
 
 
 def _clean_text(text: str) -> str:
