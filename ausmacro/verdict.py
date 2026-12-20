@@ -281,7 +281,9 @@ def latest_text(s: Series, mode: str) -> str:
             change = s.diff(ago, s.latest)
             text += f", {story.pct(abs(change))} {'more' if change > 0 else 'less'} than a year earlier"
         return text
-    return story.moved(s, name=story.phrase(s))
+    text = story.moved(s, name=story.phrase(s))
+    # A note on the latest period, such as a month not yet over or a level taken from the table of decisions.
+    return f"{text} ({s.notes[s.latest]})" if s.latest in s.notes else text
 
 
 def _growth_words(s: Series, p: str) -> str:
