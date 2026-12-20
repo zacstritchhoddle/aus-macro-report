@@ -72,6 +72,18 @@ class ReadNoteTests(unittest.TestCase):
         about = text(report.about(d, dt.datetime(2026, 12, 20, 9, tzinfo=report.ZONE)).body)
         self.assertIn(notes[0], about)
 
+    def test_a_failed_treasury_read_is_said_in_the_outlook_section(self):
+        d = made_up()
+        d.raw["treasury_budget"] = {"release_date": "2026-05-12"}
+        d.manifest["treasury_budget"] = {"checked_at": "2027-05-12T09:17:00Z", "last_ok_at": "2026-12-18T05:40:00Z",
+                                         "last_error": "ValueError"}
+        ids = report.outlook(d).ids
+        self.assertIn("treasury_budget", ids)
+        notes = report.read_notes(d, ids, dt.date(2027, 5, 13))
+        self.assertEqual(len(notes), 1)
+        self.assertIn("a newer document there may not be shown", notes[0])
+        self.assertNotIn("the page uses the copy", notes[0])
+
     def test_an_overdue_release_is_said(self):
         notes = report.read_notes(made_up(), ["abs_cpi_release"], dt.date(2027, 1, 7))
         self.assertEqual(notes, ["The ABS scheduled Consumer Price Index, Australia, November 2026 for 6 January "

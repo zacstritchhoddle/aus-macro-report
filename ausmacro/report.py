@@ -627,15 +627,18 @@ def basis_note(label: str, notes: list[str] | None) -> str | None:
 
 def table_notes(notes: list[str] | None) -> str:
     """A forecast table's notes, as the publisher wrote them, or a plain line when they could not be read."""
-    if notes is None:
+    if not notes:
         return '<p class="tnote">The notes to this table could not be read, so the basis of each figure is not shown here.</p>'
     return "".join(f'<p class="tnote">{esc(n)}</p>' for n in notes)
 
 
 def forecast_phrase(name: str, value: float, notes: list[str] | None) -> str:
     """'the consumer price index at 3.5% (through-the-year growth to the June quarter)'."""
-    basis = basis_note(name, notes)
-    return f"{story.mid(name)} at {short(value)}%" + (f" ({basis})" if basis else "")
+    return f"{story.mid(name)} at {short(value)}% ({basis_note(name, notes) or NO_BASIS})"
+
+
+# Said in place of a forecast's basis when the table's notes could not be read, so a growth rate never reads as a level.
+NO_BASIS = "on a basis the notes read here do not state"
 
 
 def outlook(d: Data) -> Panel:
@@ -651,7 +654,7 @@ def outlook(d: Data) -> Panel:
             leads.append(story.sentence(f"the RBA's {issue} forecasts for {story.mid(labels['cpi'])} are "
                                         f"{story.pct(cpi[0][1])} for {story.period(cpi[0][0])} and "
                                         f"{story.pct(cpi[-1][1])} for {story.period(cpi[-1][0])}"
-                                        + (f" ({basis})" if basis else "")))
+                                        + f" ({basis or NO_BASIS})"))
         parts.append(f'<h3 class="secsub">RBA forecasts, Statement on Monetary Policy, {esc(issue)}</h3>'
                      + forecast_table(smp["values"], labels, set(smp["actual_periods"])) + table_notes(notes))
         sources.append((f"RBA, Statement on Monetary Policy, {issue}, forecast table", smp["url"]))
@@ -687,7 +690,7 @@ def outlook(d: Data) -> Panel:
             parts.append(forecast_table(agg, alabels, actual) + (table_notes(anotes) if anotes else ""))
         sources.append((f"Treasury, {name}{dated}", doc.get("pdf_url") or d.url(sid)))
     return Panel("outlook", "Outlook", "Official forecasts", lead(*leads) if leads else "", "".join(parts), sources,
-                 ids=["rba_smp"] + ([sid] if sid else []))
+                 ids=["rba_smp"] + [k for k, src in d.registry.items() if src.kind == "treasury_index"])
 
 
 def rba_cadence(d: Data) -> str | None:
@@ -815,9 +818,15 @@ def read_notes(d: Data, ids: list[str], today: dt.date) -> list[str]:
         if status["last_error"]:
             tried = sydney_day(status["checked_at"])
             ok = sydney_day(status["last_ok_at"] or d.retrieved(sid))
-            out.append(story.sentence(f"the latest attempt to read {name}" + (f", on {story.day(tried)}" if tried else "")
-                                      + ", failed, so the page uses "
-                                      + (f"the copy read on {story.day(ok)}" if ok else "the last copy saved")))
+            when = f", on {story.day(tried)}" if tried else ""
+            if d.registry[sid].kind == "treasury_index":
+                # The page shows the newer of the Treasury documents, which may be the other one.
+                out.append(story.sentence(f"the latest attempt to read {name}{when}, failed, so a newer document "
+                                          "there may not be shown, and Treasury's forecasts here come from the newer "
+                                          "of the documents that were read"))
+            else:
+                out.append(story.sentence(f"the latest attempt to read {name}{when}, failed, so the page uses "
+                                          + (f"the copy read on {story.day(ok)}" if ok else "the last copy saved")))
         r = d.releases.get(sid)
         if r and r.next_release_date and r.next_release_date < today.isoformat():
             out.append(story.sentence(f"the {d.publisher(sid)} scheduled {r.next_release_title or 'its next release of ' + r.title} "

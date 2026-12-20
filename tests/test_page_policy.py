@@ -205,7 +205,14 @@ class DecisionsAgreeWithF1Tests(unittest.TestCase):
         f1 = d.raw["rba_cash_rate_target"]["FIRMMCRTD"]["observations"]
         changes = d.raw["rba_cash_rate"]["changes"]
         self.assertTrue(f1)
-        for day, value in f1.items():
+        # When the table of decisions could not be read, its last good copy is kept; F1 days after that read may
+        # show a decision the kept copy does not have yet, which is a failed read, not a wrong figure.
+        entry = d.manifest.get("rba_cash_rate") or {}
+        read = (entry.get("last_ok_at") or entry.get("retrieved_at") or "9999")[:10]
+        checked = [day for day in f1 if day <= read]
+        self.assertTrue(checked)
+        for day in checked:
+            value = f1[day]
             levels = [lvl for eff, _, lvl in changes if eff <= day]
             self.assertTrue(levels, day)
             self.assertAlmostEqual(value, levels[-1], places=4, msg=day)

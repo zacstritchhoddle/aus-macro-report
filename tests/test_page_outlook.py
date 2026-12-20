@@ -63,7 +63,14 @@ class OutlookLeadTests(unittest.TestCase):
     def test_without_notes_the_page_says_so(self):
         p = report.outlook(made_up(notes=False))
         self.assertEqual(text(p.body).count("The notes to this table could not be read"), 2)
-        self.assertNotIn("(", text(p.lead).split("forecasts the")[-1])
+        # Without the notes, a forecast's basis is not guessed, and the lead says it is not known rather than
+        # leaving a growth rate to read as a level.
+        self.assertEqual(text(p.lead).count("(on a basis the notes read here do not state)"), 3)
+
+    def test_with_empty_notes_the_page_says_so(self):
+        d = made_up(notes=False)
+        d.raw["rba_smp"]["notes"] = []
+        self.assertEqual(text(report.outlook(d).body).count("The notes to this table could not be read"), 2)
 
     def test_each_value_is_paired_with_its_own_year(self):
         # no unemployment forecast for 2026-27: both figures are for the first year that has both

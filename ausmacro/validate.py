@@ -226,7 +226,9 @@ def _check_abs_lf_methodology(options, new, old, dimensions) -> None:
     _need(end is not None, f"to_period {new.get('to_period')!r} is not a month")
     if old and (before := _month_year(old.get("to_period"))) is not None and end < before:
         raise SchemaError(f"to_period {new['to_period']} is before {old['to_period']} saved before")
-    if old:
+    # A new edition may drop a row; the one the page reads must be there. A re-read of the same edition loses none.
+    _need("employment" in moves, "the employment movement is not in the table")
+    if old and old.get("to_period") == new.get("to_period"):
         lost = sorted(set(old.get("movements") or {}) - set(moves))
         _need(not lost, f"movements no longer in the table: {', '.join(lost)}")
 
@@ -264,7 +266,8 @@ def _check_rba_statement(options, new, old, dimensions) -> None:
 
 
 def _check_rba_smp(options, new, old, dimensions) -> None:
-    _forecast_rows(new, old, "values", "Statement on Monetary Policy")
+    _forecast_rows(new, old, "values", "Statement on Monetary Policy", ("cpi",),
+                   same=bool(old) and isinstance(new, dict) and old.get("issue") == new.get("issue"))
     _need(isinstance(new.get("issue"), str) and re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", new["issue"]),
           f"issue {new.get('issue')!r} is not a month")
     if old:
@@ -277,7 +280,9 @@ def _check_treasury(options, new, old, dimensions) -> None:
     for field in ("release_date", "published"):
         value = new.get(field)
         _need(value is None or re.fullmatch(r"\d{4}-\d{2}(-\d{2})?", str(value)), f"{field} {value!r} is not a date")
-    _forecast_rows(new, old, "economic", "economic forecasts")
+    same = bool(old) and (old.get("release_date") or old.get("published")) == \
+        (new.get("release_date") or new.get("published"))
+    _forecast_rows(new, old, "economic", "economic forecasts", ("cpi", "unemployment_rate"), same=same)
     _need(isinstance(new.get("aggregates"), list) and new["aggregates"], "no budget aggregates")
     for row in new["aggregates"]:
         _need(isinstance(row, list) and len(row) == 3 and _text(row[0]) and _finite(row[2]),
@@ -288,12 +293,16 @@ def _check_treasury(options, new, old, dimensions) -> None:
         new_date = new.get("release_date") or new.get("published")
         old_date = old.get("release_date") or old.get("published")
         _not_older(new_date, old_date, "document date")
-        lost = sorted({r[0] for r in old.get("aggregates") or []} - {r[0] for r in new["aggregates"]})
-        _need(not lost, f"budget aggregates no longer read: {', '.join(lost)}")
+        if same:
+            lost = sorted({r[0] for r in old.get("aggregates") or []} - {r[0] for r in new["aggregates"]})
+            _need(not lost, f"budget aggregates no longer read: {', '.join(lost)}")
 
 
-def _forecast_rows(new: object, old: object, field: str, what: str) -> None:
-    """Forecast tables: labels for every row, finite values, and every row label read before still read."""
+def _forecast_rows(new: object, old: object, field: str, what: str, needed: tuple[str, ...] = (),
+                   same: bool = False) -> None:
+    """Forecast tables: labels for every row, finite values, and the rows the page reads. A re-read of the same
+    document must still read every row read before; a newer document may drop a row the page does not read, so that
+    one changed table never stops the source updating for good."""
     _need(isinstance(new, dict), f"the {what} gave nothing")
     labels = new.get("labels")
     _need(isinstance(labels, dict) and labels and all(_text(v) for v in labels.values()), f"the {what} has no row labels")
@@ -303,7 +312,9 @@ def _forecast_rows(new: object, old: object, field: str, what: str) -> None:
         _need(isinstance(row, list) and len(row) == 3 and _text(row[0]) and _text(row[1]) and _finite(row[2]),
               f"malformed {what} row {row!r}")
         _need(row[0] in labels, f"the {what} row {row[0]!r} has no label")
-    if old:
+    missing = [k for k in needed if k not in labels]
+    _need(not missing, f"the {what} has no {', '.join(missing)} row")
+    if old and same:
         lost = sorted(set(old.get("labels") or {}) - set(labels))
         _need(not lost, f"rows no longer read from the {what}: {', '.join(lost)}")
 
