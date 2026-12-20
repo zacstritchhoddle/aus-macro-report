@@ -9,6 +9,11 @@ Before it is saved, the content of each data source is checked against the shape
 (see validate.py). Content that fails the check is not saved: the source keeps its last good data and the run
 is marked failed. With --raw, the raw responses of every source that changed are also kept, under
 <dir>/<date>/<source_id>/, so each saved version can be traced to the bytes it was parsed from.
+
+For every source it tries, the manifest also records when it was last tried ("checked_at"), when it was last read
+and checked successfully ("last_ok_at") and why its last try failed ("last_error", null when it succeeded), so the
+page can say which sources could not be confirmed. Each address is read once per run, and reads share one HTTP
+session, which gives up on a host that keeps timing out and stops at the run's deadline (see sources/http.py).
 """
 from __future__ import annotations
 
@@ -38,6 +43,7 @@ class Fetched:
     def __init__(self) -> None:
         self.reads: list[dict] = []
         self.raw: list[tuple[str, bytes]] = []
+        self.dimensions: list[str] | None = None  # an ABS Data API response's dimension columns, in key order
 
     def get(self, get: Get, url: str, accept: str = "*/*") -> bytes:
         data = get(url, accept=accept)
@@ -62,6 +68,7 @@ def _abs_data(src: Source, get: Get, f: Fetched) -> object:
     rows, labels = abs_api.parse_csv(f.get(get, url, abs_api.ACCEPT))
     if not rows:
         raise ValueError(f"no observations from {url}")
+    f.dimensions = abs_api.dimensions(rows[0])
     drop = ("DATAFLOW", "OBS_STATUS", "OBS_COMMENT", "DECIMALS", "BASE_PERIOD")
     keep = [k for k in rows[0] if k not in drop]
     rows = sorted(({k: r[k] for k in keep} for r in rows), key=lambda r: [r[k] for k in keep if k != "OBS_VALUE"])
@@ -253,16 +260,43 @@ def canonical(content: object) -> str:
 
 
 def _once(get: Get) -> Get:
-    """Wrap get so a URL read by more than one source is requested once per run."""
-    seen: dict[str, object] = {}
+    """Wrap get so an address read by more than one source is requested once per run, and every source that reads
+    it sees the same response (or the same failure), not responses from different editions."""
+    seen: dict[tuple[str, str], bytes | Exception] = {}
 
-    def cached(url: str, *args, **kwargs):
-        if args or kwargs:
-            return get(url, *args, **kwargs)
-        if url not in seen:
-            seen[url] = get(url)
-        return seen[url]
+    def cached(url: str, accept: str = "*/*"):
+        key = (url, accept)
+        if key not in seen:
+            try:
+                seen[key] = get(url, accept=accept)
+            except Exception as exc:
+                seen[key] = exc
+        if isinstance(seen[key], Exception):
+            raise seen[key]
+        return seen[key]
     return cached
+
+
+CHECK_TIMES = ("checked_at", "last_ok_at")
+MAX_ERROR_CHARS = 300
+
+
+def short_error(exc: BaseException) -> str:
+    """A one-line reason for a failed read, safe to publish: no query strings or credentials in addresses."""
+    text = f"{type(exc).__name__}: {exc}"
+    text = re.sub(r"(\w+://)[^/\s@]+@", r"\1", text)                 # user:password@host
+    text = re.sub(r"(\w+://[^\s?#'\"<>]+)[?#][^\s'\"<>]*", r"\1", text)  # ?query and #fragment
+    text = re.sub(r"\b(gh[opsur]_|github_pat_)[A-Za-z0-9_]+", "[removed]", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    return text if len(text) <= MAX_ERROR_CHARS else text[: MAX_ERROR_CHARS - 1].rstrip() + "…"
+
+
+def only_check_times_differ(before: dict, after: dict) -> bool:
+    """True when two manifests differ at most in when sources were checked, so there is nothing new to publish."""
+    def strip(m: dict) -> dict:
+        return {sid: {k: v for k, v in e.items() if k not in CHECK_TIMES} if isinstance(e, dict) else e
+                for sid, e in m.items()}
+    return strip(before) == strip(after)
 
 
 def save_raw(raw_root: Path, day: str, source_id: str, raw: list[tuple[str, bytes]]) -> None:
@@ -274,41 +308,51 @@ def save_raw(raw_root: Path, day: str, source_id: str, raw: list[tuple[str, byte
         (folder / f"{n}-{name}").write_bytes(data)
 
 
-def run(only: list[str] | None = None, root: Path = DATA_ROOT, get: Get = http.get,
+def handler_name(src: Source) -> str | None:
+    """The name a source's handler is registered under, which is also the name of its shape check."""
+    return src.id if src.id in HANDLERS else src.kind if src.kind in HANDLERS else None
+
+
+def run(only: list[str] | None = None, root: Path = DATA_ROOT, get: Get | None = None,
         now: Callable[[], dt.datetime] = lambda: dt.datetime.now(dt.timezone.utc),
-        raw_root: Path | None = None) -> dict:
-    """Fetch, check, parse and save. Returns {"changed": [...], "unchanged": [...], "failed": {source_id: error}}."""
+        raw_root: Path | None = None, deadline_seconds: float | None = None) -> dict:
+    """Fetch, check, parse and save. Returns {"changed": [...], "unchanged": [...], "failed": {source_id: error}}.
+
+    Without get, reads go through one http.Session that stops reading at deadline_seconds after the start."""
     root.mkdir(parents=True, exist_ok=True)
     manifest_path = root / "manifest.json"
     manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
     result = {"changed": [], "unchanged": [], "failed": {}}
-    get = _once(get)
+    get = _once(get or http.Session(deadline_seconds=deadline_seconds).get)
     for src in registry.load().values():
         handler = handler_for(src)
         if handler is None or (only and src.id not in only):
             continue
         f = Fetched()
         path = root / f"{src.id}.json"
+        moment = now()
+        stamp = moment.strftime("%Y-%m-%dT%H:%M:%SZ")
+        entry = manifest.setdefault(src.id, {})
+        entry.update(publisher=src.publisher, title=src.title, checked_at=stamp)
+        entry.setdefault("last_ok_at", entry.get("retrieved_at"))  # content saved then was read successfully
         try:
             content = handler(src, get, f)
             content = json.loads(canonical(content))  # checked in the form it is saved in
             old = json.loads(path.read_text()) if path.exists() else None
-            validate.check(src.kind, src.extra, content, old)
+            validate.check(handler_name(src) or src.kind, src.extra, content, old, dimensions=f.dimensions)
         except Exception as exc:  # a failed source keeps its last good data; the run reports it
-            result["failed"][src.id] = f"{type(exc).__name__}: {exc}"
+            entry["last_error"] = result["failed"][src.id] = short_error(exc)
             continue
+        entry.update(last_ok_at=stamp, last_error=None)
         text = canonical(content)
         digest = hashlib.sha256(text.encode()).hexdigest()
-        if path.exists() and manifest.get(src.id, {}).get("content_sha256") == digest:
+        if path.exists() and entry.get("content_sha256") == digest:
             result["unchanged"].append(src.id)
             continue
-        moment = now()
-        stamp = moment.strftime("%Y-%m-%dT%H:%M:%SZ")
         path.write_text(text)
         if raw_root is not None:
             save_raw(raw_root, moment.strftime("%Y-%m-%d"), src.id, f.raw)
-        manifest[src.id] = {"publisher": src.publisher, "title": src.title, "reads": f.reads,
-                            "retrieved_at": stamp, "content_sha256": digest}
+        entry.update(reads=f.reads, retrieved_at=stamp, content_sha256=digest)
         result["changed"].append(src.id)
     manifest_path.write_text(json.dumps(dict(sorted(manifest.items())), indent=1, ensure_ascii=False) + "\n")
     return result
@@ -319,8 +363,19 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("sources", nargs="*", help="source ids to fetch (default: all)")
     ap.add_argument("--strict", action="store_true", help="exit 1 if any source fails")
     ap.add_argument("--raw", type=Path, help="also keep the raw responses of every source that changed in this folder")
+    ap.add_argument("--deadline-minutes", type=float,
+                    help="stop reading once this many minutes have passed; sources not read by then keep their data")
+    ap.add_argument("--only-check-times-changed", type=Path, metavar="OLD_MANIFEST",
+                    help="fetch nothing; exit 0 if data/manifest.json differs from OLD_MANIFEST only in check times, "
+                         "1 otherwise")
     args = ap.parse_args(argv)
-    result = run(args.sources or None, raw_root=args.raw)
+    if args.only_check_times_changed:
+        before = json.loads(args.only_check_times_changed.read_text() or "{}")
+        path = DATA_ROOT / "manifest.json"
+        after = json.loads(path.read_text()) if path.exists() else {}
+        return 0 if only_check_times_differ(before, after) else 1
+    deadline = args.deadline_minutes * 60 if args.deadline_minutes else None
+    result = run(args.sources or None, raw_root=args.raw, deadline_seconds=deadline)
     print(f"changed: {', '.join(result['changed']) or 'none'}")
     print(f"unchanged: {len(result['unchanged'])}")
     for sid, err in result["failed"].items():

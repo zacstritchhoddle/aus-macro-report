@@ -35,6 +35,17 @@ def parse_csv(data: bytes) -> tuple[list[dict[str, str]], dict[str, dict[str, st
     return rows, labels
 
 
+def dimensions(row: dict[str, str]) -> list[str]:
+    """The dimension columns of an SDMX-CSV row, in the order of a data key's positions.
+
+    SDMX-CSV writes DATAFLOW first, then one column per dimension in the data structure's order, then TIME_PERIOD,
+    OBS_VALUE and the attributes, so the dimensions are the columns between DATAFLOW and TIME_PERIOD."""
+    cols = list(row)
+    if "TIME_PERIOD" not in cols:
+        raise ValueError("no TIME_PERIOD column in the response")
+    return [c for c in cols[: cols.index("TIME_PERIOD")] if c != "DATAFLOW"]
+
+
 def series(rows: list[dict[str, str]], **where: str) -> dict[str, float]:
     """Observations whose dimensions match every value given, as {period: value} in period order.
 
