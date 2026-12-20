@@ -4,8 +4,10 @@ Session.get is what a fetch run uses. Within one run it:
 - waits at most TIMEOUT seconds for any one network read, and at most MAX_SECONDS for a whole response
 - retries timeouts, dropped connections, truncated responses and server errors (5xx), but not 4xx answers, which
   another try will not change
-- stops reading a host after it has timed out MAX_TIMEOUTS times, so one unresponsive publisher cannot use up the
-  job's time limit and block every other publisher's update
+- stops reading a host after it has timed out MAX_TIMEOUTS times in a row, so one unresponsive publisher cannot use
+  up the job's time limit and block every other publisher's update. Any successful read from the host starts the
+  count again, so isolated slow reads during a run do not stop it, and a response that kept arriving but took longer
+  than MAX_SECONDS in all (ReadTimeout) is not counted, since the host was answering
 - stops reading anything once the run's deadline has passed
 
 A read refused for either of the last two reasons raises Skipped, whose message says why.
@@ -73,14 +75,15 @@ class Session:
         clock = self.clock
         self.deadline = None if deadline_seconds is None else clock() + deadline_seconds
         self.tries, self.timeout, self.max_timeouts = tries, timeout, max_timeouts
-        self.timeouts: dict[str, int] = {}
+        self.timeouts: dict[str, int] = {}  # timeouts in a row per host, since its last successful read
 
     def _remaining(self) -> float | None:
         return None if self.deadline is None else self.deadline - self.clock()
 
     def _check(self, host: str) -> None:
         if self.timeouts.get(host, 0) >= self.max_timeouts:
-            raise Skipped(f"{host} timed out {self.timeouts[host]} times in this run, so it was not read again")
+            raise Skipped(f"{host} timed out {self.timeouts[host]} times in a row in this run, so it was not read "
+                          "again")
         remaining = self._remaining()
         if remaining is not None and remaining <= 0:
             raise Skipped("the run reached its time limit before this source was read")
@@ -94,9 +97,9 @@ class Session:
             timeout = self.timeout if remaining is None else max(1.0, min(self.timeout, remaining))
             budget = MAX_SECONDS if remaining is None else max(1.0, min(MAX_SECONDS, remaining))
             try:
-                return self.opener(url, accept, timeout, budget, self.clock)
+                data = self.opener(url, accept, timeout, budget, self.clock)
             except Exception as exc:
-                if _is_timeout(exc):
+                if _is_timeout(exc) and not isinstance(exc, ReadTimeout):
                     self.timeouts[host] = self.timeouts.get(host, 0) + 1
                 if not _retryable(exc) or attempt == self.tries - 1:
                     raise
@@ -105,6 +108,9 @@ class Session:
                 remaining = self._remaining()
                 if remaining is not None and remaining <= wait:
                     raise
+            else:
+                self.timeouts[host] = 0
+                return data
             self.sleep(wait)
             wait *= 2
         raise RuntimeError("unreachable")

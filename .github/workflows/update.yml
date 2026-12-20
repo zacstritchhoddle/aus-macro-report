@@ -62,14 +62,17 @@ jobs:
       - run: pip install -r requirements.txt -r requirements-dev.txt
 
       # Each source is read once and checked against the shape it should have. Sources that fail keep their last
-      # good data, and the run is marked failed at the end. Reading stops after 12 minutes, so the tests, the build
-      # and the publish have time to run inside the job's 20 minutes; sources not read by then keep their data and
-      # are recorded in the manifest as not read. The step's own limit is a backstop.
+      # good data, and the run is marked failed at the end. New content must also let the page build and the tests
+      # pass (--check-page); a source whose new content breaks either is held back the same way, so the rest of the
+      # page is still published and the page says which source could not be updated. Reading stops after 12
+      # minutes, and finding which new content breaks the page has 2 more, so the tests, the build and the publish
+      # have time to run inside the job's 20 minutes; sources not read by then keep their data and are recorded in
+      # the manifest as not read. The step's own limit is a backstop.
       - name: Fetch every source
         id: fetch
         continue-on-error: true
-        timeout-minutes: 14
-        run: python -m ausmacro.fetch --strict --raw raw --deadline-minutes 12
+        timeout-minutes: 15
+        run: python -m ausmacro.fetch --strict --raw raw --deadline-minutes 12 --check-page
 
       # The raw responses behind every source that changed, kept for 90 days, the longest GitHub allows.
       - name: Keep the raw responses
@@ -82,27 +85,33 @@ jobs:
           retention-days: 90
 
       # The manifest records when every source was checked, which changes every hour. A scheduled run publishes
-      # only when something else changed: new content, or a source that started or stopped failing.
+      # only when something else changed: new content, a source that started or stopped failing, or the page's own
+      # text, which the date in Sydney changes (the month heading, upcoming releases, a release that is overdue), so
+      # date-driven text is republished once on the day it changes rather than every hour.
       - name: Stop if nothing changed
         id: changes
         run: |
           before="$RUNNER_TEMP/manifest-before.json"
           git show HEAD:data/manifest.json > "$before" 2>/dev/null || echo '{}' > "$before"
+          page="$RUNNER_TEMP/page-before.html"
+          git show HEAD:index.html > "$page" 2>/dev/null || : > "$page"
           if [ "$GITHUB_EVENT_NAME" = schedule ] \
              && [ -z "$(git status --porcelain -- data ':(exclude)data/manifest.json')" ] \
-             && python -m ausmacro.fetch --only-check-times-changed "$before"; then
+             && python -m ausmacro.fetch --only-check-times-changed "$before" \
+             && python -m ausmacro.fetch --same-page-as "$page"; then
             echo "publish=false" >> "$GITHUB_OUTPUT"
           else
             echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
 
-      # A failing test is named in the run's annotations, so it can be seen without opening the log.
+      # A failing test is named in the run's annotations, so it can be seen without opening the log. pytest prints
+      # a failed test as "FAILED tests/...", a failed subtest as "SUBFAILED(...) tests/..." or "SUBFAILED[...]".
       - name: Test
         if: steps.changes.outputs.publish == 'true'
         run: |
           set -o pipefail
           if ! python -m pytest -q -rfE | tee "$RUNNER_TEMP/pytest.txt"; then
-            grep -E '^(FAILED|ERROR) ' "$RUNNER_TEMP/pytest.txt" | head -20 | sed 's/^/::error title=Test failed::/'
+            grep -E '^(SUB)?(FAILED|ERROR)[[( ]' "$RUNNER_TEMP/pytest.txt" | head -20 | sed 's/^/::error title=Test failed::/'
             exit 1
           fi
           python -m unittest discover -s tests -p "test_*.py"
@@ -149,8 +158,11 @@ jobs:
               exit 0
             fi
             if [ "$(git rev-parse HEAD~1)" != "$base" ]; then
+              if ! (set -o pipefail; python -m pytest -q -rfE | tee "$RUNNER_TEMP/pytest.txt"); then
+                grep -E '^(SUB)?(FAILED|ERROR)[[( ]' "$RUNNER_TEMP/pytest.txt" | head -20 | sed 's/^/::error title=Test failed::/'
+                exit 1
+              fi
               python -m unittest discover -s tests -p "test_*.py"
-              python -m pytest -q
               python -m ausmacro.report
               git add index.html
               git diff --cached --quiet || git commit -q --amend --no-edit
