@@ -113,13 +113,30 @@ class SessionTests(unittest.TestCase):
         with self.assertRaisesRegex(ahttp.Skipped, "timed out 2 times in a row"):
             s.get("https://www.rba.gov.au/c.csv")
 
-    def test_a_slow_response_that_kept_arriving_is_not_counted_as_the_host_timing_out(self):
-        url = "https://budget.gov.au/big.pdf"
-        slow = [ahttp.ReadTimeout("response took longer than 120 s")] * 2
-        s, calls, _ = self.session({url: slow + [b"pdf"]})
-        self.assertEqual(s.get(url), b"pdf")
-        self.assertEqual(len(calls), 3)
-        self.assertEqual(s.get("https://budget.gov.au/other.htm"), b"ok")
+    def test_a_slow_response_is_not_tried_again_and_counts_once_towards_the_host_breaker(self):
+        """A response still arriving after MAX_SECONDS would take as long again: it is given up at once, and a second
+        one in a row from the host stops it, so a slow host costs at most two such reads and the rest are read."""
+        big, other = "https://budget.gov.au/big.pdf", "https://budget.gov.au/other.pdf"
+        s, calls, _ = self.session({big: [ahttp.ReadTimeout("response took longer than 120 s"), b"pdf"],
+                                    other: [ahttp.ReadTimeout("response took longer than 120 s"), b"pdf"]})
+        with self.assertRaises(ahttp.ReadTimeout):
+            s.get(big)
+        self.assertEqual(calls, [big])
+        with self.assertRaises(ahttp.ReadTimeout):
+            s.get(other)
+        with self.assertRaisesRegex(ahttp.Skipped, "budget.gov.au timed out 2 times in a row"):
+            s.get("https://budget.gov.au/third.pdf")
+        self.assertEqual(calls, [big, other])
+        self.assertEqual(s.get("https://www.abs.gov.au/next.html"), b"ok")
+
+    def test_a_slow_response_between_quick_ones_does_not_stop_the_host(self):
+        a, b, c = "https://budget.gov.au/a.htm", "https://budget.gov.au/b.pdf", "https://budget.gov.au/c.htm"
+        s, calls, _ = self.session({b: [ahttp.ReadTimeout("response took longer than 120 s")]})
+        self.assertEqual(s.get(a), b"ok")
+        with self.assertRaises(ahttp.ReadTimeout):
+            s.get(b)
+        self.assertEqual(s.get(c), b"ok")
+        self.assertEqual(calls, [a, b, c])
 
     def test_a_timeout_wrapped_by_urllib_counts_as_a_timeout(self):
         url = "https://budget.gov.au/x.pdf"
