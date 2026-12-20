@@ -6,8 +6,9 @@ Session.get is what a fetch run uses. Within one run it:
   another try will not change
 - stops reading a host after it has timed out MAX_TIMEOUTS times in a row, so one unresponsive publisher cannot use
   up the job's time limit and block every other publisher's update. Any successful read from the host starts the
-  count again, so isolated slow reads during a run do not stop it, and a response that kept arriving but took longer
-  than MAX_SECONDS in all (ReadTimeout) is not counted, since the host was answering
+  count again, so isolated slow reads during a run do not stop it. A response that kept arriving but took longer
+  than MAX_SECONDS in all (ReadTimeout) counts once and is not tried again, since another try at the same pace would
+  take as long: one slow host then costs at most MAX_TIMEOUTS * MAX_SECONDS, and the sources after it are still read
 - stops reading anything once the run's deadline has passed
 
 A read refused for either of the last two reasons raises Skipped, whose message says why.
@@ -99,9 +100,9 @@ class Session:
             try:
                 data = self.opener(url, accept, timeout, budget, self.clock)
             except Exception as exc:
-                if _is_timeout(exc) and not isinstance(exc, ReadTimeout):
+                if _is_timeout(exc):
                     self.timeouts[host] = self.timeouts.get(host, 0) + 1
-                if not _retryable(exc) or attempt == self.tries - 1:
+                if isinstance(exc, ReadTimeout) or not _retryable(exc) or attempt == self.tries - 1:
                     raise
                 if self.timeouts.get(host, 0) >= self.max_timeouts:
                     raise
