@@ -245,6 +245,18 @@ class ProseRowTests(unittest.TestCase):
                          ["Growth in the economy is forecast to pick up as the effects of the oil shock ease and the "
                           "unemployment rate is forecast to peak at 5 1/4 per cent in 2027\u201328."])
 
+    def test_a_wrapped_line_holding_one_number_is_prose(self):
+        self.assertFalse(forecasts._is_table_row("to 5"))
+        page = ["Part 1: Overview | Page 3", "The unemployment rate is forecast to rise", "to 5",
+                "per cent by the June quarter of 2027."]
+        self.assertEqual(forecasts.treasury_sentences(production_text([page])),
+                         ["The unemployment rate is forecast to rise to 5 per cent by the June quarter of 2027."])
+
+    def test_a_sentence_cut_off_without_its_full_stop_is_not_kept(self):
+        page = ["Part 1: Overview | Page 3",
+                "Growth is forecast to pick up. The outlook for household consumption remains uncertain because"]
+        self.assertEqual(forecasts.treasury_sentences(production_text([page])), ["Growth is forecast to pick up."])
+
     def test_notes_after_a_row_are_not_prose_without_a_caption(self):
         page = ["Page 46 | Statement 2: Economic Outlook", "Current account balance (per cent of GDP) -2.5 -1 3/4 -2 3/4 -4",
                 "a) Percentage change on preceding year unless otherwise indicated.",

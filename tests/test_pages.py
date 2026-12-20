@@ -305,5 +305,29 @@ class CommodityReleaseTests(unittest.TestCase):
         self.assertIsNone(pages.latest_icp_url("<p>none</p>", self.ICP))
 
 
+class PageParserGapTests(unittest.TestCase):
+    """Synthetic fragments in the RBA's and the ABS's formats for parser paths the saved pages do not reach."""
+    ICP = "https://www.rba.gov.au/statistics/frequency/commodity-prices/"
+
+    def test_year_lists_newest_first(self):
+        html = ('<a href="/statistics/frequency/commodity-prices/2025/">2025</a>'
+                '<a href="/statistics/frequency/commodity-prices/2026/">2026</a>')
+        self.assertEqual(pages.icp_year_urls(html, self.ICP), [self.ICP + "2026/", self.ICP + "2025/"])
+
+    def test_icp_release_title_date_and_paragraphs(self):
+        html = ('<html><body><main><h1>Index of Commodity Prices</h1><p><time datetime="2027-01-06">6 January 2027'
+                '</time></p><p>The index decreased by 1.2 per cent in December in SDR terms.</p>'
+                '<p>Related links</p></main></body></html>')
+        self.assertEqual(pages.icp_release(html), {"title": "Index of Commodity Prices", "date": "2027-01-06",
+                                                   "paragraphs": ["The index decreased by 1.2 per cent in December "
+                                                                  "in SDR terms."]})
+
+    def test_meeting_across_new_year(self):
+        self.assertEqual(pages._meeting_days("31 December\u20131 January", 2028), ("2027-12-31", "2028-01-01"))
+
+    def test_financial_year_period(self):
+        self.assertEqual(pages._period("2025\u201326"), ("financial_year", 2026, 6))
+
+
 if __name__ == "__main__":
     unittest.main()

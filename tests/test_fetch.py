@@ -315,6 +315,24 @@ class ShapeCheckTests(unittest.TestCase):
                                                   "economic": [["cpi", "2026-27", 3.5]]}, old)
         with self.assertRaisesRegex(validate.SchemaError, "no sentences"):
             validate.check("treasury_index", {"sentences": True}, {**old, "sentences": []}, None)
+        fewer = {**old, "aggregates": [["net_debt_pct_gdp", "2026-27", 20.0]]}
+        with self.assertRaisesRegex(validate.SchemaError, "budget aggregates no longer read: net_debt_bn"):
+            validate.check("treasury_index", {}, fewer, old)
+
+    def test_labour_force_confidence_intervals(self):
+        old = {"to_period": "November 2026", "confidence_level": 0.95,
+               "movements": {"employment": {"change": 17900.0, "lower": -48300.0, "upper": 84100.0},
+                             "unemployment_rate": {"change": -0.1, "lower": -0.3, "upper": 0.1}}}
+        validate.check("abs_lf_methodology", {}, old, old)
+        validate.check("abs_lf_methodology", {}, {**old, "to_period": "December 2026"}, old)
+        with self.assertRaisesRegex(validate.SchemaError, "movements no longer in the table: unemployment_rate"):
+            validate.check("abs_lf_methodology", {}, {**old, "movements": {"employment": old["movements"]
+                                                                           ["employment"]}}, old)
+        with self.assertRaisesRegex(validate.SchemaError, "to_period October 2026 is before November 2026"):
+            validate.check("abs_lf_methodology", {}, {**old, "to_period": "October 2026"}, old)
+        with self.assertRaisesRegex(validate.SchemaError, "lacks a change or its interval"):
+            bad = {"employment": {"change": 1.0, "lower": None, "upper": 2.0}}
+            validate.check("abs_lf_methodology", {}, {**old, "movements": bad}, None)
 
     def test_commodity_prices_release(self):
         old = {"date": "2026-12-18", "title": "Index of Commodity Prices December 2026", "url": "u",
