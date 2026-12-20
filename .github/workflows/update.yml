@@ -65,9 +65,11 @@ jobs:
       # good data, and the run is marked failed at the end. New content must also let the page build and the tests
       # pass (--check-page); a source whose new content breaks either is held back the same way, so the rest of the
       # page is still published and the page says which source could not be updated. Reading stops after 12
-      # minutes, and finding which new content breaks the page has 2 more, so the tests, the build and the publish
-      # have time to run inside the job's 20 minutes; sources not read by then keep their data and are recorded in
-      # the manifest as not read. The step's own limit is a backstop.
+      # minutes, and finding which new content breaks the page has 2 more: every page build and test run is cut off
+      # at the end of those 2 minutes, and new content not yet checked by then is held back, so the step ends inside
+      # its own limit and the tests, the build and the publish have time to run inside the job's 20 minutes. Sources
+      # not read by then keep their data and are recorded in the manifest as not read. The step's own limit is a
+      # backstop.
       - name: Fetch every source
         id: fetch
         continue-on-error: true

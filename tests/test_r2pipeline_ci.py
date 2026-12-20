@@ -1,6 +1,8 @@
 """The update job's own shell, run here: the annotation of failed tests, which must name failed subtests, and the
 decision to publish on a scheduled run, which must republish a page whose date-driven text changed though no data
 did, but not republish every hour. Each test runs the step's script from .github/workflows/update.yml."""
+import contextlib
+import io
 import json
 import os
 import re
@@ -162,13 +164,66 @@ class SamePageTests(unittest.TestCase):
 
 
 class FetchStepTimeTests(unittest.TestCase):
-    def test_the_fetch_step_allows_for_reading_and_for_finding_what_breaks_the_page(self):
+    """The fetch step as the workflow runs it, on a clock that only moves when the step waits: reading takes all the
+    time it is allowed, the new content of every source breaks the page, and every build and test run hangs until it
+    is stopped. The step must still end inside its own limit, with the new content held back, not published
+    unchecked."""
+
+    def step(self):
         text = WORKFLOW.read_text(encoding="utf-8")
-        fetch_step = re.search(r"- name: Fetch every source\n(.*?)\n\n", text, re.S).group(1)
-        self.assertIn("--check-page", fetch_step)
-        limit = int(re.search(r"timeout-minutes: (\d+)", fetch_step).group(1))
-        reading = float(re.search(r"--deadline-minutes (\d+(?:\.\d+)?)", fetch_step).group(1))
-        self.assertGreater(limit, reading + fetch.GATE_SECONDS / 60)
+        block = re.search(r"- name: Fetch every source\n(.*?)\n\n", text, re.S).group(1)
+        limit = int(re.search(r"timeout-minutes: (\d+)", block).group(1)) * 60
+        args = re.search(r"run: python -m ausmacro\.fetch (.*)", block).group(1).split()
+        return limit, args
+
+    def test_the_fetch_step_ends_inside_its_limit_when_every_check_hangs(self):
+        from unittest import mock
+        from types import SimpleNamespace
+        from ausmacro.registry import Source
+
+        limit, args = self.step()
+        self.assertIn("--check-page", args)
+        clock = [0.0]
+        runs = []
+
+        class Session:  # every read takes until the reading deadline
+            def __init__(self, deadline_seconds=None, **kw):
+                self.deadline = clock[0] + (deadline_seconds or 0)
+
+            def get(self, url, accept="*/*"):
+                clock[0] = max(clock[0], self.deadline)
+                return url.encode()
+
+        def hang(cmd, timeout=None, **kw):  # a build or test run that never ends before it is stopped
+            runs.append(timeout)
+            self.assertGreater(timeout, 0)
+            clock[0] += timeout
+            raise subprocess.TimeoutExpired(cmd, timeout)
+
+        sources = {sid: Source(id=sid, publisher="P", title=sid, kind="rba_table", url=f"https://example.org/{sid}")
+                   for sid in ("a", "b")}
+        content = {"A": {"units": "Per cent", "frequency": "Daily", "observations": {"2026-01-02": 2.0}}}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "data"
+            args = [str(Path(tmp) / "raw") if a == "raw" else a for a in args]
+            real_run = fetch.run
+            with mock.patch.object(fetch, "time", SimpleNamespace(monotonic=lambda: clock[0])), \
+                    mock.patch.object(fetch.http, "Session", Session), \
+                    mock.patch.object(fetch.registry, "load", return_value=sources), \
+                    mock.patch.object(fetch, "handler_for",
+                                      return_value=lambda s, g, f: (f.get(g, s.url), content)[1]), \
+                    mock.patch.object(fetch.subprocess, "run", side_effect=hang), \
+                    mock.patch.object(fetch, "run", lambda *a, **k: real_run(*a, root=root, **k)), \
+                    mock.patch.dict(os.environ, {"GITHUB_ACTIONS": ""}), \
+                    contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                code = fetch.main(args)
+            self.assertTrue(runs)  # the page was checked at all
+            self.assertLess(clock[0], limit)
+            self.assertEqual(code, 1)  # --strict: the sources held back fail the step, which the job reports
+            manifest = json.loads((root / "manifest.json").read_text())
+            for sid in sources:
+                self.assertIn("HeldBack", manifest[sid]["last_error"])
+                self.assertFalse((root / f"{sid}.json").exists())  # nothing unchecked was published
 
 
 if __name__ == "__main__":
