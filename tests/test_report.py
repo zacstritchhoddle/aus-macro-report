@@ -51,18 +51,20 @@ class HelperTests(unittest.TestCase):
 
 
 class ExcerptTests(unittest.TestCase):
-    def test_excerpt_keeps_whole_sentences_up_to_the_limit(self):
-        text = "First sentence here. Second sentence here. " + "Long " * 200 + "end."
-        self.assertEqual(glossary.excerpt(text), "First sentence here. Second sentence here.")
+    def test_excerpt_keeps_whole_sentences_up_to_the_limit_and_marks_the_cut(self):
+        text = "First sentence here. Second sentence here. " + "Long " * 300 + "end."
+        self.assertEqual(glossary.excerpt(text), "First sentence here. Second sentence here. \u2026")
         self.assertEqual(glossary.excerpt("One. Two."), "One. Two.")
 
     def test_excerpt_takes_the_sentences_that_mention_a_phrase_and_ends_with_a_full_stop(self):
+        # Sentences end only at full stops: a semicolon joins items of one list, which stay together.
         text = ("Inflation is a rise in prices; The trimmed mean drops extremes. Another thing entirely. The trimmed "
                 "mean is underlying inflation")
         self.assertEqual(glossary.excerpt(text, "trimmed mean"),
-                         "The trimmed mean drops extremes. The trimmed mean is underlying inflation.")
-        # a piece that only introduces a list is left out; a trailing semicolon becomes a full stop
-        self.assertEqual(glossary.excerpt("It has two forms; the forms are:; one; two;"), "It has two forms; one; two.")
+                         "Inflation is a rise in prices; The trimmed mean drops extremes. \u2026 The trimmed mean is "
+                         "underlying inflation.")
+        # a sentence that only introduces a list is left out, and the cut shows; a trailing semicolon becomes a full stop
+        self.assertEqual(glossary.excerpt("It has two forms: one; two;"), "It has two forms: one; two.")
 
 
 def sentences(text: str) -> list[str]:
@@ -109,25 +111,26 @@ class BuildTests(unittest.TestCase):
         cls.html = report.build(cls.d, dt.datetime(2026, 12, 20, 9, tzinfo=report.ZONE))
 
     def test_every_term_has_a_whole_definition_from_its_publisher(self):
-        """Each definition is whole sentences of the publisher's entry, in the entry's order, and stops only where
-        the next sentence would take it past the 600 characters a definition is given on the page."""
+        """Each definition is whole sentences of the publisher's entry (ended only at full stops), in the entry's
+        order, with an ellipsis wherever a sentence of the entry is left out, and stops only where the next sentence
+        would take it past the characters a definition is given on the page."""
         defs = glossary.definitions(self.d.raw, self.d.registry)
         self.assertEqual(set(defs), {t.id for t in glossary.terms()})
+        strip = lambda x: x.strip().rstrip(".;,:")
         for k, v in defs.items():
             with self.subTest(term=k):
                 self.assertTrue(v.url.startswith("https://"))
                 entry = self.d.raw[v.term.source]["entries"][v.term.entry]["definition"]
-                pieces = sentences(entry)
-                if v.term.mentions:
-                    pieces = [p for p in pieces if v.term.mentions.lower() in p.lower()] or pieces
-                pieces = [p for p in pieces if not p.rstrip(" .;").endswith(":")]
-                shown = sentences(v.text)
-                self.assertTrue(shown)
-                self.assertTrue(v.text.endswith("."))
-                strip = lambda x: x.rstrip(".;,")
-                self.assertEqual([strip(x) for x in shown], [strip(x) for x in pieces[:len(shown)]])
-                if len(shown) < len(pieces):
-                    self.assertGreater(len(" ".join(pieces[:len(shown) + 1])), 600)
+                pieces = [strip(p) for p in glossary.SENTENCE_END.split(entry) if p.strip()]
+                parts = [strip(p) for chunk in v.text.split(glossary.CUT) for p in glossary.SENTENCE_END.split(chunk)
+                         if p.strip()]
+                self.assertTrue(parts)
+                self.assertTrue(v.text.endswith((".", glossary.CUT)))
+                at = [pieces.index(p) for p in parts]
+                self.assertEqual(at, sorted(at))
+                self.assertEqual(glossary.CUT in v.text, at != list(range(len(pieces))))
+                if at[-1] < len(pieces) - 1 and len(at) > 1:
+                    self.assertGreater(sum(len(pieces[i]) + 1 for i in at) + len(pieces[at[-1] + 1]), glossary.LIMIT)
 
     def test_every_section_with_a_quotable_source_has_quotes_that_are_cited_and_dated(self):
         found = quotes.collect(self.d)

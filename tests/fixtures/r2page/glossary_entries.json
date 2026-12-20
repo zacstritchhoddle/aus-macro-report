@@ -1,0 +1,29 @@
+{
+ "note": "Glossary entries as read from the ABS's own glossary pages by the fetch on 2026-12-20 (data/abs_lf_glossary.json, data/abs_cpi_analytical.json, data/abs_lending_glossary.json at commit ea0848d).",
+ "entries": {
+  "employed": {
+   "source": "abs_lf_glossary",
+   "entry": "employed",
+   "url": "https://www.abs.gov.au/methodologies/labour-force-australia-methodology/nov-2026",
+   "definition": "All people aged 15 years and over who met one of the following criteria during the reference week: Worked for one hour or more for pay, profit, commission or payment in kind, in a job or business or on a farm (employees and owner managers of incorporated or unincorporated enterprises); Worked for one hour or more without pay in a family business or on a farm (contributing family workers); Were employees who had a job but were not at work and were: away from work for less than four weeks up to the end of the reference week; or; away from work for more than four weeks up to the end of the reference week and received pay for some or all of the four week period to the end of the reference week; or; away from work as a standard work or shift arrangement; or; on strike or locked out; or; on workers' compensation and expected to return to their job; Were owner managers who had a job, business or farm, but were not at work"
+  },
+  "trimmed_mean": {
+   "source": "abs_cpi_analytical",
+   "entry": "underlying trend series, 'trimmed mean' and 'weighted median'",
+   "url": "https://www.abs.gov.au/methodologies/consumer-price-index-australia-methodology/oct-2026",
+   "definition": "The trimmed mean and weighted median are two analytical measures of trend inflation, first calculated from the June quarter 2002. Both measures are derived using standard ABS seasonal adjustment techniques. For further details, refer to the Information Paper: Seasonal Adjustment of Consumer Price Indexes, 2011; The trimmed mean and weighted median are constructed from the distribution of expenditure classes, which are derived as follows : The CPI expenditure classes are ranked from lowest to highest according to the seasonally adjusted percentage change from the previous month; The seasonally adjusted relative weight of each expenditure class is calculated based on its previous month contribution to the All groups CPI; The 'Trimmed mean' is calculated using a weighted average of percentage change from the previous month (seasonally adjusted) from the middle 70 per cent of the distribution; The 'Weighted median' is calculated using the percentage change from the previous month (seasonally adjusted) from the expenditure class at the 50th percentile of the distribution"
+  },
+  "goods_component": {
+   "source": "abs_cpi_analytical",
+   "entry": "all groups cpi, goods component",
+   "url": "https://www.abs.gov.au/methodologies/consumer-price-index-australia-methodology/oct-2026",
+   "definition": "Comprises the groups/sub-groups: Food and non-alcoholic beverages group (except restaurant meals); Alcohol and tobacco group; Clothing and footwear group (except cleaning, repair and hire of clothing and footwear); Furnishings, household equipment and services group (except Domestic and household services sub-group); Utilities sub-group; Audio, visual and computing equipment and services sub-group; Newspapers, books and stationery sub-group. Comprises the expenditure classes: New dwelling purchase by owner-occupiers; Pharmaceutical products; Motor vehicles; Automotive fuel; Spare parts and accessories for motor vehicles; Equipment for sports, camping and open-air recreation; Games, toys and hobbies; Pets and related products"
+  },
+  "first_home_buyers": {
+   "source": "abs_lending_glossary",
+   "entry": "first home buyers",
+   "url": "https://www.abs.gov.au/methodologies/lending-indicators-methodology/sep-quarter-2026",
+   "definition": "First home buyers are borrowers entering the home ownership market for the first time, whether or not they are purchasing a dwelling for owner-occupation or investment purposes. This includes all borrowers entering the home ownership market for the first time, regardless of whether or not they have received or are eligible for a first-home buyer grant. If there is more than one party to the loan, a loan is classified as being to a first-home buyer if none of the borrowing parties to the commitment have previously owned a dwelling. It excludes: internal refinance and external refinance of loans that were originally made to first-home buyers."
+  }
+ }
+}
