@@ -21,8 +21,8 @@ def line_chart_d(cid, series, ylo, yhi, ystep, xlabels_at, band=None, fmt=lambda
     v = ylo
     while v <= yhi + 1e-9:
         out.append(f'<line class="grid" x1="{ml}" x2="{ml+pw}" y1="{Y(v):.1f}" y2="{Y(v):.1f}"/>')
-        out.append(f'<text class="ytick" x="{ml-6}" y="{Y(v)+4:.1f}">{v:g}</text>')
-        v += ystep
+        out.append(f'<text class="ytick" x="{ml-6}" y="{Y(v)+4:.1f}">{tick(v)}</text>')
+        v = round(v + ystep, 9)  # adding steps in floating point drifts, so 0 would print as 5.55e-17
     if ylo < 0 < yhi:
         out.append(f'<line class="axis" x1="{ml}" x2="{ml+pw}" y1="{Y(0):.1f}" y2="{Y(0):.1f}"/>')
     for i, k in enumerate(keys):
@@ -65,8 +65,8 @@ def vbar_chart_d(cid, data, ylo, yhi, ystep, col, xlabels_at, labelled, fmt=lamb
     v = ylo
     while v <= yhi + 1e-9:
         out.append(f'<line class="grid" x1="{ML}" x2="{ML+pw}" y1="{Y(v):.1f}" y2="{Y(v):.1f}"/>')
-        out.append(f'<text class="ytick" x="{ML-6}" y="{Y(v)+4:.1f}">{v:g}</text>')
-        v = round(v + ystep, 6)
+        out.append(f'<text class="ytick" x="{ML-6}" y="{Y(v)+4:.1f}">{tick(v)}</text>')
+        v = round(v + ystep, 9)
     for i, k in enumerate(keys):
         val = data[k]; cx = ML + slot * (i + 0.5)
         y0, y1 = Y(max(0, val)), Y(min(0, val))
@@ -92,7 +92,7 @@ def table(head, rows):
 
 # Each chart is drawn twice: the desktop SVG (class chart-d) and the phone SVG (class chart-m).
 # CSS shows one or the other at the 520 px breakpoint.
-from .charts_m import band_key, line_chart_m, vbar_chart_m  # noqa: E402
+from .charts_m import band_key, line_chart_m, tick, vbar_chart_m  # noqa: E402
 
 
 def _d(svg: str) -> str:
