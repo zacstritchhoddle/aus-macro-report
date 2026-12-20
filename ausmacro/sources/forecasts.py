@@ -98,8 +98,7 @@ class TreasuryForecasts:
     outcome_years: tuple[str, ...] = field(default=())
     labels: dict[str, str] = field(default_factory=dict)
     # Each table's notes as printed under it ("a) Real GDP and nominal GDP are percentage change on preceding year.
-    # Employment, ... are through-the-year growth to the June quarter. ..."), keyed "economic", "aggregates" and,
-    # when that table added rows, "domestic".
+    # Employment, ... are through-the-year growth to the June quarter. ..."), keyed "economic" and "aggregates".
     notes: dict[str, list[str]] = field(default_factory=dict)
     # Each value's text as printed ("1 1/2", "1,026.0"), keyed as in economic and aggregates.
     as_printed: dict[tuple[str, str], str] = field(default_factory=dict)
@@ -617,17 +616,8 @@ def treasury_forecasts(text: str, document: str | None = None) -> TreasuryForeca
     if not economic:
         raise ValueError("Treasury text has no 'Major economic parameters' table with real GDP, CPI, WPI and "
                          "the unemployment rate")
-    for table in _tables(lines, re.compile(r"^Table\s+\d+(\.\d+)*:?\s+Domestic economy forecasts", re.I)):
-        extra_printed: dict[tuple[str, str], str] = {}
-        extra, _ = _economic_table(table.lines, known_only=True, labels=labels, printed=extra_printed, order=order)
-        added = False
-        for key, value in extra.items():
-            if key not in economic:
-                economic[key] = value
-                printed[key] = extra_printed[key]
-                added = True
-        if added:
-            notes.setdefault("domestic", table.notes)
+    # Only the major economic parameters table is read. A detailed domestic economy table's rows have bases its own
+    # notes give, and those rows were never read from a live document, so none are added.
 
     aggregates: dict[tuple[str, str], float] = {}
     for table in _tables(lines, re.compile(r"^Table\s+\d+(\.\d+)*:?\s+Budget aggregates", re.I)):
