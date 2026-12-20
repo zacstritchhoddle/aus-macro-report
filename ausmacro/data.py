@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import PROJECT_ROOT, registry
+from .fmt import MONTH as MONTH_NAMES
 from .sources import abs_api
 
 DATA_ROOT = PROJECT_ROOT / "data"
@@ -34,6 +35,9 @@ class Series:
     source: str
     change: str = "pp"
     decimals: int = 1
+    # Notes on single periods, shown beside the period wherever it is printed: a month the publisher calls a
+    # preliminary estimate, or a month that is not over yet.
+    notes: dict[str, str] = field(default_factory=dict)
 
     @property
     def periods(self) -> list[str]:
@@ -81,7 +85,7 @@ class Series:
 
     def window(self, start: str) -> "Series":
         return Series(self.key, self.name, {k: v for k, v in self.values.items() if k >= start}, self.unit,
-                      self.basis, self.source, self.change, self.decimals)
+                      self.basis, self.source, self.change, self.decimals, dict(self.notes))
 
 
 def freq(period: str) -> str:
@@ -152,6 +156,10 @@ class Data:
     series: dict[str, Series] = field(default_factory=dict)
     labels: dict[str, dict[str, dict[str, str]]] = field(default_factory=dict)
     releases: dict[str, Release] = field(default_factory=dict)
+    # (series key, period) pairs whose value is the figure the RBA's Index of Commodity Prices release states, in
+    # place of the change calculated from the index levels
+    stated: set[tuple[str, str]] = field(default_factory=set)
+    icp: "IcpRelease | None" = None
 
     def __getitem__(self, key: str) -> Series:
         return self.series[key]
@@ -175,6 +183,13 @@ class Data:
 
     def retrieved(self, source: str) -> str | None:
         return self.manifest.get(source, {}).get("retrieved_at")
+
+    def status(self, source: str) -> dict[str, str | None]:
+        """How the latest attempt to read a source went, from the manifest: when it was last attempted
+        (checked_at), when it was last read successfully (last_ok_at) and the error of the latest attempt
+        (last_error, None when it succeeded). Keys the manifest does not hold are None."""
+        m = self.manifest.get(source, {})
+        return {k: m.get(k) for k in ("checked_at", "last_ok_at", "last_error")}
 
 
 def _abs(data: Data, source: str) -> list[dict[str, str]]:
@@ -265,8 +280,10 @@ def _wages(d: Data) -> None:
     _add(d, wpi)
     cpi = d["cpi_q_999901"].values
     real = {q: ((1 + w / 100) / (1 + cpi[q] / 100) - 1) * 100 for q, w in wpi.values.items() if q in cpi}
-    _add(d, Series("real_wpi", f"Real {name}", real, "%",
-                   "year-ended % change, Wage Price Index deflated by the CPI, seasonally adjusted, quarterly", "abs_wpi"))
+    # Named for the calculation, from the names of the two published series it is made from
+    cpi_name = d["cpi_q_999901"].name.split(",")[0]
+    _add(d, Series("real_wpi", f"{name} deflated by the {cpi_name}", real, "%",
+                   f"year-ended % change, {lab['TSEST']['20'].lower()}, quarterly", "abs_wpi"))
 
 
 def _national_accounts(d: Data) -> None:
@@ -301,6 +318,12 @@ def _national_accounts(d: Data) -> None:
     _add(d, Series("business_investment_y", name, growth(inv, 4), "%", f"year-ended % change, {lab['MEASURE']['VCH'].lower()}, {sa}", "abs_business_investment"))
 
 
+def rba_name(s: dict) -> str:
+    """An RBA statistical series' name: its description up to the first ';' ('AUD/USD Exchange Rate',
+    'Australian Dollar Trade-weighted Index'), or its title when it has no description."""
+    return (s.get("description") or s["title"]).split(";")[0].strip()
+
+
 def places(values) -> int:
     """The most decimal places the publisher used in a series, so figures are shown as precisely as published."""
     return max((len(repr(float(v)).split(".")[1].rstrip("0")) for v in values), default=1) or 1
@@ -327,12 +350,15 @@ def _external(d: Data) -> None:
     _add(d, Series("current_account", lab["DATA_ITEM"]["100"], {k: v * 10 ** mult / 1e6 for k, v in abs_api.series(rows, DATA_ITEM="100").items()},
                    "$m", f"{lab['MEASURE']['1'].lower()}, {lab['TSEST']['20'].lower()}, quarterly", "abs_current_account", "abs", 0))
     fx = d.raw["rba_exchange_rates"]
-    _add(d, Series("aud_usd_daily", "Australian dollar in US dollars", fx["FXRUSD"]["observations"], "rate",
-                   f"US$ per A$, {fx['FXRUSD']['type'].lower()}, daily", "rba_exchange_rates", "pct", 4))
-    _add(d, Series("twi_daily", fx["FXRTWI"]["title"].split(" May")[0], fx["FXRTWI"]["observations"], "index",
-                   f"index, {fx['FXRTWI']['type'].lower()}, daily", "rba_exchange_rates", "pct", 1))
-    _add(d, Series("aud_usd", "Australian dollar in US dollars", monthly_average(fx["FXRUSD"]["observations"]), "rate",
-                   "US$ per A$, monthly average of daily rates", "rba_exchange_rates", "pct", 2))
+    usd, twi = fx["FXRUSD"], fx["FXRTWI"]
+    _add(d, Series("aud_usd_daily", rba_name(usd), usd["observations"], "rate",
+                   f"{usd['title']}, {usd['type'].lower()}, daily", "rba_exchange_rates", "pct", 4))
+    _add(d, Series("twi_daily", rba_name(twi), twi["observations"], "index",
+                   f"index, {twi['title'].removeprefix(rba_name(twi)).strip()}, {twi['type'].lower()}, daily",
+                   "rba_exchange_rates", "pct", 1))
+    _add(d, Series("aud_usd", rba_name(usd), monthly_average(usd["observations"]), "rate",
+                   f"{usd['title']}, {usd['type'].lower()}, monthly average of daily rates", "rba_exchange_rates",
+                   "pct", 2))
 
 
 def _finance(d: Data) -> None:
@@ -340,16 +366,16 @@ def _finance(d: Data) -> None:
     for sid, key in (("DGFACH12", "credit_housing"), ("DGFACOH12", "credit_owner_occupier"),
                      ("DGFACIH12", "credit_investor"), ("DGFACBNW12", "credit_business"), ("DGFACNW12", "credit_total")):
         s = credit[sid]
-        name = s["title"].removeprefix("Credit; ").split(";")[0]
-        _add(d, Series(key, name, month_end(s["observations"]), "%",
-                       f"12-month-ended % change, {s['type'].lower()}, monthly", "rba_credit"))
+        parts = [x.strip() for x in s["title"].split(";")]
+        # 'Credit; Housing; 12-month ended growth' is housing credit, measured as 12-month ended growth
+        _add(d, Series(key, parts[1], month_end(s["observations"]), "%",
+                       f"{parts[-1]}, {s['type'].lower()}, monthly", "rba_credit"))
     rates = d.raw["rba_housing_rates"]
     for sid, key in (("FLRHOOTA", "mortgage_rate_outstanding"), ("FLRHOFTA", "mortgage_rate_new")):
         s = rates[sid]
         parts = [x.strip() for x in s["title"].split(";")]
-        kind, occupier = parts[2], parts[3].lower()
-        name = (f"Lending rate on new {occupier} housing loans{kind[len('New loans'):]}" if kind.startswith("New loans")
-                else f"Lending rate on {kind.lower()} {occupier} housing loans")
+        # The RBA's own title: 'Lending rates (housing credit, outstanding, owner-occupied, all loans, all institutions)'
+        name = f"{parts[0]} ({', '.join(x[0].lower() + x[1:] for x in parts[1:])})"
         values = month_end(s["observations"])
         _add(d, Series(key, name, values, "%", f"{s['units'].lower()}, {s['type'].lower()}, monthly",
                        "rba_housing_rates", "pp", places(values.values())))
@@ -357,19 +383,41 @@ def _finance(d: Data) -> None:
     lab = d.labels["abs_housing_lending"]
     for code, key in (("TOT", "new_loans"), ("DV5167", "new_loans_owner_occupier"), ("DV5168", "new_loans_investor")):
         values = abs_api.series(rows, HOUSING_PURPOSE=code)
-        name = "New housing loan commitments" + ("" if code == "TOT" else f", {lab['HOUSING_PURPOSE'][code].lower()}")
+        first = next(r for r in rows if r["HOUSING_PURPOSE"] == code)
+        # 'New loan commitments (total dwellings excluding refinancing)', with the purpose after it for a purpose
+        name = (f"{lab['DATA_ITEM'][first['DATA_ITEM']]} ({lab['LOAN_PURPOSE'][first['LOAN_PURPOSE']].lower()}"
+                + ("" if code == "TOT" else f", {lab['HOUSING_PURPOSE'][code].lower()}") + ")")
         _add(d, Series(key + "_q", name, growth(values, 1), "%",
                        f"quarterly % change in value, {lab['TSEST']['20'].lower()}", "abs_housing_lending"))
+    _cash_rate(d)
+
+
+def _cash_rate(d: Data) -> None:
+    """The cash rate target at the end of each month. Months the RBA's daily table F1 covers take its last
+    observation in the month, up to its latest date, and earlier months the level set by the decisions in force at
+    the month's end. A month F1 has not finished is noted with the date its observations run to."""
     cash = d.raw["rba_cash_rate"]
     changes = cash["changes"]
-    first = changes[0][0][:7]
-    last = cash["latest"]["effective_date"][:7]
-    months, m = [], first
+    f1 = (d.raw.get("rba_cash_rate_target") or {}).get("FIRMMCRTD")
+    daily = dict(sorted((f1 or {}).get("observations", {}).items()))
+    last = max(cash["latest"]["effective_date"], max(daily, default=""))[:7]
+    months, m = [], changes[0][0][:7]
     while m <= last:
         months.append(m)
         m = shift(m, 1)
-    _add(d, Series("cash_rate", "Cash rate target", step_series(changes, months), "%",
-                   "end of month, per cent", "rba_cash_rate", "pp", 2))
+    values = step_series(changes, months)
+    values.update(month_end(daily))
+    notes = {}
+    if daily:
+        end = max(daily)
+        month_last = (dt.date(int(end[:4]), int(end[5:7]), 28) + dt.timedelta(days=4)).replace(day=1) - dt.timedelta(days=1)
+        if end < month_last.isoformat():
+            notes[end[:7]] = f"to {int(end[8:])} {MONTH_NAMES[int(end[5:7]) - 1]}"
+    name = f1["title"] if f1 else d.title("rba_cash_rate").split(",")[0]
+    units = (f1 or {}).get("units", "per cent").lower()
+    s = Series("cash_rate", name, values, "%", f"{units}, end of month", "rba_cash_rate_target" if f1 else "rba_cash_rate",
+               "pp", 2, notes)
+    _add(d, s)
 
 
 ICP_ID = re.compile(r"GRCP([A-Z]{2}S?)(SDR|AD)")
@@ -399,6 +447,7 @@ def _commodities(d: Data) -> None:
         for lag, word in ((1, "monthly"), (12, "year-ended")):
             _add(d, Series(f"icp_{'m' if lag == 1 else 'y'}_{group}_{cur}", label, growth(values, lag), "%",
                            f"{word} % change, {terms}monthly", "rba_commodity_prices"))
+    _apply_icp_release(d)
     if "abs_commodity_exports" in d.raw:
         rows = _abs(d, "abs_commodity_exports")
         lab = d.labels["abs_commodity_exports"]
@@ -410,6 +459,121 @@ def _commodities(d: Data) -> None:
             _add(d, Series(f"exports_{code}", name, values, "$m", f"$ million, {basis}", "abs_commodity_exports", "pct", 0))
             _add(d, Series(f"exports_y_{code}", name, growth(values, 12), "%", f"year-ended % change, {basis}",
                            "abs_commodity_exports"))
+
+
+_MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
+_FIGURE = re.compile(r"(\d+(?:\.\d+)?)\s*per\s*cent")
+_UP = re.compile(r"\b(?:increas\w*|r[io]se\w*|risen|higher)\b", re.I)
+_DOWN = re.compile(r"\b(?:decreas\w*|f[ae]ll\w*|lower)\b", re.I)
+_YEAR = re.compile(r"\b(?:past|over the|previous) year\b|\byear-ended\b|\byear earlier\b", re.I)
+
+
+@dataclass
+class IcpRelease:
+    """What the RBA's Index of Commodity Prices release states in its own words.
+
+    month is the month the release covers (from its title). figures maps (measure, currency, period) to the
+    change the release states, in per cent: measure is "all" for the index or "spot" for the index with bulk
+    commodities spot prices, currency is "SDR" or "AD", and period is a month (YYYY-MM) for a monthly change or
+    "year" for the change over the year to the release's month. preliminary holds the months the release calls
+    preliminary estimates.
+    """
+
+    month: str
+    figures: dict[tuple[str, str, str], float]
+    preliminary: set[str]
+
+
+def _month_of(name: str, release_month: str) -> str:
+    """A month named in a release, as YYYY-MM: the latest such month no later than the release's own month."""
+    n = _MONTHS.split("|").index(name.capitalize()) + 1
+    y, m = int(release_month[:4]), int(release_month[5:])
+    return f"{y if n <= m else y - 1}-{n:02d}"
+
+
+def icp_release(content: object) -> IcpRelease | None:
+    """The changes the RBA's Index of Commodity Prices release states, read from its own sentences. A figure is
+    kept only when its sentence settles its direction, currency and period; a figure stated twice with different
+    values is dropped rather than guessed."""
+    if not isinstance(content, dict):
+        return None
+    title = re.findall(rf"\b({_MONTHS})\s+(\d{{4}})\b", content.get("title") or "")
+    if not title:
+        return None
+    name, year = title[-1]
+    month = f"{year}-{_MONTHS.split('|').index(name) + 1:02d}"
+    found: dict[tuple[str, str, str], set[float]] = {}
+    preliminary: set[str] = set()
+    for para in content.get("paragraphs") or []:
+        for m in re.finditer(rf"[Pp]reliminary estimates? for ({_MONTHS})\b", para):
+            preliminary.add(_month_of(m.group(1), month))
+        for sent in re.split(r"(?<=\.)\s+(?=[A-Z])", para):
+            if not re.search(r"\bindex\b", sent, re.I):
+                continue
+            for clause in re.split(r",\s*", sent):
+                figs = _FIGURE.findall(clause)
+                unchanged = not figs and re.search(r"\bunchanged\b", clause, re.I)
+                if len(figs) > 1 or not (figs or unchanged) or re.search(r"subind", clause, re.I):
+                    continue
+                up, down = bool(_UP.search(clause)), bool(_DOWN.search(clause))
+                if figs and up == down:
+                    continue
+                value = 0.0 if unchanged else float(figs[0]) * (1 if up else -1)
+
+                def currency(text: str) -> str | None:
+                    found_c = {c for c, pat in (("SDR", r"\bSDR\b"), ("AD", r"Australian dollar|A\$"),
+                                                ("US", r"US dollar|US\$")) if re.search(pat, text)}
+                    return found_c.pop() if len(found_c) == 1 else None
+
+                cur = currency(clause) or (None if re.search(r"dollar|SDR|\$", clause) else currency(sent))
+                if cur not in ("SDR", "AD"):
+                    continue
+                period = None
+                for text in (clause, sent):
+                    named = re.findall(rf"\b({_MONTHS})\b", text)
+                    if named:
+                        period = _month_of(named[0], month)
+                        break
+                    if _YEAR.search(text):
+                        period = "year"
+                        break
+                if period is None and _YEAR.search(para):
+                    period = "year"
+                if period is None:
+                    continue
+                measure = "spot" if re.search(r"\bspot\b", sent, re.I) else "all"
+                found.setdefault((measure, cur, period), set()).add(value)
+    figures = {k: v.pop() for k, v in found.items() if len(v) == 1}
+    return IcpRelease(month, figures, preliminary)
+
+
+def _apply_icp_release(d: Data) -> None:
+    """Puts the figures the RBA's release states in place of the changes calculated from the index levels, which
+    are published to one or two decimal places and so can differ from the release in the last place. Applied only
+    when the release covers the same month as the latest index level, and the months it calls preliminary are
+    noted on every index series."""
+    rel = icp_release(d.raw.get("rba_icp_release"))
+    level = d.series.get("icp_AI_SDR")
+    if rel is None or level is None or rel.month != level.latest:
+        return
+    d.icp = rel
+    group = {"all": "AI", "spot": "AIS"}
+    for (measure, cur, period), v in rel.figures.items():
+        key = f"icp_{'y' if period == 'year' else 'm'}_{group[measure]}_{cur}"
+        p = rel.month if period == "year" else period
+        s = d.series.get(key)
+        if s is not None and p in s.values:
+            s.values[p] = v
+            d.stated.add((key, p))
+    for key in sorted({k for k, _ in d.stated}):
+        s = d.series[key]
+        months = [f"{MONTH_NAMES[int(p[5:]) - 1]} {p[:4]}" for p in sorted(p for k, p in d.stated if k == key)]
+        s.basis += f", {' and '.join(months)} as stated in the RBA's release"
+    for s in d.series.values():
+        if s.source == "rba_commodity_prices":
+            for p in rel.preliminary:
+                if p in s.values:
+                    s.notes[p] = "preliminary estimate"
 
 
 def target_band(d: Data) -> tuple[float, float] | None:
