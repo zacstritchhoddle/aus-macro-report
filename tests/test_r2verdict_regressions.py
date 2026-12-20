@@ -75,6 +75,18 @@ def ur(values):
              "seasonally adjusted, monthly")
 
 
+def ur_two_years():
+    return ur_from("2025-01", [4.0, 4.0, 4.1, 4.1, 4.1, 4.1, 4.2, 4.2, 4.4, 4.3, 4.3, 4.1] + UR_2026_TO_NOV)
+
+
+def ur_from(start, values):
+    return S("unemployment_rate", monthly(start, values), "abs_labour_force", "Unemployment rate",
+             "seasonally adjusted, monthly")
+
+
+UR_2026_TO_NOV = [4.3, 4.3, 4.4, 4.3, 4.4, 4.4, 4.5, 4.5, 4.7, 4.9, 4.8]
+
+
 CPI_REL = rel("abs_cpi_release", "2026-10", "2026-11-25")
 LF_REL = rel("abs_lf_release", "2026-11", "2026-12-17")
 WPI_REL = rel("abs_wpi_release", "2026-Q3", "2026-11-18")
@@ -173,6 +185,53 @@ class WrongSeries(unittest.TestCase):
                   "2026-11-11", "ABS", "2026-Q3")
         self.assertEqual((v.kind, v.series), ("consistent", "new_loans_q"))
 
+    # Another economy named anywhere in the name's clause, with 'growth' or 'rates' between name and place, and the
+    # components and measures of inflation the report does not have.
+    ELSEWHERE = ["Inflation has fallen in many advanced economies.", "Inflation rates in many advanced economies have "
+                 "fallen.", "Inflation in services fell.", "Core inflation fell.", "Rental inflation fell.",
+                 "Electricity inflation fell.", "Tradables inflation fell.", "Non-tradables inflation fell.",
+                 "Inflation has risen overseas.", "Inflation among Australia's major trading partners has fallen."]
+
+    def test_inflation_elsewhere_or_of_a_component_is_not_cpi(self):
+        for text in self.ELSEWHERE:
+            with self.subTest(text=text):
+                self.assertIn(kind(text, self.cpi, "inflation"), NOT_JUDGED)
+
+    def test_growth_in_another_economy_is_not_australian_gdp(self):
+        d = make(gdp(0.52, 0.34), releases=[NA_REL])
+        for text in ("GDP growth in the United States picked up.", "GDP growth in China slowed.",
+                     "GDP growth in Australia's major trading partners slowed.",
+                     "Economic growth has slowed in many advanced economies."):
+            with self.subTest(text=text):
+                self.assertIn(kind(text, d, "activity"), NOT_JUDGED)
+
+    def test_non_mining_investment_is_not_total_business_investment(self):
+        bi = S("business_investment_q", {"2026-Q2": -0.2, "2026-Q3": 6.6}, "abs_business_investment",
+               "Total private business investment", QTR)
+        d = make(bi, releases=[NA_REL])
+        self.assertIn(kind("Non-mining business investment fell.", d, "activity"), NOT_JUDGED)
+
+    def test_private_business_investment_is_the_abs_series(self):
+        # The ABS's series is 'Total private business investment'.
+        bi = S("business_investment_q", {"2026-Q2": -0.2, "2026-Q3": 6.6}, "abs_business_investment",
+               "Total private business investment", QTR)
+        d = make(bi, releases=[NA_REL])
+        for text, expected in (("Private business investment rose 6.6 per cent in the September quarter.",
+                                "consistent"),
+                               ("Total private business investment grew 6.6 per cent.", "consistent"),
+                               ("Private business investment fell in the September quarter.", "inconsistent")):
+            with self.subTest(text=text):
+                v = check(text, d, "activity")
+                self.assertEqual((v.kind, v.series), (expected, "business_investment_q"))
+
+    def test_australia_beside_another_economy_is_still_judged(self):
+        d = make(cpi([5.2, 4.9]), gdp(0.52, 0.34), releases=[CPI_REL, NA_REL])
+        self.assertEqual(kind("Inflation has fallen in Australia, as it has in many advanced economies.", d,
+                              "inflation"), "consistent")
+        self.assertEqual(kind("Global inflation pressures have eased, and Australian inflation fell.", d,
+                              "inflation"), "consistent")
+        self.assertEqual(kind("Australian GDP grew 0.3 per cent.", d, "activity"), "consistent")
+
 
 def icp():
     """The RBA's index and rural subindex, with levels, monthly and annual changes: the rural subindex fell over the
@@ -265,6 +324,16 @@ class DirectionWords(unittest.TestCase):
         d = make(gdp(0.52, 0.34), releases=[NA_REL])
         self.assertEqual(kind("GDP growth eased 0.2 percentage points to 0.3 per cent.", d, "activity"), "consistent")
 
+    def test_growth_eased_to_its_figure_is_the_pace(self):
+        # Growth went from 0.5% to 0.3%: 'GDP growth eased 0.3 per cent' says where the rate went, as a change in
+        # a rate would be in percentage points; 'GDP eased 0.3 per cent' says output fell.
+        d = make(gdp(0.52, 0.34), releases=[NA_REL])
+        self.assertEqual(kind("GDP growth eased 0.3 per cent.", d, "activity"), "consistent")
+        self.assertEqual(kind("Growth in GDP eased 0.3 per cent.", d, "activity"), "consistent")
+        self.assertEqual(kind("GDP growth picked up 0.3 per cent.", d, "activity"), "inconsistent")
+        self.assertEqual(kind("GDP eased 0.3 per cent.", d, "activity"), "inconsistent")
+        self.assertIn(kind("GDP growth eased 0.5 per cent.", d, "activity"), NOT_JUDGED)
+
     def test_higher_than_expected_is_not_a_rise(self):
         d = make(trimmed([3.9, 3.8]), releases=[CPI_REL])
         self.assertIn(kind("Underlying inflation has been higher than expected.", d, "inflation"), NOT_JUDGED)
@@ -350,6 +419,54 @@ class Periods(unittest.TestCase):
         d = make(ur([4.1, 4.3, 4.4, 4.3, 4.4, 4.4, 4.5, 4.5, 4.7, 4.9, 4.8]), releases=[LF_REL])
         self.assertEqual(kind("The unemployment rate has already increased from 4.1 per cent in January to 4.9 per "
                               "cent in October 2026.", d, "labour", "2026-12-11", "Treasury"), "consistent")
+
+    def test_a_month_without_a_year_is_never_a_year_before_the_document(self):
+        # 2025: September 4.4, October 4.3 (a fall). 2026: September 4.7, October 4.9 (a rise). November's release
+        # came 17 days after the month, so October's is dated 17 November: a document of 16 November cannot be shown
+        # to have had it.
+        d = make(ur_two_years(), releases=[LF_REL])
+        for text in ("The unemployment rate rose in October.", "The unemployment rate rose to 4.9 per cent in "
+                     "October."):
+            with self.subTest(text=text):
+                v = check(text, d, "labour", "2026-11-16", "Treasury")
+                self.assertIn(v.kind, NOT_JUDGED)
+                self.assertNotIn("2025", v.text)
+        v = check("The unemployment rate rose in October.", d, "labour", "2026-12-08", "Treasury")
+        self.assertEqual(v.kind, "consistent")
+        self.assertIn("from 4.7% in September to 4.9% in October 2026", v.text)
+
+    def test_a_month_that_names_a_meeting_or_a_document_is_not_the_claims_period(self):
+        # November 2025 fell; October 2026, the latest out on 8 December 2026, rose.
+        values = monthly("2025-01", [2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 2.4, 3.6, 3.8, 3.4, 3.5,
+                                     3.0, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.8, 4.3, 4.9])
+        d = make(S("cpi_m_10001", values, "abs_cpi_monthly", "All groups CPI", CPI),
+                 S("cpi_m_999902", values, "abs_cpi_monthly_sa", "Trimmed Mean", CPI), releases=[CPI_REL])
+        v = check("At its November meeting, the Board noted that inflation had risen.", d, "inflation")
+        self.assertEqual(v.kind, "consistent")
+        self.assertIn("from 4.3% in September to 4.9% in October 2026", v.text)
+        v = check("Underlying inflation picked up in the November Statement's forecasts.", d, "inflation")
+        self.assertNotEqual(v.kind, "inconsistent")
+        self.assertNotIn("2025", v.text)
+
+    def test_a_statement_named_by_its_month_is_not_the_period_compared(self):
+        # On 8 December the October Labour Force was the latest out: July to August held, September to October rose.
+        d = make(ur_two_years(), releases=[LF_REL])
+        v = check("The unemployment rate has risen by more than was forecast in the August Statement.", d, "labour",
+                  "2026-12-08")
+        self.assertEqual(v.kind, "consistent")
+        self.assertIn("October 2026", v.text)
+        self.assertNotIn("August", v.text)
+
+    def test_a_move_too_small_to_show_is_not_matched_on_its_figure(self):
+        # 66.546 to 66.530 shows as 66.5 both times: 'fell to 66.5' is not marked as matching 'held at 66.5%'.
+        pr = S("participation_rate", monthly("2026-09", [66.6, 66.546, 66.530]), "abs_labour_force",
+               "Participation rate", "seasonally adjusted, monthly")
+        d = make(pr, releases=[LF_REL])
+        v = check("The participation rate fell to 66.5 per cent.", d, "labour", "2026-12-17", "ABS", "2026-11")
+        self.assertIn(v.kind, NOT_JUDGED)
+        self.assertIn("held at 66.5% in November 2026", v.text)
+        self.assertEqual(kind("The participation rate rose to 66.5 per cent.", d, "labour", "2026-12-17", "ABS",
+                              "2026-11"), "inconsistent")
 
     def test_a_rise_too_small_to_show_is_not_judged_either_way(self):
         # 4.67 to 4.74 shows as 4.7 both times.
