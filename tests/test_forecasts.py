@@ -1,7 +1,8 @@
 """Forecast parser tests. The fixtures are trimmed copies of official downloads made on 18 December 2026:
-Treasury's MYEFO 2026-27 Part 1 and Budget 2026-27 Budget Paper No. 1 (text extracted with pypdf), the MYEFO and
-Budget index pages, and the RBA Statement on Monetary Policy for November 2026 (Outlook chapter and RSS feed).
-Expected values are as the documents print them."""
+Treasury's MYEFO 2026-27 Part 1 and Budget 2026-27 Budget Paper No. 1 (text extracted with pypdf, pages joined by
+forecasts.PAGE_BREAK lines as fetch._pdf_text joins them; test_forecasts_pipeline checks the two forms parse the
+same), the MYEFO and Budget index pages, and the RBA Statement on Monetary Policy for November 2026 (Outlook chapter
+and RSS feed). Expected values are as the documents print them."""
 import re
 import unittest
 from pathlib import Path
@@ -60,10 +61,19 @@ def series(values: dict, measure: str) -> dict[str, float]:
 
 
 class NumberTests(unittest.TestCase):
-    def test_mixed_fractions_split_to_match_the_column_count(self):
+    def test_mixed_fractions_join_a_whole_number_and_the_fraction_after_it(self):
         self.assertEqual(forecasts._parse_values("4.5 5 5 1/4  5 4 1/2", 5), [4.5, 5.0, 5.25, 5.0, 4.5])
         self.assertEqual(forecasts._parse_values("2.1  5     2 1/2 2 1/2 2 1/2 2 1/2", 6),
                          [2.1, 5.0, 2.5, 2.5, 2.5, 2.5])
+
+    def test_a_mixed_fraction_is_never_split_to_make_up_a_missing_cell(self):
+        self.assertIsNone(forecasts._parse_values("2 1/2 3", 3))
+        self.assertIsNone(forecasts._parse_values("1 1/2 1 1/4", 3))
+        self.assertEqual(forecasts._parse_values("1 1/2 1 1/4"), [1.5, 1.25])
+        self.assertEqual(forecasts._parse_values("1 -1/2 3/4"), [1.0, -0.5, 0.75])
+
+    def test_cells_keep_their_printed_text(self):
+        self.assertEqual(forecasts._parse_cells("1 1/4 -2.5 na"), [(1.25, "1 1/4"), (-2.5, "-2.5"), (None, "na")])
 
     def test_signs_commas_unicode_fractions_and_missing_cells(self):
         self.assertEqual(forecasts._parse_values("-1 1/2 \u2013\u00bd 1\u00be 1,026.0 \u22120.3 na"),
@@ -223,7 +233,7 @@ class TreasuryIndexTests(unittest.TestCase):
     def test_budget_cover_date_joined_to_one_line(self):
         cover = [["Budget Paper No. 1"], ["For the information of honourable members on the occasion of the "
                                          "Budget 2026\u201327 12 May 2026"]]
-        self.assertEqual(forecasts._publication_date(cover, 0), "2026-05-12")
+        self.assertEqual(forecasts._publication_date(cover, None), "2026-05-12")
 
     def test_release_date(self):
         self.assertEqual(forecasts.treasury_release_date(fixture("treasury_myefo_2026-27_index_excerpt.html")),
