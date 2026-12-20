@@ -52,18 +52,38 @@ def rba(page: str) -> dict[str, dict[str, str]]:
 
 def abs_headings(page: str, section: str = "Glossary") -> dict[str, dict[str, str]]:
     """{lower-case term: {"term", "definition"}} from an ABS glossary, where each term is an h4 (or, in some
-    Concepts, Sources and Methods chapters, an h3) followed by its definition."""
-    start = page.find(f">{section}<")
-    if start < 0 and section != "Glossary":
+    Concepts, Sources and Methods chapters, an h3) followed by its definition.
+
+    Only the named section is read: from its heading to the next section heading (h2, or h1 when the heading is
+    the page's title), or to the end of the page's main text (the first aside or footer after it), whichever comes
+    first. Methodology pages go on after the glossary with dated notes on the history of the series, and pages end
+    with a box of print and edition links, none of which are glossary entries."""
+    body = _section(page, section)
+    if body is None:
         return {}
-    body = page[start:] if start >= 0 else page
-    if section != "Glossary":
-        # A named section ends where the next section heading of the same level begins.
-        end = re.search(r"<h2[^>]*>", body[1:])
-        body = body[: end.start() + 1] if end else body
     # A page can use the other heading level elsewhere (for a citation box, say), so both are read and the level
     # that yields more entries is the glossary's.
     return max((_entries(body, level) for level in ("h4", "h3")), key=len)
+
+
+def _section(page: str, section: str) -> str | None:
+    """The part of the page under the section's heading. A page that never names the glossary is read whole, up to
+    its first aside or footer."""
+    name = re.escape(section)
+    heading = re.search(rf"<(h[1-3])\b[^>]*>\s*(?:<[^>]+>\s*)*{name}\s*(?:<[^>]+>\s*)*</\1>", page, re.I)
+    if heading:
+        # Under a page title (h1) the section runs to the next h1; under an h2 or h3 it runs to the next h1 or h2,
+        # since terms and their sub-headings can be h3 and h4.
+        top = min(int(heading.group(1)[1]), 2)
+        start = heading.end()
+        end = re.compile(rf"<h[1-{top}]\b|<(?:aside|footer)\b", re.I).search(page, start)
+    elif (start := page.find(f">{section}<")) >= 0:
+        end = re.compile(r"<h2\b|<(?:aside|footer)\b", re.I).search(page, start + 1)
+    elif section == "Glossary":
+        start, end = 0, re.compile(r"<(?:aside|footer)\b", re.I).search(page)
+    else:
+        return None
+    return page[start: end.start() if end else len(page)]
 
 
 def _entries(body: str, level: str) -> dict[str, dict[str, str]]:
