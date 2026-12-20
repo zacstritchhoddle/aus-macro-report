@@ -142,8 +142,13 @@ def _rba_smp(src: Source, get: Get, f: Fetched) -> object:
         issue = _latest_smp_issue(_text(f.get(get, src.url)), src.url)
     url = urljoin(issue.rstrip("/") + "/", "outlook.html")
     smp = forecasts.smp_forecasts(_text(f.get(get, url)))
+    # Rows in the order the table prints them, each row's periods in date order.
+    order = {k: i for i, k in enumerate(smp.rows)}
+    ordered = sorted(smp.values.items(), key=lambda kv: (order.get(kv[0][0], len(order)), kv[0][0], kv[0][1]))
     return {"url": url, "issue": smp.issue, "actual_periods": list(smp.actual_periods), "labels": smp.labels,
-            "values": [[k[0], k[1], v] for k, v in sorted(smp.values.items())]}
+            "values": [[k[0], k[1], v] for k, v in ordered],
+            "subtitle": smp.subtitle, "notes": list(smp.notes), "rows": list(smp.rows), "sections": smp.sections,
+            "as_printed": [[k[0], k[1], smp.as_printed[k]] for k, _ in ordered if k in smp.as_printed]}
 
 
 def _latest_smp_issue(index_html: str, base: str) -> str:
@@ -182,15 +187,21 @@ def _treasury(src: Source, get: Get, f: Fetched) -> object:
     if pdf_url is None:
         raise ValueError(f"no {src.get('document')} PDF on {src.url}: found {sorted(links)}")
     text = _pdf_text(f.get(get, pdf_url))
-    fc = forecasts.treasury_forecasts(text)
-    # The index page may not state a release date (the Budget's does not). The date on the document's cover is then
-    # the release date, when it gives a day.
-    released = forecasts.treasury_release_date(index) or (fc.published if fc.published and len(fc.published) == 10 else None)
+    fc = forecasts.treasury_forecasts(text, TREASURY_DOCUMENTS.get(src.get("document")))
+    # The index page may not state a release date (the Budget's does not). The day printed on the document's cover is
+    # then the release date. A document with neither fails, so an undated document is never ranked or shown.
+    released = forecasts.treasury_document_date(index, fc)
     return {"pdf_url": pdf_url, "release_date": released, "published": fc.published,
-            "outcome_years": list(fc.outcome_years), "labels": fc.labels,
+            "outcome_years": list(fc.outcome_years), "labels": fc.labels, "document": fc.document,
             "economic": [[k[0], k[1], v] for k, v in sorted(fc.economic.items())],
             "aggregates": [[k[0], k[1], v] for k, v in sorted(fc.aggregates.items())],
+            "rows": list(fc.rows), "notes": fc.notes,
+            "as_printed": [[k[0], k[1], t] for k, t in sorted(fc.as_printed.items())],
             "sentences": forecasts.treasury_sentences(text) if src.get("sentences") else []}
+
+
+# The registry names each Treasury document by its file; the parser checks the document names itself the same way.
+TREASURY_DOCUMENTS = {"part_1": "myefo", "bp1": "budget"}
 
 
 def _methodology_url(src: Source, get: Get, f: Fetched) -> str:

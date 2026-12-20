@@ -663,7 +663,10 @@ def outlook(d: Data) -> Panel:
         dated = f", {story.day(doc['release_date'])}" if doc.get("release_date") else ""
         actual = set(doc.get("outcome_years") or [])
         labels = doc.get("labels") or {}
-        notes = doc.get("notes")
+        # Treasury keeps each table's notes apart ({"economic": [...], "aggregates": [...]}).
+        tnotes = doc.get("notes")
+        notes = tnotes.get("economic") if isinstance(tnotes, dict) else tnotes
+        anotes = tnotes.get("aggregates") if isinstance(tnotes, dict) else None
         econ = doc["economic"]
         cpi = {p: v for k, p, v in econ if k == "cpi" and p not in actual}
         ur = {p: v for k, p, v in econ if k == "unemployment_rate" and p not in actual}
@@ -681,7 +684,7 @@ def outlook(d: Data) -> Panel:
             unit = {"_bn": " ($ billion)", "_pct_gdp": " (% of GDP)"}
             names = doc.get("labels") or {}
             alabels = {f"{k}{suffix}": f"{names[k]}{text}" for k in names for suffix, text in unit.items()}
-            parts.append(forecast_table(agg, alabels, actual))
+            parts.append(forecast_table(agg, alabels, actual) + (table_notes(anotes) if anotes else ""))
         sources.append((f"Treasury, {name}{dated}", doc.get("pdf_url") or d.url(sid)))
     return Panel("outlook", "Outlook", "Official forecasts", lead(*leads) if leads else "", "".join(parts), sources,
                  ids=["rba_smp"] + ([sid] if sid else []))

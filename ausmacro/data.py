@@ -159,6 +159,9 @@ class Data:
     # (series key, period) pairs whose value is the figure the RBA's Index of Commodity Prices release states, in
     # place of the change calculated from the index levels
     stated: set[tuple[str, str]] = field(default_factory=set)
+    # The changes calculated from the index levels that the release's figures replaced, kept so the release's own
+    # sentences can still be tested against the levels.
+    calculated: dict[tuple[str, str], float] = field(default_factory=dict)
     icp: "IcpRelease | None" = None
 
     def __getitem__(self, key: str) -> Series:
@@ -563,6 +566,7 @@ def _apply_icp_release(d: Data) -> None:
         p = rel.month if period == "year" else period
         s = d.series.get(key)
         if s is not None and p in s.values:
+            d.calculated[(key, p)] = s.values[p]
             s.values[p] = v
             d.stated.add((key, p))
     for key in sorted({k for k, _ in d.stated}):

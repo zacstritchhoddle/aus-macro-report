@@ -340,6 +340,15 @@ def _near(s: Series, v: float, dp: int, d: Data) -> bool:
     return abs(v) - half <= big and abs(v) + half >= small
 
 
+def as_calculated(s: Series, d: Data) -> Series:
+    """The series with the changes calculated from the published index levels in place of the figures the RBA's
+    release states, so that the release's own sentences are tested against the levels and not against themselves."""
+    swapped = {p: d.calculated[(s.key, p)] for p in s.values if (s.key, p) in d.calculated}
+    if not swapped:
+        return s
+    return dataclasses.replace(s, values={p: swapped.get(p, v) for p, v in s.values.items()})
+
+
 def check(q: Quote, d: Data, section: str | None = None) -> Verdict | None:
     """The data's verdict on one quoted sentence, or None when no series in the report covers it.
 
@@ -352,8 +361,11 @@ def check(q: Quote, d: Data, section: str | None = None) -> Verdict | None:
     found = subject(q.text, d, section)
     if found is None:
         return None
-    s, mode, end = found
+    shown_series, mode, end = found
+    # Judged on the changes calculated from the published levels; shown as the page shows them.
+    s = as_calculated(shown_series, d)
     then, known = as_at(s, d, q.date)
+    shown_then, _ = as_at(shown_series, d, q.date)
     # An ABS release can only be judged against data for the period it reports. When the release page and the Data
     # API are on different releases (a release hour, or one of them failed to update), the claim is shown, not judged.
     other_period = bool(q.period and freq(q.period) == freq(s.latest) and q.period != s.latest)
@@ -378,9 +390,9 @@ def check(q: Quote, d: Data, section: str | None = None) -> Verdict | None:
     if result is None and judged and not forecast and not TREND.search(q.text):
         result = _test(q.text[end:], then, mode, d) if figures(q.text[end:]) else None
 
-    parts = [story.sentence(reading(then))]
+    parts = [story.sentence(reading(shown_then))]
     if known == "then":
-        parts.append(story.sentence(f"since then, {reading(s)}"))
+        parts.append(story.sentence(f"since then, {reading(shown_series)}"))
     if other_period:
         parts.append(f"The release quoted reports {story.period(q.period)}, and the data read here run to "
                      f"{story.period(s.latest)}, so the sentence is not judged against them.")
