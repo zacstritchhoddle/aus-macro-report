@@ -308,7 +308,7 @@ def _national_accounts(d: Data) -> None:
     _add(d, Series("population_y", "Population growth implied by GDP and GDP per capita", pop, "%",
                    "year-ended % change, derived", "abs_national_accounts"))
     _add(d, Series("saving_ratio", item["HSR"], abs_api.series(rows, MEASURE="M7", DATA_ITEM="HSR"), "%",
-                   f"% of household disposable income, {sa}, quarterly", "abs_national_accounts"))
+                   f"{lab['MEASURE']['M7'].lower()}, {sa}, quarterly", "abs_national_accounts"))
     tot = abs_api.series(rows, MEASURE="M5", DATA_ITEM="TTR")
     _add(d, Series("tot", item["TTR"], tot, "index", f"index, {sa}, quarterly", "abs_national_accounts", "pct"))
     hours = abs_api.series(rows, MEASURE="M5", DATA_ITEM="GPM_HRW")
@@ -387,11 +387,13 @@ def _finance(d: Data) -> None:
     for code, key in (("TOT", "new_loans"), ("DV5167", "new_loans_owner_occupier"), ("DV5168", "new_loans_investor")):
         values = abs_api.series(rows, HOUSING_PURPOSE=code)
         first = next(r for r in rows if r["HOUSING_PURPOSE"] == code)
-        # 'New loan commitments (total dwellings excluding refinancing)', with the purpose after it for a purpose
-        name = (f"{lab['DATA_ITEM'][first['DATA_ITEM']]} ({lab['LOAN_PURPOSE'][first['LOAN_PURPOSE']].lower()}"
+        # 'New loan commitments (value, total dwellings excluding refinancing)', with the purpose after it for a
+        # purpose: the ABS's measure says the figure is the value of the commitments, not their number
+        measure = lab["MEASURE"][first["MEASURE"]].lower()
+        name = (f"{lab['DATA_ITEM'][first['DATA_ITEM']]} ({measure}, {lab['LOAN_PURPOSE'][first['LOAN_PURPOSE']].lower()}"
                 + ("" if code == "TOT" else f", {lab['HOUSING_PURPOSE'][code].lower()}") + ")")
         _add(d, Series(key + "_q", name, growth(values, 1), "%",
-                       f"quarterly % change in value, {lab['TSEST']['20'].lower()}", "abs_housing_lending"))
+                       f"quarterly % change in {measure}, {lab['TSEST']['20'].lower()}", "abs_housing_lending"))
     _cash_rate(d)
 
 
