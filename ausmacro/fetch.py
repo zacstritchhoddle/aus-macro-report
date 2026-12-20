@@ -60,7 +60,8 @@ def _pdf_text(data: bytes) -> str:
     from pypdf import PdfReader  # used only for Treasury documents, which are published as PDF
 
     reader = PdfReader(io.BytesIO(data))
-    return "\n".join(f"\f{page.extract_text() or ''}" for page in reader.pages)
+    # One page-break convention: the parsers in sources/forecasts.py split the text on forecasts.PAGE_BREAK.
+    return f"\n{forecasts.PAGE_BREAK}\n".join(page.extract_text() or "" for page in reader.pages)
 
 
 def _abs_data(src: Source, get: Get, f: Fetched) -> object:
