@@ -110,7 +110,11 @@ class TreasuryForecasts:
 
 @dataclass(frozen=True)
 class SmpForecasts:
-    """values {(item, "2026-Q4"): float}, issue "YYYY-MM", and the periods the table shades as historical data."""
+    """values {(item, "2026-Q4"): float}, issue "YYYY-MM", and what the table shades as historical data.
+
+    The table shades each cell ("Shading indicates historical data"), so a column can hold published data for some
+    rows and forecasts for others. actual_cells holds every shaded cell as (item, period); actual_periods only the
+    periods in which every cell that holds a value is shaded."""
 
     values: dict[tuple[str, str], float]
     issue: str
@@ -126,6 +130,8 @@ class SmpForecasts:
     sections: dict[str, str] = field(default_factory=dict)
     # Each value's text as printed ("\u22122.8"), keyed as in values.
     as_printed: dict[tuple[str, str], str] = field(default_factory=dict)
+    # The shaded cells, as (item, period), in the order the table prints them.
+    actual_cells: tuple[tuple[str, str], ...] = field(default=())
 
 
 # Numbers
@@ -1077,7 +1083,7 @@ def smp_forecasts(html: str) -> SmpForecasts:
     periods: list[str | None] = []
     values: dict[tuple[str, str], float] = {}
     printed: dict[tuple[str, str], str] = {}
-    actual: set[str] = set()
+    shaded: list[tuple[str, str]] = []
     labels: dict[str, str] = {}
     order: list[str] = []
     sections: dict[str, str] = {}
@@ -1110,7 +1116,7 @@ def smp_forecasts(html: str) -> SmpForecasts:
             values[(key, period)] = float(value)
             printed[(key, period)] = text
             if "highlight" in cls.split():
-                actual.add(period)
+                shaded.append((key, period))
     if not periods:
         raise ValueError("SMP forecast table has no quarter column headings")
     missing = [item for item in _SMP_REQUIRED if not any(k == item for k, _ in values)]
@@ -1118,10 +1124,13 @@ def smp_forecasts(html: str) -> SmpForecasts:
         raise ValueError(f"SMP forecast table is missing rows: {', '.join(missing)}")
     subtitle = table["subtitle"]
     footnotes = table["notes"] or table["foot_cells"]
+    columns = list(dict.fromkeys(p for p in periods if p is not None))
+    actual_periods = tuple(p for p in columns
+                           if any(q == p for _, q in shaded) and all(c in shaded for c in values if c[1] == p))
     return SmpForecasts(values=values, issue=_smp_issue(parser, html), labels=labels,
-                        actual_periods=tuple(p for p in periods if p in actual), subtitle=subtitle,
+                        actual_periods=actual_periods, subtitle=subtitle,
                         notes=([subtitle] if subtitle else []) + footnotes, rows=tuple(order), sections=sections,
-                        as_printed=printed)
+                        as_printed=printed, actual_cells=tuple(shaded))
 
 
 def latest_smp_url(rss_xml: str) -> str:

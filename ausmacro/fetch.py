@@ -145,7 +145,8 @@ def _rba_smp(src: Source, get: Get, f: Fetched) -> object:
     # Rows in the order the table prints them, each row's periods in date order.
     order = {k: i for i, k in enumerate(smp.rows)}
     ordered = sorted(smp.values.items(), key=lambda kv: (order.get(kv[0][0], len(order)), kv[0][0], kv[0][1]))
-    return {"url": url, "issue": smp.issue, "actual_periods": list(smp.actual_periods), "labels": smp.labels,
+    return {"url": url, "issue": smp.issue, "actual_periods": list(smp.actual_periods),
+            "actual_cells": [list(c) for c in smp.actual_cells], "labels": smp.labels,
             "values": [[k[0], k[1], v] for k, v in ordered],
             "subtitle": smp.subtitle, "notes": list(smp.notes), "rows": list(smp.rows), "sections": smp.sections,
             "as_printed": [[k[0], k[1], smp.as_printed[k]] for k, _ in ordered if k in smp.as_printed]}
