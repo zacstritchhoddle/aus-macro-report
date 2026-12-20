@@ -18,33 +18,73 @@ from .quotes import Quote
 # Indicator names as the documents write them, most specific first. "growth" series are read as a rate of growth,
 # so "rose" means the value is above zero, and "slowed" or "picked up" means the rate went down or up. "level"
 # series are read as a level, so "rose" means the value went up. "index" names a price or wage index whose series
-# here is its year-ended growth: "the CPI rose 4.9%" says the index went up by that much, so it is read as a rate of
-# growth when the figure is the latest value, and is not judged without one. Followed by "inflation" or "growth"
-# ("CPI inflation", "WPI growth") the name is read as a level of that rate.
+# here is its year-ended growth: "the CPI rose 4.9%" or "wages grew 3.5%" says the index went up by that much, so it
+# is read as a rate of growth when the figure is the latest value, and is not judged without one. Followed by
+# "inflation" or "growth" ("CPI inflation", "WPI growth"), or after "growth in" ("growth in wages"), the name is read
+# as a level of that rate, and so is a name whose figure is written as where the rate went to or stands at ("the
+# trimmed mean fell to 3.8 per cent").
 SUBJECTS: list[tuple[str, str, str]] = [
-    (r"trimmed mean", "cpi_m_999902", "level"),
-    (r"weighted median", "cpi_m_999903", "level"),
-    (r"underlying inflation", "cpi_m_999902", "level"),
-    (r"\bcpi\b|consumer price index", "cpi_m_10001", "index"),
-    (r"headline inflation|inflation", "cpi_m_10001", "level"),
-    (r"unemployment rate", "unemployment_rate", "level"),
-    (r"employment[- ]to[- ]population", "employment_to_population", "level"),
-    (r"participation rate", "participation_rate", "level"),
-    (r"real wage", "real_wpi", "growth"),
-    (r"wage price index|\bwpi\b", "wpi", "index"),
-    (r"wages|labour costs", "wpi", "level"),
-    (r"household saving", "saving_ratio", "level"),
-    (r"terms of trade", "tot", "level"),
-    (r"business investment", "business_investment_q", "growth"),
-    (r"hours worked", "hours_q", "growth"),
-    (r"owner[- ]occupier loan", "new_loans_owner_occupier_q", "growth"),
-    (r"investor loan", "new_loans_investor_q", "growth"),
-    (r"loan commitments", "new_loans_q", "growth"),
-    (r"current account", "current_account", "balance"),
-    (r"balance on goods", "goods_balance", "balance"),
-    (r"\bgdp\b|gross domestic product|the australian economy|economic growth", "gdp_q", "growth"),
-    (r"cash rate", "cash_rate", "level"),
+    (r"\btrimmed mean\b", "cpi_m_999902", "index"),
+    (r"\bweighted median\b", "cpi_m_999903", "index"),
+    (r"\bunderlying inflation\b", "cpi_m_999902", "level"),
+    (r"\bcpi\b|\bconsumer price index\b", "cpi_m_10001", "index"),
+    (r"\bheadline inflation\b|\binflation\b", "cpi_m_10001", "level"),
+    (r"\bunemployment rate\b", "unemployment_rate", "level"),
+    (r"\bemployment[- ]to[- ]population\b", "employment_to_population", "level"),
+    (r"\bparticipation rate\b", "participation_rate", "level"),
+    (r"\breal wages?\b", "real_wpi", "growth"),
+    (r"\bwage price index\b|\bwpi\b", "wpi", "index"),
+    (r"\bwages\b", "wpi", "index"),
+    (r"\blabour costs\b", "wpi", "level"),
+    (r"\bhousehold saving\b", "saving_ratio", "level"),
+    (r"\bterms of trade\b", "tot", "level"),
+    (r"\bbusiness investment\b", "business_investment_q", "growth"),
+    (r"\bhours worked\b", "hours_q", "growth"),
+    (r"\bowner[- ]occupier loan", "new_loans_owner_occupier_q", "growth"),
+    (r"\binvestor loan", "new_loans_investor_q", "growth"),
+    (r"\bloan commitments\b", "new_loans_q", "growth"),
+    (r"\bcurrent account\b", "current_account", "balance"),
+    (r"\bbalance on goods\b", "goods_balance", "balance"),
+    (r"\bgdp\b|\bgross domestic product\b|\bthe australian economy\b|\beconomic growth\b", "gdp_q", "growth"),
+    (r"\bcash rate\b", "cash_rate", "level"),
 ]
+
+# Words that, next to an indicator's name, make it another measure or another economy: 'youth unemployment rate',
+# 'services inflation', 'unit labour costs', 'inflation expectations', 'GDP per capita', 'growth in our major
+# trading partners'. A name that is the object of a share or a contribution ('33.2 per cent of GDP', 'contributing
+# 0.8ppt to GDP growth') is not what the sentence is about either. A name so qualified is not taken as the subject.
+QUALIFIED_BEFORE = re.compile(
+    r"\b(youth|unit|services|goods|rents?|housing|food|global|world|wage|cyclical|structural|private|public|sector|"
+    r"nominal|in nominal terms,?|monthly|per cent of|share of|relative to|"
+    r"(?:contribut|detract|subtract)\w*(?:\s+\S+){0,4}?\s+(?:to|from))\s+$")
+QUALIFIED_AFTER = re.compile(
+    r"^\s*(expectations|pressures|per (?:capita|person|hour)|abroad|and services|(?:implicit price )?deflator|"
+    r"\(?ipd\b|"
+    r"in (?:many|other|advanced|major|some|most|australia's|china|the us|the united states|the euro area|europe|"
+    r"japan)\b|of (?:our |australia's )?(?:major )?trading partners)")
+# Qualifiers that name the measure the series already is (the loan commitments series are for housing), and
+# qualifiers that make another measure of only some series: hours worked are monthly only in the Labour Force survey,
+# which the hours series here is not; GDP here is in chain volumes, so nominal GDP is another measure, while the Wage
+# Price Index measures nominal wages.
+QUALIFIER_FITS = {"new_loans_q": {"housing"}, "new_loans_owner_occupier_q": {"housing"},
+                  "new_loans_investor_q": {"housing"}}
+QUALIFIER_ONLY = {"monthly": {"hours_q"}, "and services": {"goods_balance"}, "nominal": {"gdp_q"},
+                  "in nominal terms": {"gdp_q"}, "in nominal terms,": {"gdp_q"}}
+
+
+def _qualified(key: str, before: str, after: str) -> bool:
+    """True when a word next to the name makes it another measure than the series."""
+    for m in (QUALIFIED_BEFORE.search(before), QUALIFIED_AFTER.match(after)):
+        if not m:
+            continue
+        word = m.group(1)
+        if word in QUALIFIER_FITS.get(key, set()):
+            continue
+        if word in QUALIFIER_ONLY and key not in QUALIFIER_ONLY[word]:
+            continue
+        return True
+    return False
+
 
 # Sources whose changes are calculated here from rounded index levels, so a change can differ from the one the
 # publisher's release states. How far it can differ is worked out from the places the levels are published to.
@@ -54,11 +94,12 @@ LEVELS_OF = re.compile(r"icp_([my])_(.+)")
 LAGS = {"m": 1, "y": 12}
 
 # In the commodities section 'the index' is the RBA's Index of Commodity Prices, which the RBA reports in SDR terms
-# unless it says otherwise. Export groups are shown for context only: the documents speak of financial years or
-# single commodities, which the ABS's monthly groups don't measure exactly.
+# unless it says otherwise, and over the month unless the clause says over the year: an index or subindex named
+# with 'over the past year' or 'in Australian dollar terms' is read on its annual or Australian dollar series.
+# Export groups are shown for context only: the documents speak of financial years or single commodities, which the
+# ABS's monthly groups don't measure exactly.
 COMMODITY_SUBJECTS: list[tuple[str, str, str]] = [
     (r"spot prices", "icp_m_AIS_SDR", "growth"),
-    (r"over the (past )?year", "icp_y_AI_SDR", "growth"),
     (r"australian dollar terms|a\$ terms", "icp_m_AI_AD", "growth"),
     (r"\bthe index\b|commodity prices", "icp_m_AI_SDR", "growth"),
     (r"non-rural", "icp_m_NR_SDR", "growth"),
@@ -72,9 +113,14 @@ COMMODITY_SUBJECTS: list[tuple[str, str, str]] = [
     (r"\bmetals\b", "exports_1550", "context"),
     (r"export earnings|export values", "exports_1000", "context"),
 ]
+ICP_CHANGE = re.compile(r"icp_([my])_(.+)_(SDR|AD)")
+OVER_YEAR = re.compile(r"\bover the (?:past |last )?(?:year|12 months|twelve months)\b|\byear-ended\b")
+AUD_TERMS = re.compile(r"\baustralian dollar terms\b|\ba\$ terms\b")
+SDR_TERMS = re.compile(r"\bsdr terms\b")
 
-FORECAST = re.compile(r"(?<!than )(?<!previously )\b(expected|forecast|projected|will|is set to|are set to|outlook|"
-                      r"anticipated|likely to|by the end of|next year|in coming)\b", re.I)
+# 'As expected, GDP grew' reports an outcome, and 'higher than forecast' compares with one; neither is a forecast.
+FORECAST = re.compile(r"(?<!than )(?<!previously )(?<!as )\b(expects?|expected|forecasts?|projections?|projected|will|"
+                      r"is set to|are set to|outlook|anticipated|likely to|by the end of|next year|in coming)\b", re.I)
 TREND = re.compile(r"\btrend terms\b", re.I)
 SIZE = re.compile(r"\b(widened|narrowed|larger|smaller)\b", re.I)
 CAUSE = re.compile(r"\b(because|reflecting|reflects|driven by|due to|as a result of|weighing on|weigh on|"
@@ -82,11 +128,31 @@ CAUSE = re.compile(r"\b(because|reflecting|reflects|driven by|due to|as a result
 UP = re.compile(r"\b(rose|risen|rise|rising|increased|increase|higher|grew|growth in|up|strong|strengthened|"
                 r"accelerated|picked up|widened)\b", re.I)
 DOWN = re.compile(r"\b(fell|fallen|fall|falling|declined|decreased|decrease|lower|eased|easing|weakened|softening|"
-                  r"softened|slowed|slowing|contracted|narrowed|moderate|moderated)\b", re.I)
+                  r"softened|slowed|slowing|contracted|narrowed|moderated)\b", re.I)
 FLAT = re.compile(r"\b(remained|unchanged|steady|held|stable)\b", re.I)
 # Words for a change in the pace of growth, read against the change in a growth rate rather than its sign.
 FASTER = re.compile(r"\b(accelerated|accelerating|picked up|picking up|quickened|faster)\b", re.I)
 SLOWER = re.compile(r"\b(slowed|slowing|slower|eased|easing|moderated|moderating)\b", re.I)
+# A pace word with its figure straight after it ('eased 2.0%', 'picked up by 0.4 per cent') states the change itself,
+# so its sign is read, not the pace.
+PACE_WITH_FIGURE = re.compile(r"\b(?:accelerated|picked up|quickened|slowed|eased|moderated)\s+(?:by\s+)?"
+                              r"-?\d+(?:\.\d+)?\s*(?:%|per\s*cent\b)", re.I)
+# A comparison with a forecast or an earlier time says nothing about the latest move: 'higher than expected',
+# 'inflation is higher and activity lower than forecast', 'higher than a year earlier'.
+COMPARED = re.compile(r"\b(?:higher|lower|stronger|weaker|faster|slower|more|less|larger|smaller)\b[^.,;]*?\bthan\b"
+                      r"[^.,;]*?\b(?:expected|forecast|anticipated|projected|previously|a year (?:earlier|ago))\b",
+                      re.I)
+# A possibility is not a claim about the data. 'may' is the verb only in lower case; 'May' is the month.
+HYPOTHETICAL = re.compile(r"(?i:\b(?:scenarios?|could|might|if)\b)|\bmay\b")
+# A claim over a span of periods ('several times this year', 'since June', 'in recent months') is not about the latest
+# one-period move.
+SPAN = re.compile(r"\b(?:this year|so far|twice|(?:several|many|two|three|four|five|a number of) times|since|"
+                  r"in recent (?:months|quarters|years)|over (?:the )?(?:past|last|recent) (?:few|several|two|three|"
+                  r"four|\d+) (?:months|quarters|years))\b", re.I)
+_MONTH_NAMES = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+                "November", "December")
+# A month or quarter named in a sentence, with its year when it gives one. Month names are matched with their capital.
+NAMED_PERIOD = re.compile(rf"\b(?:the\s+)?({'|'.join(_MONTH_NAMES)})(\s+quarter)?(?:\s+((?:19|20)\d{{2}})\b)?")
 ELEVATED = re.compile(r"\b(elevated|too high|above (the )?(levels consistent with the )?(inflation )?target)\b", re.I)
 # A claim about where inflation sits against the target band, read once any range of figures has been taken out.
 BAND = re.compile(r"\b(within|inside|above|below)\s+(?:the\s+)?(?:(?:rba's|bank's|inflation|medium-term)\s+)*"
@@ -121,25 +187,41 @@ class Verdict:
 
 
 def subject(text: str, d: Data, section: str | None = None) -> tuple[Series, str, int] | None:
-    """The first indicator the sentence names, how to read it, and where its name ends in the sentence."""
-    low = text.lower()
+    """The first indicator the sentence names, how to read it, and where its name ends in the sentence. A name
+    qualified as another measure is passed over."""
+    low = text.lower().replace("\u2019", "'")
     hits = []
     for pattern, key, mode in (COMMODITY_SUBJECTS if section == "commodities" else []) + SUBJECTS:
-        m = re.search(pattern, low)
-        if m and key in d.series:
-            hits.append((m.start(), m.end(), key, mode))
+        for m in re.finditer(pattern, low):
+            k = _commodity_key(key, low, m.start(), m.end())
+            if k in d.series and not _qualified(key, low[: m.start()], low[m.end():]):
+                hits.append((m.start(), m.end(), k, mode))
+                break
     if not hits:
         return None
-    _, end, key, mode = min(hits, key=lambda h: h[0])
-    if mode == "index" and re.match(r"\s*(?:\([^)]*\)\s*)?(?:inflation|growth)\b", low[end:]):
+    start, end, key, mode = min(hits, key=lambda h: h[0])
+    if mode == "index" and (re.match(r"\s*(?:\([^)]*\)\s*)?(?:inflation|growth)\b", low[end:])
+                            or re.search(r"\b(?:inflation|growth) in (?:the )?$", low[:start])):
         mode = "level"
     return d.series[key], mode, end
+
+
+def _commodity_key(key: str, low: str, start: int, end: int) -> str:
+    """An Index of Commodity Prices change read over the span and in the currency the name's clause gives: 'over
+    the past year' is the annual change, 'in Australian dollar terms' the change in Australian dollars."""
+    icp = ICP_CHANGE.fullmatch(key)
+    if not icp:
+        return key
+    clause = low[:start] + predicate(low, end)
+    span = "y" if OVER_YEAR.search(clause) else icp.group(1)
+    cur = "AD" if AUD_TERMS.search(clause) else ("SDR" if SDR_TERMS.search(clause) else icp.group(3))
+    return f"icp_{span}_{icp.group(2)}_{cur}"
 
 
 def predicate(text: str, start: int) -> str:
     """What the sentence says about its subject: the words after the subject's name, up to the end of the clause."""
     rest = text[start:]
-    cut = re.search(r",|;|\band\b|\bbut\b|\bwhile\b|\bwhich\b", rest)
+    cut = re.search(r",|;|\.\s|\band\b|\bbut\b|\bwhile\b|\bwhich\b", rest)
     return rest[: cut.start()] if cut else rest
 
 
@@ -199,11 +281,12 @@ def latest_text(s: Series, mode: str) -> str:
             change = s.diff(ago, s.latest)
             text += f", {story.pct(abs(change))} {'more' if change > 0 else 'less'} than a year earlier"
         return text
-    return story.moved(s)
+    return story.moved(s, name=story.phrase(s))
 
 
 def _growth_words(s: Series, p: str) -> str:
-    v = s.values[p]
+    """'grew 0.3% in the September quarter 2026', judged at the places the value is shown to, so 0.04 'was flat'."""
+    v = s.rounded(s.values[p])
     word = "grew" if v > 0 else ("fell" if v < 0 else "was flat")
     when = f"over the year to {story.period(p)}" if s.basis.startswith("year-ended") else f"in {story.period(p)}"
     return f"{word} {story.pct(abs(v), s.decimals)} {when}" if v else f"was flat {when}"
@@ -230,19 +313,36 @@ def period_end(p: str) -> dt.date:
     return dt.date(y + m // 12, m % 12 + 1, 1) - dt.timedelta(days=1)
 
 
+def period_start(p: str) -> str:
+    """The first day of a period, as an ISO date: 2026-10, 2026-Q3 or 2026-12-17."""
+    if "-Q" in p:
+        y, q = p.split("-Q")
+        return f"{y}-{(int(q) - 1) * 3 + 1:02d}-01"
+    return f"{p}-01" if len(p) == 7 else p
+
+
 def as_at(s: Series, d: Data, date: str | None) -> tuple[Series, str]:
     """The series as it stood when a document was published, and how that is known:
 
-    'latest' when every value had been published by the document's date (or the document gives no date, or the
-    series has no release page to date it by); 'then' when values published after the document have been dropped;
-    'unknown' when the data cannot show which values were out, and the whole series is returned only to be shown.
+    'latest' when every value had been published by the document's date (or the document gives no date); 'then'
+    when values published after the document have been dropped; 'unknown' when the data cannot show which values
+    were out, and the whole series is returned only to be shown.
+
+    A series with no release page to date it by, such as the RBA's cash rate target and Index of Commodity Prices,
+    is taken as it stood up to the document's month: later months had not begun when it was written. The month's
+    own value stays, since a decision announced on the document's day takes effect within it.
 
     The time from the end of a period to its release is read from the release page, and is used only when the page
     is for the series' latest period. When the page and the series are on different periods (one of them has not yet
     been updated) or the page gives no date, which values were out cannot be confirmed."""
     r = release_of(s, d)
     if r is None:
-        return s, "latest"
+        if not date:
+            return s, "latest"
+        kept = {p: v for p, v in s.values.items() if period_start(p) <= date}
+        if len(kept) == len(s.values):
+            return s, "latest"
+        return (dataclasses.replace(s, values=kept), "then") if len(kept) >= 2 else (s, "unknown")
     if not date:
         # An undated document is judged on the latest data, unless the data are behind their own release page.
         try:
@@ -269,6 +369,48 @@ def as_at(s: Series, d: Data, date: str | None) -> tuple[Series, str]:
     return (dataclasses.replace(s, values=kept), "then") if len(kept) >= 2 else (s, "unknown")
 
 
+def _named(text: str, s: Series) -> tuple[set[str], bool]:
+    """The periods of the series' own frequency a text names, and whether it names a period of another frequency.
+    A month or quarter named without a year is the latest such period in the series."""
+    f = freq(s.latest)
+    found, other = set(), False
+    for m in NAMED_PERIOD.finditer(text):
+        month = _MONTH_NAMES.index(m.group(1)) + 1
+        quarter = bool(m.group(2))
+        if (quarter and month % 3) or (f == "Q") != quarter or f not in ("M", "Q"):
+            other = True
+            continue
+        tail = f"Q{month // 3}" if quarter else f"{month:02d}"
+        if m.group(3):
+            found.add(f"{m.group(3)}-{tail}")
+        else:
+            same = [p for p in s.values if p.endswith(tail) and p <= s.latest]
+            found.add(same[-1] if same else f"?-{tail}")
+    return found, other
+
+
+def _upto(s: Series, p: str) -> Series:
+    return dataclasses.replace(s, values={k: v for k, v in s.values.items() if k <= p})
+
+
+def judged_on(text: str, s: Series) -> Series | None:
+    """The series a claim is judged against: as it stands when the claim names no period or names its latest; up to
+    the period it names when it names one other period the series has a move into; otherwise None, when the claim
+    is about a span of periods, a period of another frequency or a period the series lacks."""
+    if SPAN.search(text):
+        return None
+    found, other = _named(text, s)
+    if not found:
+        return None if other else s
+    if s.latest in found:
+        return s
+    if len(found) == 1:
+        p = found.pop()
+        if p in s.values and s.periods.index(p) >= 1:
+            return _upto(s, p)
+    return None
+
+
 def _sign(v: float) -> int:
     return (v > 0) - (v < 0)
 
@@ -286,12 +428,12 @@ def _claim(claim_text: str, s: Series, mode: str) -> tuple[int | None, int | Non
     move = story.direction(s, s.previous, s.latest) if s.previous else None
     if mode == "growth":
         faster, slower = bool(FASTER.search(claim_text)), bool(SLOWER.search(claim_text))
-        if faster or slower:
+        if (faster or slower) and not PACE_WITH_FIGURE.search(claim_text):
             # 'slowed' and 'picked up' speak of the pace of growth: whether the rate itself went down or up.
             return (None if faster == slower else (1 if faster else -1)), move
-        return claimed, _sign(s.last)
+        return claimed, _sign(s.rounded(s.last))
     if mode == "index":
-        return claimed, _sign(s.last)
+        return claimed, _sign(s.rounded(s.last))
     if mode == "balance" and move is not None:
         named = _named_balance(claim_text)
         if named:
@@ -302,30 +444,63 @@ def _claim(claim_text: str, s: Series, mode: str) -> tuple[int | None, int | Non
     return claimed, move
 
 
-def _test(claim_text: str, s: Series, mode: str, d: Data) -> str | None:
+def _test(claim_text: str, s: Series, mode: str, d: Data, band_only: bool = False) -> str | None:
     """'consistent', 'inconsistent' or None for a claim about a series as it stood. Every part of the claim the data
-    can test must hold for it to be consistent."""
+    can test must hold for it to be consistent. With band_only, only where inflation sits against the target band is
+    tested, for a claim whose moves are over a span the data's one-period move does not cover."""
     if mode == "context":
         return None
+    claim_text = COMPARED.sub(" ", claim_text)
     held: list[bool] = []
     where = band_claim(claim_text) if s.key.startswith("cpi_m_") else None
     actual_where = story.against_band(s.last, target_band(d)) if where else None
     if where and actual_where:
         held.append(where == actual_where)
+    if band_only:
+        return ("consistent" if all(held) else "inconsistent") if held else None
+    if mode == "index" and re.search(rf"\b(?:to|at)\s+{_NUM}{_UNIT}(?![a-z])", claim_text, re.I):
+        # 'fell to 3.8 per cent' and 'stands at 3.8 per cent' state the annual rate itself, so it is read as a level.
+        mode = "level"
+    if mode == "balance" and story.balance(s.last) != story.balance(0):
+        # 'The deficit narrowed' is wrong of a balance in surplus, whatever the move.
+        named = _named_balance(claim_text)
+        if named:
+            held.append(named == ("surplus" if s.last > 0 else "deficit"))
     claimed, actual = _claim(claim_text, s, mode)
+    allowed = _allowed(claim_text, s, mode, d, actual)
+    if (mode == "level" and actual == 0 and claimed in (1, -1) and s.previous
+            and _sign(s.diff(s.previous, s.latest)) == claimed):
+        # 4.67 to 4.74 shows as 4.7 both times: 'rose' is true of the unrounded figures and the shown ones say held,
+        # so the direction is not judged either way.
+        allowed = set()
+        claimed = None
     stated = figures(claim_text)
     if stated and mode != "balance":
         # A figure must be the latest value. One that isn't measures something else, such as a monthly change
         # beside an annual series, so the sentence's direction is not judged.
         if any(_near(s, v, dp, d) for v, dp in stated):
-            held.append(claimed is None or actual is None or claimed == actual)
-    elif mode != "index" and claimed is not None and actual is not None:
+            held.append(claimed is None or not allowed or claimed in allowed)
+    elif mode != "index" and claimed is not None and allowed:
         # An index's direction is judged only beside its latest figure: without one, the period it moved over is
         # not known.
-        held.append(claimed == actual)
+        held.append(claimed in allowed)
     if not held:
         return None
     return "consistent" if all(held) else "inconsistent"
+
+
+def _allowed(claim_text: str, s: Series, mode: str, d: Data, actual: int | None) -> set[int]:
+    """The directions the data allow. For a change calculated from rounded index levels, read by its sign, that is
+    every sign a change the unrounded levels allow could have: levels of 112.1 and 112.2 allow no change at all."""
+    if actual is None:
+        return set()
+    bounds = level_bounds(s, d, s.latest) if mode == "growth" else None
+    pace = (FASTER.search(claim_text) or SLOWER.search(claim_text)) and not PACE_WITH_FIGURE.search(claim_text)
+    if bounds is None or pace:
+        return {actual}
+    lo, hi, _ = bounds
+    tiny = 1e-9  # the bounds are calculated in floating point; a bound of zero may come out a hair either side
+    return {sign for sign, ok in ((1, hi > tiny), (-1, lo < -tiny), (0, lo <= tiny and hi >= -tiny)) if ok}
 
 
 def level_bounds(s: Series, d: Data, p: str) -> tuple[float, float, int] | None:
@@ -372,9 +547,11 @@ def as_calculated(s: Series, d: Data) -> Series:
 def check(q: Quote, d: Data, section: str | None = None) -> Verdict | None:
     """The data's verdict on one quoted sentence, or None when no series in the report covers it.
 
-    A claim about the past is tested against the data as they stood when the document was published. When newer
-    data have come out since, the verdict says what they show as well. A forecast is never marked right or wrong,
-    and the part of a sentence before its forecast is tested on its own.
+    A claim about the past is tested against the data as they stood when the document was published, and against
+    the period it names when that is not the latest. When newer data have come out since, the verdict says what they
+    show as well. A forecast is never marked right or wrong, and the part of a sentence before its forecast is
+    tested on its own. A possibility, a comparison with a forecast and a claim over a span of periods are shown
+    beside the data, not judged.
     """
     if section == "budget":
         return None
@@ -388,8 +565,15 @@ def check(q: Quote, d: Data, section: str | None = None) -> Verdict | None:
     shown_then, _ = as_at(shown_series, d, q.date)
     # An ABS release can only be judged against data for the period it reports. When the release page and the Data
     # API are on different releases (a release hour, or one of them failed to update), the claim is shown, not judged.
-    other_period = bool(q.period and freq(q.period) == freq(s.latest) and q.period != s.latest)
-    judged = known != "unknown" and not other_period
+    # Series shown for context only are never judged, so they carry no such note.
+    other_period = bool(q.period and mode != "context" and freq(q.period) == freq(s.latest) and q.period != s.latest)
+    # A release that reports the series' latest period, which the series' own release page dates later (the
+    # Balance of Payments reports the terms of trade a day before the National Accounts): the data shown are the
+    # period it reports, but whether they are what it reports cannot be confirmed.
+    reported = bool(q.period and not other_period and q.period == s.latest and known == "then")
+    if reported:
+        then, shown_then = s, shown_series
+    judged = known != "unknown" and not other_period and not reported
     cause = " The data show the change, not what caused it." if CAUSE.search(q.text) else ""
     band = target_band(d)
 
@@ -403,25 +587,45 @@ def check(q: Quote, d: Data, section: str | None = None) -> Verdict | None:
     said = predicate(q.text, end)
     if forecast and forecast.start() >= end:
         said = said[: max(0, forecast.start() - end)]
+    claim = q.text[:end] + said
+    possible = bool(HYPOTHETICAL.search(claim))
     testable = (judged and said.strip() and not (forecast and forecast.start() < end)
                 and not TREND.search(q.text))
-    result = _test(said, then, mode, d) if testable else None
+    # Whether the claim makes a claim the data could test at all, before its period and its mood are read.
+    claims = bool(testable and _test(said, then, mode, d))
+    testable = testable and not possible
+    target = judged_on(claim, then) if testable else then
+    result = _test(said, target, mode, d) if testable and target is not None else None
+    if testable and target is None and not _named(claim, then)[0] and SPAN.search(claim):
+        # 'Since the previous meeting, ... inflation remains elevated': where inflation sits now is still tested.
+        result = _test(said, then, mode, d, band_only=True)
     # A figure stated anywhere before a forecast still counts, such as 'leave the cash rate target unchanged at 4.85'.
-    if result is None and judged and not forecast and not TREND.search(q.text):
-        result = _test(q.text[end:], then, mode, d) if figures(q.text[end:]) else None
+    if (result is None and judged and not forecast and not TREND.search(q.text) and figures(q.text[end:])
+            and not HYPOTHETICAL.search(q.text)):
+        target = judged_on(q.text, then)
+        result = _test(q.text[end:], target, mode, d) if target is not None else None
+    earlier = target.latest if target is not None and target.latest != then.latest else None
 
-    parts = [story.sentence(reading(shown_then))]
-    if known == "then":
+    parts = [story.sentence(reading(_upto(shown_then, earlier) if earlier else shown_then))]
+    if known == "then" and not reported or earlier:
         parts.append(story.sentence(f"since then, {reading(shown_series)}"))
     if other_period:
         parts.append(f"The release quoted reports {story.period(q.period)}, and the data read here run to "
                      f"{story.period(s.latest)}, so the sentence is not judged against them.")
+    elif reported:
+        parts.append("These data are dated by a release published after the one quoted, so whether they are the "
+                     "figures it reports could not be confirmed, and the sentence is not judged against them.")
     elif known == "unknown":
         parts.append("Which of these data had been published when this was said could not be confirmed, so the "
                      "sentence is not judged against them.")
+    elif possible and claims and not forecast:
+        parts.append("The sentence speaks of what may happen, so it is not judged against the data.")
+    elif target is None and claims and not forecast and result is None:
+        parts.append("The sentence speaks of another period, or of a span of periods, than the move shown here, so "
+                     "it is not judged against these data.")
     if forecast:
         parts.append("The forecast in this sentence can be tested when the period it covers is published.")
-    parts += _rounding_note(result, q.text[end:], then, d)
+    parts += _rounding_note(result, q.text[end:], target if target is not None else then, d)
     text = " ".join(parts) + cause
     if result:
         return Verdict(result, text, s.key)
