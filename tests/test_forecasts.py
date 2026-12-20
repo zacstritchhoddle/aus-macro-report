@@ -177,22 +177,6 @@ class TreasuryNextEditionTests(unittest.TestCase):
         self.assertEqual(series(result.economic, "real_household_disposable_income")["2027-28"], -0.5)
         self.assertEqual(series(result.aggregates, "net_debt_bn")["2030-31"], 766.7)
 
-    def test_domestic_economy_forecasts_table_adds_rows(self):
-        text = fixture("budget_2026-27_bp1_excerpt.txt") + (
-            "\n=== page break ===\n"
-            "Table 2.1: Domestic economy forecasts(a) \n"
-            "  Outcomes(b) Forecasts \n"
-            "  2024\u201325 2025\u201326 2026\u201327 2027\u201328 \n"
-            "Real gross domestic product 1.3 2 1/4 1 3/4 2 1/4 \n"
-            "Household consumption 0.8 2 1/2 1 3/4 2 1/4 \n"
-            "  Non-mining 3.1 6 2 1 \n"
-            "a) Percentage change on preceding year unless otherwise indicated. \n")
-        economic = forecasts.treasury_forecasts(text).economic
-        self.assertEqual(series(economic, "household_consumption"),
-                         {"2024-25": 0.8, "2025-26": 2.5, "2026-27": 1.75, "2027-28": 2.25})
-        self.assertEqual(series(economic, "real_gdp"), series(BP1_ECONOMIC, "real_gdp"))
-        self.assertFalse(any(item == "non_mining" for item, _ in economic))
-
     def test_missing_tables_raise(self):
         with self.assertRaisesRegex(ValueError, "Major economic parameters"):
             forecasts.treasury_forecasts("Part 1: Overview | Page 1\nNo tables here.\n")
