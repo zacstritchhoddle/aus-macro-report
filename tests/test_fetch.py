@@ -1,3 +1,4 @@
+import copy
 import datetime as dt
 import os
 import json
@@ -378,22 +379,74 @@ class ShapeCheckTests(unittest.TestCase):
 
 
 class SavedDataTests(unittest.TestCase):
-    """Every source's saved content passes its own check, so the checks do not refuse the data the report uses.
-    Meaningful whatever the data are, since each file is checked against itself."""
+    """Every source's saved content passes its shape check, with the query it was read with, so the checks do not
+    refuse the data the report uses. And on each saved time series, as published, the drift check accepts a normal
+    update (an older copy without the latest period, as before the latest release) and refuses one that goes back
+    (an older copy that reaches further), so it is not vacuous on the data's real shapes."""
 
-    def test_saved_content_passes_its_check(self):
+    def saved(self):
         if not (DATA / "manifest.json").exists():
             if os.environ.get("GITHUB_ACTIONS"):
                 self.fail("data/ is missing in CI")
             self.skipTest("no fetched data")
+        manifest = json.loads((DATA / "manifest.json").read_text())
         for src in registry.load().values():
             path = DATA / f"{src.id}.json"
-            if not path.exists():
+            if path.exists():
+                yield src, json.loads(path.read_text()), manifest.get(src.id, {})
+
+    def test_saved_content_passes_its_check(self):
+        for src, content, entry in self.saved():
+            with self.subTest(src.id):
+                fetch.check_saved(src, content, entry)
+
+    @staticmethod
+    def shifted(src, content, drop):
+        """A copy of the content with each series' latest observation dropped (drop=True), or with one more
+        observation after it (drop=False). None for a kind that is not a time series."""
+        def periods(values):
+            last = max(values)
+            if drop:
+                return {p: v for p, v in values.items() if p != last} if len(values) > 1 else dict(values)
+            return {**values, "9999" + last[4:]: values[last]}
+
+        out = copy.deepcopy(content)
+        if src.kind == "abs_data":
+            def ident(r):
+                return tuple(sorted((k, v) for k, v in r.items() if k not in validate.NOT_DIMENSIONS))
+
+            last = {}
+            for r in out["rows"]:
+                last[ident(r)] = max(last.get(ident(r), ""), r["TIME_PERIOD"])
+            latest = [r for r in out["rows"] if r["TIME_PERIOD"] == last[ident(r)]]
+            if drop:
+                out["rows"] = [r for r in out["rows"] if r not in latest]
+            else:
+                out["rows"] += [{**r, "TIME_PERIOD": "9999" + r["TIME_PERIOD"][4:]} for r in latest]
+            return out
+        if src.kind == "rba_table":
+            for s in out.values():
+                s["observations"] = periods(s["observations"])
+            return out
+        if src.kind == "abs_table":
+            out["values"] = periods(out["values"])
+            return out
+        return None
+
+    def test_the_drift_check_on_saved_series(self):
+        checked = 0
+        for src, content, entry in self.saved():
+            older, newer = self.shifted(src, content, True), self.shifted(src, content, False)
+            if older is None:
                 continue
             with self.subTest(src.id):
-                content = json.loads(path.read_text())
-                validate.check(fetch.handler_name(src), src.extra, content, content)
-
+                options = {**src.extra, **(fetch.saved_query(src, entry) or {})}
+                kind = fetch.handler_name(src)
+                validate.check(kind, options, content, older)
+                with self.assertRaisesRegex(validate.SchemaError, "now ends at"):
+                    validate.check(kind, options, content, newer)
+                checked += 1
+        self.assertGreater(checked, 10)
 
 if __name__ == "__main__":
     unittest.main()
