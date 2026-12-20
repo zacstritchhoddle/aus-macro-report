@@ -180,6 +180,22 @@ class ExpectedDocumentTests(unittest.TestCase):
         # A retitled explainer that keeps the registry title's words is still read.
         validate.check("explainer", {}, {**old, "title": "Economic Growth in Australia"}, old, source=EXPLAINER)
 
+    def test_a_shorter_retitle_of_the_explainer_is_accepted(self):
+        tot = Source(id="rba_explainer_tot", publisher="RBA", kind="explainer",
+                     title="Explainer: Australia and the Global Economy, Terms of Trade",
+                     url="https://www.rba.gov.au/education/resources/explainers/australia-and-the-global-economy.html")
+        sentences = ["The terms of trade is the ratio of export prices to import prices.",
+                     "A rise in the terms of trade means that a given volume of exports buys more imports."]
+        old = {"title": "Australia and the Global Economy \u2013 The Terms of Trade Boom", "sentences": sentences}
+        validate.check("explainer", {}, {"title": "The Terms of Trade", "sentences": sentences}, old, source=tot)
+        # One word of the old title is enough only when the page keeps the sentences saved before.
+        validate.check("explainer", {}, {"title": "Terms", "sentences": sentences}, old, source=tot)
+        for title in ("Page not found", "Explainers", "Terms"):
+            with self.subTest(title=title), self.assertRaisesRegex(validate.SchemaError, "not the explainer's"):
+                validate.check("explainer", {}, {"title": title, "sentences": [
+                    "The page you requested could not be found on the Reserve Bank of Australia website."]}, old,
+                               source=tot)
+
     def test_a_glossary_must_hold_every_entry_the_page_quotes_from_it(self):
         src = registry.load()["abs_cpi_glossary"]
         needed = [t.entry for t in glossary.terms() if t.source == src.id]
@@ -318,6 +334,40 @@ class GateTests(unittest.TestCase):
             self.assertIn("KeyError", result["failed"][sid])
             self.assertEqual(json.loads((root / f"{sid}.json").read_text()), saved)
             self.assertIsNone(gate())
+
+    def test_the_gate_never_runs_past_the_time_it_is_given(self):
+        ok = subprocess.CompletedProcess([], 0, stdout="", stderr="")
+        now = [100.0]
+        given = []
+
+        def run(cmd, timeout=None, **kw):
+            given.append(timeout)
+            now[0] += 50
+            return ok
+
+        with mock.patch.object(fetch.subprocess, "run", side_effect=run):
+            self.assertIsNone(fetch.check_page_and_tests(until=180.0, clock=lambda: now[0]))
+            self.assertEqual(given, [80.0, 30.0])  # 80 s left for the build, then 30 s for the tests
+            self.assertIn("no time left", fetch.check_page_and_tests(until=now[0], clock=lambda: now[0]))
+            self.assertEqual(len(given), 2)  # nothing started without time for it
+            self.assertIsNone(fetch.check_page_and_tests())
+            self.assertEqual(given[2:], [240, 240])
+
+    def test_a_check_that_runs_out_of_time_holds_back_all_new_content(self):
+        """The first check, with every source's new content, fails; the time is up before the check without it
+        could run, so nothing is known about the new content: it is all held back, never published unchecked."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.fetch(root, {"a": rba(A={"2026-01-02": 1.0}), "b": rba(B={"2026-01-02": 1.0})}, gate=None)
+            calls = []
+            ticks = iter([0, 0, 10_000, 10_000, 10_000])
+            result = self.fetch(root, {"a": rba(A={"2026-01-02": 2.0}), "b": rba(B={"2026-01-02": 2.0})},
+                                gate=lambda: calls.append(1) or "took longer", gate_seconds=60,
+                                clock=lambda: next(ticks))
+            self.assertEqual(calls, [1])
+            self.assertEqual((result["changed"], sorted(result["failed"])), ([], ["a", "b"]))
+            self.assertNotIn("gate", result)
+            self.assertEqual(json.loads((root / "a.json").read_text()), rba(A={"2026-01-02": 1.0}))
 
     def test_the_gate_names_a_failed_subtest(self):
         fail = subprocess.CompletedProcess([], 1, stdout="..F\nSUBFAILED(release='abs_bop_release', series='current_"

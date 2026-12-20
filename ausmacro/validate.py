@@ -404,17 +404,26 @@ def _check_explainer(options, new, old, ctx) -> None:
     _need(isinstance(new, dict) and _text(new.get("title")), "the explainer has no title")
     _need(_texts(new.get("sentences")), "the explainer has no sentences")
     # The page must be the explainer itself: the title saved before, or, when it has changed or nothing was saved, a
-    # title sharing at least half of the significant words of the title the registry gives it.
+    # title sharing at least half of the significant words of the title the registry gives it or of the title saved
+    # before. A shorter retitle ('The Terms of Trade' for 'Australia and the Global Economy – The Terms of Trade Boom')
+    # is accepted when every significant word of it is in one of those titles and it has two such words or keeps a
+    # quarter of the sentences saved before; a page such as 'Page not found' or 'Explainers' never is.
     title = new["title"]
     saved = old.get("title") if isinstance(old, dict) else None
     if saved and " ".join(title.split()).lower() == " ".join(str(saved).split()).lower():
         return
     source = ctx["source"]
-    expected = _title_words(getattr(source, "title", None) or saved)
-    if not expected:
+    known = [w for w in (_title_words(getattr(source, "title", None)), _title_words(saved)) if w]
+    if not known:
         return
-    shared = expected & _title_words(title)
-    _need(2 * len(shared) >= len(expected),
+    words = _title_words(title)
+    if any(2 * len(w & words) >= len(w) for w in known):
+        return
+    before = set(old.get("sentences") or []) if isinstance(old, dict) and isinstance(old.get("sentences"), list) \
+        else set()
+    kept = sum(1 for x in new["sentences"] if x in before)
+    shorter = bool(words) and words <= set().union(*known) and (len(words) >= 2 or 4 * kept >= len(new["sentences"]))
+    _need(shorter,
           f"the page's title {title!r} is not the explainer's" + (f" (saved before as {saved!r})" if saved else "")
           + (f"; the registry names it {source.title!r}" if source is not None else ""))
 

@@ -31,6 +31,7 @@ import argparse
 import contextlib
 import copy
 import datetime as dt
+import functools
 import hashlib
 import io
 import json
@@ -379,19 +380,30 @@ Gate = Callable[[], "str | None"]
 GATE_SECONDS = 120  # time allowed after the read deadline to find which new content breaks the page or the tests
 
 
-def check_page_and_tests(timeout: float = 240) -> str | None:
+def check_page_and_tests(timeout: float = 240, until: float | None = None,
+                         clock: Callable[[], float] = time.monotonic) -> str | None:
     """Builds the page and runs the test suite on the data as saved, each in its own process, as the update job
-    does before publishing. Returns None when both pass, otherwise a one-line reason."""
+    does before publishing. Returns None when both pass, otherwise a one-line reason. Each process is given at most
+    timeout seconds, and none past until (a time on clock), so the check never runs past the time the run allows it."""
+    def allowed() -> float:
+        return timeout if until is None else min(timeout, until - clock())
+
     try:
+        left = allowed()
+        if left <= 0:
+            return "the run had no time left to build the page and run the tests"
         build = subprocess.run([sys.executable, "-c", "from ausmacro import report; report.build()"],
-                               cwd=PROJECT_ROOT, capture_output=True, text=True, timeout=timeout)
+                               cwd=PROJECT_ROOT, capture_output=True, text=True, timeout=left)
         if build.returncode:
             lines = [l for l in build.stderr.strip().splitlines() if l.strip()]
             return "the page could not be built: " + (lines[-1].strip() if lines else f"exit {build.returncode}")
+        left = allowed()
+        if left <= 0:
+            return "the run had no time left to run the tests"
         tests = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", "-rfE", "-p", "no:cacheprovider"],
-                               cwd=PROJECT_ROOT, capture_output=True, text=True, timeout=timeout)
-    except subprocess.TimeoutExpired:
-        return f"the page build or the tests took longer than {timeout:.0f} s"
+                               cwd=PROJECT_ROOT, capture_output=True, text=True, timeout=left)
+    except subprocess.TimeoutExpired as exc:
+        return f"the page build or the tests took longer than {exc.timeout:.0f} s"
     if tests.returncode:
         failed = [l for l in tests.stdout.splitlines() if re.match(r"^(SUB)?(FAILED|ERROR)[\[( ]", l)]
         return "a test failed: " + (failed[0] if failed else f"pytest exit {tests.returncode}")
@@ -420,13 +432,15 @@ SAVED_FIELDS = ("reads", "retrieved_at", "content_sha256", "query", "last_ok_at"
 def run(only: list[str] | None = None, root: Path = DATA_ROOT, get: Get | None = None,
         now: Callable[[], dt.datetime] = lambda: dt.datetime.now(dt.timezone.utc),
         raw_root: Path | None = None, deadline_seconds: float | None = None, gate: Gate | None = None,
-        gate_seconds: float | None = None, clock: Callable[[], float] = time.monotonic) -> dict:
+        gate_seconds: float | None = None, clock: Callable[[], float] = time.monotonic,
+        started: float | None = None) -> dict:
     """Fetch, check, parse and save. Returns {"changed": [...], "unchanged": [...], "failed": {source_id: error}}.
 
     Without get, reads go through one http.Session that stops reading at deadline_seconds after the start.
     With gate, changed content is kept only if gate passes with it (see Gate); gate_seconds after the start, sources
-    not yet checked by it are held back rather than published unchecked."""
-    started = clock()
+    not yet checked by it are held back rather than published unchecked. started is when the run's time began on
+    clock (default: now), so a gate cut off at the same time agrees with the run on when the time is up."""
+    started = clock() if started is None else started
     root.mkdir(parents=True, exist_ok=True)
     manifest_path = root / "manifest.json"
     manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
@@ -503,7 +517,7 @@ def run(only: list[str] | None = None, root: Path = DATA_ROOT, get: Get | None =
             result["changed"].append(src.id)
         if gate is not None and changed:
             _hold_back_what_breaks(changed, gate, put, manifest, result, write_manifest,
-                                   lambda: gate_seconds is not None and clock() - started > gate_seconds)
+                                   lambda: gate_seconds is not None and clock() - started >= gate_seconds)
         if raw_root is not None:
             for rec in changed:
                 save_raw(raw_root, rec["day"], rec["id"], rec["raw"], failed=rec["id"] in result["failed"])
@@ -520,18 +534,10 @@ def _hold_back_what_breaks(changed: list[dict], gate: Gate, put, manifest: dict,
     back a group at a time in the order read: a group the gate passes with is kept, one it fails with is split in
     two and each half tried again, down to the single sources that are held back. What is kept therefore always
     passed the gate together. When the gate fails even without any new content, the fault is not in the new data,
-    so all of it is kept and the failure is left for the update job's own test step to report."""
-    first = gate()
-    if first is None:
-        return
-    for rec in reversed(changed):
-        put(rec, new=False)
-    base = gate()
-    if base is not None:
-        for rec in changed:
-            put(rec, new=True)
-        result["gate"] = base
-        return
+    so all of it is kept and the failure is left for the update job's own test step to report. Whenever the time
+    allowed has run out before a check could settle what to keep, the new content not yet passed is held back: it is
+    never published unchecked, and the run never goes on past its time."""
+    no_time = "the run had no time left to check that the page builds and the tests pass"
 
     def hold_back(rec: dict, reason: str) -> None:
         error = short_error(HeldBack(f"new content was not published because with it {reason}"))
@@ -539,6 +545,33 @@ def _hold_back_what_breaks(changed: list[dict], gate: Gate, put, manifest: dict,
         result["changed"].remove(rec["id"])
         with _uninterrupted():
             write_manifest()
+
+    def hold_back_all() -> None:
+        for rec in reversed(changed):
+            put(rec, new=False)
+        for rec in changed:
+            hold_back(rec, no_time)
+
+    if out_of_time():
+        hold_back_all()
+        return
+    first = gate()
+    if first is None:
+        return
+    for rec in reversed(changed):
+        put(rec, new=False)
+    if out_of_time():
+        hold_back_all()
+        return
+    base = gate()
+    if base is not None:
+        if out_of_time():  # the check without the new content did not finish in time: nothing is known of it
+            hold_back_all()
+            return
+        for rec in changed:
+            put(rec, new=True)
+        result["gate"] = base
+        return
 
     def split(group: list[dict], reason: str) -> None:
         """A group the gate fails with: a single source is held back, a larger group is tried again in halves."""
@@ -552,7 +585,7 @@ def _hold_back_what_breaks(changed: list[dict], gate: Gate, put, manifest: dict,
     def admit(group: list[dict]) -> None:
         if out_of_time():
             for rec in group:
-                hold_back(rec, "the run had no time left to check that the page builds and the tests pass")
+                hold_back(rec, no_time)
             return
         for rec in group:
             put(rec, new=True)
@@ -600,9 +633,13 @@ def main(argv: list[str] | None = None) -> int:
         after = json.loads(path.read_text()) if path.exists() else {}
         return 0 if only_check_times_differ(before, after) else 1
     deadline = args.deadline_minutes * 60 if args.deadline_minutes else None
-    result = run(args.sources or None, raw_root=args.raw, deadline_seconds=deadline,
-                 gate=check_page_and_tests if args.check_page else None,
-                 gate_seconds=None if deadline is None else deadline + GATE_SECONDS)
+    gate_seconds = None if deadline is None else deadline + GATE_SECONDS
+    started = time.monotonic()
+    # Each check is cut off at the time the run allows the checks, so the step ends inside its own limit.
+    gate = (functools.partial(check_page_and_tests, until=None if gate_seconds is None else started + gate_seconds,
+                              clock=time.monotonic) if args.check_page else None)
+    result = run(args.sources or None, raw_root=args.raw, deadline_seconds=deadline, gate=gate,
+                 gate_seconds=gate_seconds, clock=time.monotonic, started=started)
     print(f"changed: {', '.join(result['changed']) or 'none'}")
     print(f"unchanged: {len(result['unchanged'])}")
     if result.get("gate"):
