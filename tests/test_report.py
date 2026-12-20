@@ -129,8 +129,17 @@ class BuildTests(unittest.TestCase):
                 at = [pieces.index(p) for p in parts]
                 self.assertEqual(at, sorted(at))
                 self.assertEqual(glossary.CUT in v.text, at != list(range(len(pieces))))
-                if at[-1] < len(pieces) - 1 and len(at) > 1:
-                    self.assertGreater(sum(len(pieces[i]) + 1 for i in at) + len(pieces[at[-1] + 1]), glossary.LIMIT)
+                # The next sentence it could have taken is the next one that mentions the term's phrase, when the
+                # term gives one and the entry has one (other sentences are left out whatever their length), and is
+                # never one that only introduces a list.
+                whole = [p.strip() for p in glossary.SENTENCE_END.split(entry) if p.strip()]
+                mentions = (v.term.mentions or "").lower()
+                could = ([i for i, p in enumerate(whole) if mentions and mentions in p.lower()]
+                         or list(range(len(whole))))
+                could = [i for i in could if not whole[i].rstrip(" .;").endswith(":")] or could[:1]
+                after = [i for i in could if i > at[-1]]
+                if after:
+                    self.assertGreater(sum(len(whole[i]) + 1 for i in at) + len(whole[after[0]]), glossary.LIMIT)
 
     def test_every_section_with_a_quotable_source_has_quotes_that_are_cited_and_dated(self):
         found = quotes.collect(self.d)
