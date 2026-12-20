@@ -76,15 +76,17 @@ The stated exceptions to naming from the publishers' titles are the words that d
 
 Every hour the repository asks each publisher for its latest data. If nothing has changed, it stops. If anything has, it runs the tests, rebuilds the page and publishes it.
 
-The workflow in `.github/workflows/update.yml` runs at 17 minutes past each hour, on manual dispatch, and on pushes to `main` that change the code, assets, configuration or dependencies. Runs never overlap. Each run:
+The workflow in `.github/workflows/update.yml` runs at 17 minutes past each hour, on manual dispatch, and on pushes to `main` that change the code, assets, configuration, tests or dependencies. Update runs never overlap, and each starts from the newest `main`. Each run:
 
 1. Installs the dependencies, with the pip cache restored.
-2. Fetches every source once with `python -m ausmacro.fetch --strict`.
-3. Stops early on a scheduled run when nothing in `data/` changed.
-4. Runs the full test suite.
+2. Fetches every source once with `python -m ausmacro.fetch --strict`. Each address is read once per run. A read waits at most 20 seconds, answers of 4xx are not retried, a host that times out twice is skipped for the rest of the run, and reading stops after 12 minutes so the run always finishes inside its 20-minute limit. Each result is checked against the shape its kind of source should have (`ausmacro/validate.py`) before it is saved: a page that has gone backwards, lost the rows the report reads, or come back empty is refused.
+3. Stops early on a scheduled run when nothing changed but the check times in the manifest.
+4. Runs the full test suite with pytest and unittest. A failing test is named in the run's annotations, and nothing is published.
 5. Builds `index.html`.
-6. Scans the staged changes for credentials and private keys, then commits `data/` and `index.html` as `github-actions[bot]` and pushes to `main`, which GitHub Pages serves from the repository root.
-7. Marks the run as failed if any source could not be read, after publishing whatever did change. A source that fails keeps its last good data, so one unavailable publisher never blanks the page.
+6. Scans the staged changes for credentials and private keys, commits `data/` and `index.html` as `github-actions[bot]`, moves the commit onto the newest `main` (rebuilding the page and rerunning the tests if `main` moved), scans again and pushes to `main`, which GitHub Pages serves from the repository root. If `main` changed the same data files during the run, it stops with an error rather than overwrite either.
+7. Marks the run as failed if any source could not be read, naming each one in the run's annotations, after publishing whatever did change. A source that fails keeps its last good data, so one unavailable publisher never blanks the page, and the page says which read failed.
+
+Pull requests run the tests only.
 
 ## How it works
 
@@ -93,7 +95,7 @@ config/sources.toml -> ausmacro.fetch -> data/*.json -> ausmacro.data -> ausmacr
                                          data/manifest.json
 ```
 
-**Fetch.** `ausmacro.fetch` reads every source in `config/sources.toml` through one HTTP client with retries, parses it, and writes the result to `data/<source_id>.json` only when the parsed content has changed. The data folder therefore changes only when a publisher releases something new, and the repository's history is the record of every earlier version. `data/manifest.json` records, for each source, every address read with the SHA-256 and size of its raw response, the SHA-256 of the parsed content, and the time that content last changed.
+**Fetch.** `ausmacro.fetch` reads every source in `config/sources.toml` through one HTTP client with retries, parses it, and writes the result to `data/<source_id>.json` only when the parsed content has changed. The data folder therefore changes only when a publisher releases something new, and the repository's history is the record of every earlier version. `data/manifest.json` records, for each source, every address read with the SHA-256 and size of its raw response, the SHA-256 of the parsed content, the time that content last changed, and when the source was last checked, last read successfully and the last error, if the latest read failed.
 
 Some sources are found rather than addressed directly. The RBA's monetary policy statement is followed from its link on the cash rate page, the Statement on Monetary Policy from its RSS feed, the ABS balance of payments workbook from its link on the latest release page, ABS glossaries from the methodology link on each matching release page, Treasury's PDFs from the Budget and MYEFO index pages, and the latest Index of Commodity Prices release from the RBA's commodity prices page. This keeps the report on the current edition of each document without any dated address in the configuration.
 
@@ -136,12 +138,20 @@ python -m ausmacro.report                 # write index.html
 ## Testing
 
 ```
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
 python -m unittest discover -s tests -p "test_*.py"
 ```
+
+Both runners run the same tests; CI runs both. Tests that need `data/` skip locally when it is missing, and fail in CI.
 
 - `test_pages.py` and `test_forecasts.py` check every parser against fragments of official pages and documents in `tests/fixtures`, with expected values as the publishers print them. Some tests alter a fixture in memory to stand in for a later release, so the parsers are tested against new periods, extra rows and changed layouts.
 - `test_registry.py` checks that every source has a handler and a secure address.
 - `test_report.py` checks the wording helpers and, when `data/` is present, builds the whole page. It confirms that every term has a definition from its publisher, every quote is cited and dated, every section is present, no missing value reaches the page, and the current account series from the ABS Data API agrees with the ABS's own Table 4 workbook.
+- `test_formats.py`, `test_transforms.py`, `test_story.py`, `test_verdict_claims.py`, `test_verdict_rules.py`, `test_report_wording.py` and `test_fetch_handlers.py` check the SDMX-CSV, RBA CSV and ABS workbook parsers, the series calculations, the change words, every verdict rule, the report's sentences and the fetch handlers against small inputs whose answers are worked out by hand, never taken from the code under test.
+- `test_fetch.py`, `test_pipeline_sources.py` and `test_pipeline_ci.py` check the manifest's record of each read, the shape check for every kind of source, the read-once cache, timeouts and retries, the glossary parser's bounds, and that no test file stops before its last class.
+- `test_forecasts_pipeline.py` turns the Treasury fixtures into real PDFs and reads them back through the same extraction the fetcher uses, so the parsers are tested on the text they will see.
+- `test_release_cross_checks.py` compares the headline figure each ABS release page states with the Data API series for the same period. It compares only when both are on the same period, so a release hour never blocks publishing, and it requires at least five comparisons when they are.
 - `test_page_*.py` check the page's own logic against small inputs with known answers: the commodity figures read from the RBA's release sentences, the decision date and statement reconciliation, the real cash rate comparison, the upcoming-release lines, the notes on failed or overdue reads, publisher dates in About, forecast bases from table notes, and chart and label formatting. With `data/` present they also check that the RBA's table of decisions and its daily table F1 agree on every change date.
 
 ## Adding a source or a term
