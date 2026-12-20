@@ -1,0 +1,499 @@
+{
+ "labels": {
+  "DATA_ITEM": {
+   "GPM": "Gross domestic product",
+   "GPM_HRW": "Hours worked",
+   "GPM_PCA": "GDP per capita",
+   "HSR": "Household saving ratio",
+   "NNDI_PCA": "Real net national disposable income per capita",
+   "TTR": "Terms of trade"
+  },
+  "FREQ": {
+   "Q": "Quarterly"
+  },
+  "MEASURE": {
+   "M1": "Chain volume measures",
+   "M5": "Index",
+   "M7": "Ratio"
+  },
+  "REGION": {
+   "AUS": "Australia"
+  },
+  "TSEST": {
+   "20": "Seasonally Adjusted"
+  },
+  "UNIT_MEASURE": {
+   "AUD": "Australian Dollars",
+   "IN": "Index Numbers",
+   "PROP": "Proportion"
+  },
+  "UNIT_MULT": {
+   "0": "Units",
+   "6": "Millions"
+  }
+ },
+ "rows": [
+  {
+   "DATA_ITEM": "GPM",
+   "FREQ": "Q",
+   "MEASURE": "M1",
+   "OBS_VALUE": "704418",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2025-Q2",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "6"
+  },
+  {
+   "DATA_ITEM": "GPM",
+   "FREQ": "Q",
+   "MEASURE": "M1",
+   "OBS_VALUE": "707362",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2025-Q3",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "6"
+  },
+  {
+   "DATA_ITEM": "GPM",
+   "FREQ": "Q",
+   "MEASURE": "M1",
+   "OBS_VALUE": "712897",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2025-Q4",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "6"
+  },
+  {
+   "DATA_ITEM": "GPM",
+   "FREQ": "Q",
+   "MEASURE": "M1",
+   "OBS_VALUE": "714740",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2026-Q1",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "6"
+  },
+  {
+   "DATA_ITEM": "GPM",
+   "FREQ": "Q",
+   "MEASURE": "M1",
+   "OBS_VALUE": "718443",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2026-Q2",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "6"
+  },
+  {
+   "DATA_ITEM": "GPM",
+   "FREQ": "Q",
+   "MEASURE": "M1",
+   "OBS_VALUE": "720867",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2026-Q3",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "6"
+  },
+  {
+   "DATA_ITEM": "GPM_PCA",
+   "FREQ": "Q",
+   "MEASURE": "M1",
+   "OBS_VALUE": "25519",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2025-Q2",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "GPM_PCA",
+   "FREQ": "Q",
+   "MEASURE": "M1",
+   "OBS_VALUE": "25531",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2025-Q3",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "GPM_PCA",
+   "FREQ": "Q",
+   "MEASURE": "M1",
+   "OBS_VALUE": "25645",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2025-Q4",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "GPM_PCA",
+   "FREQ": "Q",
+   "MEASURE": "M1",
+   "OBS_VALUE": "25622",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2026-Q1",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "GPM_PCA",
+   "FREQ": "Q",
+   "MEASURE": "M1",
+   "OBS_VALUE": "25666",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2026-Q2",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "GPM_PCA",
+   "FREQ": "Q",
+   "MEASURE": "M1",
+   "OBS_VALUE": "25664",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2026-Q3",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "NNDI_PCA",
+   "FREQ": "Q",
+   "MEASURE": "M1",
+   "OBS_VALUE": "20182",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2025-Q2",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "NNDI_PCA",
+   "FREQ": "Q",
+   "MEASURE": "M1",
+   "OBS_VALUE": "20210",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2025-Q3",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "NNDI_PCA",
+   "FREQ": "Q",
+   "MEASURE": "M1",
+   "OBS_VALUE": "20281",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2025-Q4",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "NNDI_PCA",
+   "FREQ": "Q",
+   "MEASURE": "M1",
+   "OBS_VALUE": "20233",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2026-Q1",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "NNDI_PCA",
+   "FREQ": "Q",
+   "MEASURE": "M1",
+   "OBS_VALUE": "20189",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2026-Q2",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "NNDI_PCA",
+   "FREQ": "Q",
+   "MEASURE": "M1",
+   "OBS_VALUE": "20239",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2026-Q3",
+   "TSEST": "20",
+   "UNIT_MEASURE": "AUD",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "GPM",
+   "FREQ": "Q",
+   "MEASURE": "M5",
+   "OBS_VALUE": "100.4",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2025-Q2",
+   "TSEST": "20",
+   "UNIT_MEASURE": "IN",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "GPM",
+   "FREQ": "Q",
+   "MEASURE": "M5",
+   "OBS_VALUE": "101.4",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2025-Q3",
+   "TSEST": "20",
+   "UNIT_MEASURE": "IN",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "GPM",
+   "FREQ": "Q",
+   "MEASURE": "M5",
+   "OBS_VALUE": "103",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2025-Q4",
+   "TSEST": "20",
+   "UNIT_MEASURE": "IN",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "GPM",
+   "FREQ": "Q",
+   "MEASURE": "M5",
+   "OBS_VALUE": "103.9",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2026-Q1",
+   "TSEST": "20",
+   "UNIT_MEASURE": "IN",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "GPM",
+   "FREQ": "Q",
+   "MEASURE": "M5",
+   "OBS_VALUE": "103.3",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2026-Q2",
+   "TSEST": "20",
+   "UNIT_MEASURE": "IN",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "GPM",
+   "FREQ": "Q",
+   "MEASURE": "M5",
+   "OBS_VALUE": "105.1",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2026-Q3",
+   "TSEST": "20",
+   "UNIT_MEASURE": "IN",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "GPM_HRW",
+   "FREQ": "Q",
+   "MEASURE": "M5",
+   "OBS_VALUE": "100.4",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2025-Q2",
+   "TSEST": "20",
+   "UNIT_MEASURE": "IN",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "GPM_HRW",
+   "FREQ": "Q",
+   "MEASURE": "M5",
+   "OBS_VALUE": "100.9",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2025-Q3",
+   "TSEST": "20",
+   "UNIT_MEASURE": "IN",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "GPM_HRW",
+   "FREQ": "Q",
+   "MEASURE": "M5",
+   "OBS_VALUE": "101.6",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2025-Q4",
+   "TSEST": "20",
+   "UNIT_MEASURE": "IN",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "GPM_HRW",
+   "FREQ": "Q",
+   "MEASURE": "M5",
+   "OBS_VALUE": "102.5",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2026-Q1",
+   "TSEST": "20",
+   "UNIT_MEASURE": "IN",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "GPM_HRW",
+   "FREQ": "Q",
+   "MEASURE": "M5",
+   "OBS_VALUE": "102.8",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2026-Q2",
+   "TSEST": "20",
+   "UNIT_MEASURE": "IN",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "GPM_HRW",
+   "FREQ": "Q",
+   "MEASURE": "M5",
+   "OBS_VALUE": "102.2",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2026-Q3",
+   "TSEST": "20",
+   "UNIT_MEASURE": "IN",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "TTR",
+   "FREQ": "Q",
+   "MEASURE": "M5",
+   "OBS_VALUE": "98.9",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2025-Q2",
+   "TSEST": "20",
+   "UNIT_MEASURE": "IN",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "TTR",
+   "FREQ": "Q",
+   "MEASURE": "M5",
+   "OBS_VALUE": "99.3",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2025-Q3",
+   "TSEST": "20",
+   "UNIT_MEASURE": "IN",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "TTR",
+   "FREQ": "Q",
+   "MEASURE": "M5",
+   "OBS_VALUE": "100.1",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2025-Q4",
+   "TSEST": "20",
+   "UNIT_MEASURE": "IN",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "TTR",
+   "FREQ": "Q",
+   "MEASURE": "M5",
+   "OBS_VALUE": "100.8",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2026-Q1",
+   "TSEST": "20",
+   "UNIT_MEASURE": "IN",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "TTR",
+   "FREQ": "Q",
+   "MEASURE": "M5",
+   "OBS_VALUE": "99.2",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2026-Q2",
+   "TSEST": "20",
+   "UNIT_MEASURE": "IN",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "TTR",
+   "FREQ": "Q",
+   "MEASURE": "M5",
+   "OBS_VALUE": "101.4",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2026-Q3",
+   "TSEST": "20",
+   "UNIT_MEASURE": "IN",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "HSR",
+   "FREQ": "Q",
+   "MEASURE": "M7",
+   "OBS_VALUE": "5.1",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2025-Q2",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PROP",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "HSR",
+   "FREQ": "Q",
+   "MEASURE": "M7",
+   "OBS_VALUE": "5.6",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2025-Q3",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PROP",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "HSR",
+   "FREQ": "Q",
+   "MEASURE": "M7",
+   "OBS_VALUE": "6.5",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2025-Q4",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PROP",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "HSR",
+   "FREQ": "Q",
+   "MEASURE": "M7",
+   "OBS_VALUE": "5.6",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2026-Q1",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PROP",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "HSR",
+   "FREQ": "Q",
+   "MEASURE": "M7",
+   "OBS_VALUE": "5.3",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2026-Q2",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PROP",
+   "UNIT_MULT": "0"
+  },
+  {
+   "DATA_ITEM": "HSR",
+   "FREQ": "Q",
+   "MEASURE": "M7",
+   "OBS_VALUE": "5.1",
+   "REGION": "AUS",
+   "TIME_PERIOD": "2026-Q3",
+   "TSEST": "20",
+   "UNIT_MEASURE": "PROP",
+   "UNIT_MULT": "0"
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "_about": "Items copied verbatim from the sentences stored in data/treasury_budget.json (Budget 2026-27) and data/treasury_myefo.json (MYEFO 2026-27) at commit ea0848d, keyed by document and position.",
+ "budget": {
+  "1081": "Effect of parameter and other variations(c) Total parameter and other variations 2026-27 Budget underlying cash *Data are not available.",
+  "1082": "a) Excludes secondary impacts on public debt interest of policy decisions and offsets from the Contingency Reserve for decisions taken.",
+  "1083": "b) 2029–30 as published in the medium-term projections, page 57 of the Mid-Year Economic and Fiscal Outlook 2025–26.",
+  "1084": "c) A positive number for receipts improves the underlying cash balance, while a positive number for payments worsens the underlying cash balance.",
+  "1085": "Since MYEFO, forecast total receipts have increased by $10.0 billion in 2025–26, $21.1 billion in 2026–27 and by $49.9 billion over the five years to 2029–30.",
+  "1108": "Real payments growth over the four years to 2029–30 is expected to average 1.1 per cent per year, compared to the 30–year average of 3.3 per cent.",
+  "1109": "Program specific parameter variations 1,365 5,016 5,424 5,131 * * *Data are not available.",
+  "1110": "a) A positive number for payments worsens the underlying cash balance.",
+  "1111": "b) Excludes secondary impacts on public debt interest of policy decisions and offsets from the Contingency Reserve for decisions taken.",
+  "1112": "c) 2029–30 as published in the medium-term projections, page 57 of the Mid-Year Economic and Fiscal Outlook 2025–26.",
+  "1113": "d) Includes changes in the conservative bias allowance component in the Contingency Reserve and impacts of changes in program payments for a range of reasons including movement of funds and reprofiling.",
+  "1114": "New policy decisions since MYEFO have increased total payments by $1.7 billion in 2025– 26, by $8.7 billion in 2026–27, and by $0.5 billion over five years from 2025–26 to 2029– 30.",
+  "199": "Australia’s public hospitals, including as part of the new National Health Reform Agreement (NHRA) Addendum.",
+  "200": "The Addendum embeds key reforms to make Australia’s hospital and health care system more effective, efficient and equitable.",
+  "1309": "Australia’s energy system through the Capacity Investment Scheme, Rewiring the Nation and the Cheaper Home Batteries policy.",
+  "1339": "Australia’s tax system in more than a quarter of a century.",
+  "1699": "Australia’s economic and fiscal resilience, and better positioning Australia to navigate future economic shocks.",
+  "2764": "Australia’s overseas investment insurance, contracts of insurance and guarantees ($1.5 billion).",
+  "2356": "Annual Allocation and Impact Reports for Green Treasury Bonds are published on the AOFM website.",
+  "2357": "Per cent Maturity 1 May 2026 $m Timing of interest payments(a) 0.50 21-Sep-26 39,400 Twice yearly 21-Sep 21-Mar 4.75 21-Apr-27 39,400 Twice yearly 21-Apr 21-Oct 2.75 21-Nov-27 36,000 Twice yearly 21-Nov 21-May 2.25 21-May-28 37,900 Twice yearly 21-May 21-Nov 2.75 21-Nov-28 45,100 Twice yearly 21-Nov 21-May 3.25 21-Apr-29 43,500 Twice yearly 21-Apr 21-Oct 2.75 21-Nov-29 44,500 Twice yearly 21-Nov 21-May 2.50 21-May-30 43,000 Twice yearly 21-May 21-Nov 1.00 21-Dec-30 45,600 Twice yearly 21-Dec 21-Jun 1.50 21-Jun-31 46,000 Twice yearly 21-Jun 21-Dec 1.00 21-Nov-31 45,500 Twice yearly 21-Nov 21-May 1.25 21-May-32 43,200 Twice yearly 21-May 21-Nov 1.75 21-Nov-32 32,500 Twice yearly 21-Nov 21-May 4.50 21-Apr-33 27,700 Twice yearly 21-Apr 21-Oct 3.00 21-Nov-33 28,200 Twice yearly 21-Nov 21-May 3.75 21-May-34 25,000 Twice yearly 21-May 21-Nov 4.25 21-Jun-34 10,000 Twice yearly 21-Jun 21-Dec 3.50 21-Dec-34 29,200 Twice yearly 21-Dec 21-Jun 2.75 21-Jun-35 30,850 Twice yearly 21-Jun 21-Dec 4.25 21-Dec-35 23,900 Twice yearly 21-Dec 21-Jun 4.25 21-Mar-36 25,300 Twice yearly 21-Mar 21-Sep 4.25 21-Oct-36 22,400 Twice yearly 21-Oct 21-Apr 3.75 21-Apr-37 24,000 Twice yearly 21-Apr 21-Oct 4.75 21-Oct-37 16,900 Twice yearly 21-Oct 21-Apr 3.25 21-Jun-39 11,200 Twice yearly 21-Jun 21-Dec 2.75 21-May-41 15,900 Twice yearly 21-May 21-Nov 3.00 21-Mar-47 14,500 Twice yearly 21-Mar 21-Sep 1.75 21-Jun-51 20,600 Twice yearly 21-Jun 21-Dec 4.75 21-Jun-54 11,600 Twice yearly 21-Jun 21-Dec a) Where the timing of an interest payment falls on a non-business day, the payment will occur on the following business day.",
+  "2358": "As at 1 May 2026, there were six Treasury Indexed Bond (TIB) lines on issue, with a weighted average term to maturity of around 8.6 years and the longest maturity extending to February 2050.",
+  "3650": "Receipts(b) Payments(c) balance(d) Receipts(b) Payments(f) Cash surplus Receipts(b) Payments(f) Cash surplus 2027-28 (e) 822,867 853,867 -31,000 na na na na na na 2028-29 (e) 848,383 882,829 -34,445 na na na na na na 2029-30 (e) 894,794 920,052 -25,259 na na na na na na a) Data has been revised to improve accuracy and comparability through time.",
+  "3651": "b) Receipts are equal to receipts from operating activities and sales of non-financial assets.",
+  "581": "Australia’s strategic environment has continued to deteriorate since the 2024 National Defence Strategy.",
+  "1866": "Australia’s tariff system and cross-border trade environment are complex."
+ },
+ "myefo": {
+  "182": "A 2025 Asia-Pacific Economic Cooperation study estimates that paperless trade could contribute around $44 billion to the Australian economy over ten years.",
+  "183": "Australia’s AI standards, including minimum mandatory requirements for large data centres and conditions for frontier AI training investment in Australia.",
+  "257": "Construction on the initial projects will start in 2026–27, with first home buyers to begin moving in from 2027–28.",
+  "258": "Unlocking more grants to deliver crisis and transitional accommodation Safe and appropriate accommodation is invaluable for women and children experiencing family and domestic violence and young people experiencing or at risk of homelessness.",
+  "263": "These grants also support activities being delivered through the National Plan to End Violence against Women and Children 2022–2032 and the Government’s broader objective of boosting housing supply.",
+  "264": "Australia’s Indigenous Home Ownership Program over two years from 2026–27.",
+  "197": "Australia’s superannuation system is delivering for members."
+ }
+}

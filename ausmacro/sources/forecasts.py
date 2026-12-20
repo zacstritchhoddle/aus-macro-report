@@ -24,7 +24,8 @@ _MONTH_WORD = r"(?:January|February|March|April|May|June|July|August|September|O
 _DASHES = "-\u2013\u2212"
 _UNICODE_FRACTIONS = {"\u00bc": Fraction(1, 4), "\u00bd": Fraction(1, 2), "\u00be": Fraction(3, 4)}
 _FISCAL_YEAR = re.compile(r"\b(\d{4})\s?[-\u2013]\s?(\d{2})\b")
-_MISSING = {"-", "\u2013", "\u2014", "na", "n.a.", "..", "nfp", "\u2026"}
+# Marks for a value not shown; Treasury prints "*" where "Data are not available".
+_MISSING = {"-", "\u2013", "\u2014", "na", "n.a.", "..", "nfp", "\u2026", "*"}
 
 _TREASURY_ITEMS = {
     "real gdp": "real_gdp",
@@ -97,8 +98,7 @@ class TreasuryForecasts:
     outcome_years: tuple[str, ...] = field(default=())
     labels: dict[str, str] = field(default_factory=dict)
     # Each table's notes as printed under it ("a) Real GDP and nominal GDP are percentage change on preceding year.
-    # Employment, ... are through-the-year growth to the June quarter. ..."), keyed "economic", "aggregates" and,
-    # when that table added rows, "domestic".
+    # Employment, ... are through-the-year growth to the June quarter. ..."), keyed "economic" and "aggregates".
     notes: dict[str, list[str]] = field(default_factory=dict)
     # Each value's text as printed ("1 1/2", "1,026.0"), keyed as in economic and aggregates.
     as_printed: dict[tuple[str, str], str] = field(default_factory=dict)
@@ -110,7 +110,11 @@ class TreasuryForecasts:
 
 @dataclass(frozen=True)
 class SmpForecasts:
-    """values {(item, "2026-Q4"): float}, issue "YYYY-MM", and the periods the table shades as historical data."""
+    """values {(item, "2026-Q4"): float}, issue "YYYY-MM", and what the table shades as historical data.
+
+    The table shades each cell ("Shading indicates historical data"), so a column can hold published data for some
+    rows and forecasts for others. actual_cells holds every shaded cell as (item, period); actual_periods only the
+    periods in which every cell that holds a value is shaded."""
 
     values: dict[tuple[str, str], float]
     issue: str
@@ -126,6 +130,8 @@ class SmpForecasts:
     sections: dict[str, str] = field(default_factory=dict)
     # Each value's text as printed ("\u22122.8"), keyed as in values.
     as_printed: dict[tuple[str, str], str] = field(default_factory=dict)
+    # The shaded cells, as (item, period), in the order the table prints them.
+    actual_cells: tuple[tuple[str, str], ...] = field(default=())
 
 
 # Numbers
@@ -232,8 +238,10 @@ _FURNITURE = (
 )
 _BODY_PAGE = re.compile(r"(\|\s*Page\s+\d+\s*$)|(^\s*Page\s+\d+\s*\|)", re.M)
 _TABLE_CAPTION = re.compile(r"^(Table|Chart|Figure)\s+[A-Z]?\d+(\.\d+)*[:.]?\s", re.I)
-# A table note starts with a letter or roman numeral marker ("a) ", "(b) ", "iv) "), "* ", "Source:" or "Note:".
-_NOTE_START = re.compile(r"^(\(?(?:[a-z]|[ivx]{1,4})\)\s|\*\s|(Sources?|Notes?)\s*:)", re.I)
+# A table note starts with a letter or roman numeral marker ("a) ", "(b) ", "iv) "), "*" ("* Housing Australia ...",
+# "*Data are not available."), "Source:" or "Note:".
+_NOTE_START = re.compile(r"^(\(?(?:[a-z]|[ivx]{1,4})\)\s|\*|(Sources?|Notes?)\s*:)", re.I)
+_LETTERED = re.compile(r"^\(?(?:[a-z]|[ivx]{1,4})\)\s", re.I)
 _SENTENCE_END = re.compile(r"[.!?:][\"'\u2019\u201d)]*$")
 # A note runs on past a line ending in a colon ("Source: ABS Australian National Accounts:").
 _NOTE_END = re.compile(r"[.!?][\"'\u2019\u201d)]*$")
@@ -614,17 +622,8 @@ def treasury_forecasts(text: str, document: str | None = None) -> TreasuryForeca
     if not economic:
         raise ValueError("Treasury text has no 'Major economic parameters' table with real GDP, CPI, WPI and "
                          "the unemployment rate")
-    for table in _tables(lines, re.compile(r"^Table\s+\d+(\.\d+)*:?\s+Domestic economy forecasts", re.I)):
-        extra_printed: dict[tuple[str, str], str] = {}
-        extra, _ = _economic_table(table.lines, known_only=True, labels=labels, printed=extra_printed, order=order)
-        added = False
-        for key, value in extra.items():
-            if key not in economic:
-                economic[key] = value
-                printed[key] = extra_printed[key]
-                added = True
-        if added:
-            notes.setdefault("domestic", table.notes)
+    # Only the major economic parameters table is read. A detailed domestic economy table's rows have bases its own
+    # notes give, and those rows were never read from a live document, so none are added.
 
     aggregates: dict[tuple[str, str], float] = {}
     for table in _tables(lines, re.compile(r"^Table\s+\d+(\.\d+)*:?\s+Budget aggregates", re.I)):
@@ -670,9 +669,12 @@ def _is_numeric_token(token: str) -> bool:
 
 
 def _mostly_numeric(line: str) -> bool:
+    """At least two numbers, and numbers and marks for values not shown ("na", "*") make up half the tokens
+    ("2027-28 (e) 822,867 853,867 -31,000 na na na na na na")."""
     tokens = line.split()
     numeric = sum(_is_numeric_token(t) for t in tokens)
-    return numeric >= 2 and numeric * 2 >= len(tokens)
+    missing = sum(t.lower() in _MISSING for t in tokens)
+    return numeric >= 2 and (numeric + missing) * 2 >= len(tokens)
 
 
 def _is_table_row(line: str) -> bool:
@@ -693,13 +695,20 @@ _DASH_BULLET = re.compile(r"^[\u2013\u2014-]\s+(?=\S)")
 def _prose_lines(text: str) -> list[str]:
     """Body lines with page furniture, tables, chart labels and table notes removed; "" marks a block break.
 
-    A note line ("a) ...", "iv) ...") directly after a table row is a table note in any mode, never prose. A dash
-    that opens a line after a finished sentence or a break is a sub-bullet and becomes a bullet mark.
+    A note line ("a) ...", "iv) ...") directly after a table row is a table note in any mode, never prose. So is
+    one anywhere else, unless it opens or continues a list that a line ending in a colon introduces, and so is any
+    line that opens with "*", Treasury's footnote mark. A dash that opens a line after a finished sentence or a
+    break is a sub-bullet and becomes a bullet mark.
     """
     pages = _pages(text)
     out: list[str] = []
     after_row = False
+    list_open = False
+    mode = "prose"
     for page in pages[_body_start(pages) or 0:]:
+        # Prose before a table or notes that end a page does not run on to the next page
+        if mode != "prose" and out and out[-1]:
+            out.append("")
         mode = "prose"
         for i, raw in enumerate(page):
             line = raw.replace("\u00a0", " ").strip()
@@ -717,7 +726,10 @@ def _prose_lines(text: str) -> list[str]:
                 after_row = False
                 continue
             is_source = line.lower().startswith(("source", "note"))
-            if _NOTE_START.match(line) and (mode in ("table", "after_note") or is_source or after_row):
+            lettered = bool(_LETTERED.match(line))
+            in_list = lettered and mode == "prose" and bool(out) and (out[-1].endswith(":") or list_open)
+            if _NOTE_START.match(line) and (mode in ("table", "after_note") or is_source or after_row
+                                            or line.startswith("*") or (lettered and not in_list)):
                 mode = "note" if not _NOTE_END.search(line) else "after_note"
                 after_row = False
                 continue
@@ -728,8 +740,13 @@ def _prose_lines(text: str) -> list[str]:
             if mode != "prose":
                 out.append("")
                 mode = "prose"
+                list_open = False
             if row:
                 continue
+            if lettered:
+                list_open = True
+            elif out and out[-1] and _NOTE_END.search(out[-1]):
+                list_open = False
             bullet = _DASH_BULLET.match(line)
             if bullet and (not out or not out[-1] or _SENTENCE_END.search(out[-1])):
                 line = "\u25aa " + line[bullet.end():]
@@ -737,12 +754,19 @@ def _prose_lines(text: str) -> list[str]:
     return out
 
 
+# Words that open a sentence and are capitalised only there. A proper noun such as "Australia's" is not one: it
+# often begins a line in the middle of a sentence.
 _SENTENCE_OPENERS = {"The", "This", "These", "In", "Our", "Over", "Since", "While", "From", "Under", "As", "With",
-                     "It", "Its", "Australia\u2019s", "Australia's"}
+                     "It", "Its"}
+_NEIGHBOURS = 3
 
 
-def _is_heading_end(line: str, nxt: str | None) -> bool:
-    """True when a line without closing punctuation still ends its block, as a heading or label does."""
+def _is_heading_end(line: str, nxt: str | None, prev: str | None = None, width: int = 0) -> bool:
+    """True when a line without closing punctuation still ends its block, as a heading or label does.
+
+    prev is the line before (None or "" at the start of a block) and width the longest line near this one, the
+    width the text is set to. A line that starts a block and is short enough that the next line's first word would
+    have fitted on it was ended on purpose, so it is a heading, not a line wrapped in the middle of a sentence."""
     if _SENTENCE_END.search(line):
         return False
     if not nxt:
@@ -752,7 +776,12 @@ def _is_heading_end(line: str, nxt: str | None) -> bool:
     starts_block = nxt[:1].isupper() or nxt[:1] in "\u2022\u25aa\u2013" or nxt[:1].isdigit()
     if starts_block and len(line) < 0.8 * len(nxt):
         return True
-    return line[:1].isupper() and line[-1:].isalpha() and nxt.split(" ", 1)[0] in _SENTENCE_OPENERS
+    if not (line[:1].isupper() and line[-1:].isalpha()):
+        return False
+    after_block = not prev or bool(_SENTENCE_END.search(prev))
+    if after_block and nxt[:1].isupper() and len(line) + 1 + len(nxt.split(" ", 1)[0]) < 0.9 * width:
+        return True
+    return nxt.split(" ", 1)[0] in _SENTENCE_OPENERS
 
 
 def _paragraphs(lines: list[str]) -> list[str]:
@@ -774,7 +803,9 @@ def _paragraphs(lines: list[str]) -> list[str]:
         else:
             current += " " + line
         nxt = next((n for n in lines[i + 1:i + 2] if n), None)
-        if _SENTENCE_END.search(line) or _is_heading_end(line, nxt):
+        prev = lines[i - 1] if i else None
+        width = max((len(n) for n in lines[max(0, i - _NEIGHBOURS):i + _NEIGHBOURS + 1]), default=0)
+        if _SENTENCE_END.search(line) or _is_heading_end(line, nxt, prev, width):
             paragraphs.append(current)
             current = ""
     if current:
@@ -815,6 +846,10 @@ def treasury_sentences(text: str) -> list[str]:
                 out.append(paragraph)
             continue
         for sentence in _split_sentences(paragraph):
+            # A sentence opening in lower case is the second half of one whose first half was cut off, and one
+            # opening with a note mark is a table note
+            if sentence[:1].islower() or _NOTE_START.match(sentence):
+                continue
             if _SENTENCE_END.search(sentence) and len(sentence.split()) >= 3:
                 out.append(sentence)
     return list(dict.fromkeys(out))
@@ -1048,7 +1083,7 @@ def smp_forecasts(html: str) -> SmpForecasts:
     periods: list[str | None] = []
     values: dict[tuple[str, str], float] = {}
     printed: dict[tuple[str, str], str] = {}
-    actual: set[str] = set()
+    shaded: list[tuple[str, str]] = []
     labels: dict[str, str] = {}
     order: list[str] = []
     sections: dict[str, str] = {}
@@ -1081,7 +1116,7 @@ def smp_forecasts(html: str) -> SmpForecasts:
             values[(key, period)] = float(value)
             printed[(key, period)] = text
             if "highlight" in cls.split():
-                actual.add(period)
+                shaded.append((key, period))
     if not periods:
         raise ValueError("SMP forecast table has no quarter column headings")
     missing = [item for item in _SMP_REQUIRED if not any(k == item for k, _ in values)]
@@ -1089,10 +1124,13 @@ def smp_forecasts(html: str) -> SmpForecasts:
         raise ValueError(f"SMP forecast table is missing rows: {', '.join(missing)}")
     subtitle = table["subtitle"]
     footnotes = table["notes"] or table["foot_cells"]
+    columns = list(dict.fromkeys(p for p in periods if p is not None))
+    actual_periods = tuple(p for p in columns
+                           if any(q == p for _, q in shaded) and all(c in shaded for c in values if c[1] == p))
     return SmpForecasts(values=values, issue=_smp_issue(parser, html), labels=labels,
-                        actual_periods=tuple(p for p in periods if p in actual), subtitle=subtitle,
+                        actual_periods=actual_periods, subtitle=subtitle,
                         notes=([subtitle] if subtitle else []) + footnotes, rows=tuple(order), sections=sections,
-                        as_printed=printed)
+                        as_printed=printed, actual_cells=tuple(shaded))
 
 
 def latest_smp_url(rss_xml: str) -> str:
