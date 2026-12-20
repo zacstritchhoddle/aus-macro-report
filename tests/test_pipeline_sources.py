@@ -90,10 +90,36 @@ class SessionTests(unittest.TestCase):
         with self.assertRaises(socket.timeout):
             s.get(dead)
         self.assertEqual(calls, [dead, dead])  # gave up after the second timeout, not the third try
-        with self.assertRaisesRegex(ahttp.Skipped, "www.rba.gov.au timed out 2 times in this run"):
+        with self.assertRaisesRegex(ahttp.Skipped, "www.rba.gov.au timed out 2 times in a row in this run"):
             s.get("https://www.rba.gov.au/b.html")
         self.assertEqual(len(calls), 2)
         self.assertEqual(s.get("https://www.abs.gov.au/c.html"), b"ok")  # other hosts are still read
+
+    def test_isolated_timeouts_on_a_host_do_not_stop_it_being_read(self):
+        """The count is of timeouts in a row: a successful read from the host starts it again, so one slow read early
+        in the run and one later do not stop the later source's retry or every source after it."""
+        a, b, c, d = (f"https://www.abs.gov.au/{p}.html" for p in "abcd")
+        s, calls, _ = self.session({a: [socket.timeout("timed out"), b"a"], c: [socket.timeout("timed out"), b"c"]})
+        self.assertEqual([s.get(u) for u in (a, b, c, d)], [b"a", b"ok", b"c", b"ok"])
+        self.assertEqual(calls, [a, a, b, c, c, d])
+
+    def test_timeouts_in_a_row_across_addresses_on_one_host_still_stop_it(self):
+        a, b = "https://www.rba.gov.au/a.csv", "https://www.rba.gov.au/b.csv"
+        s, calls, _ = self.session({a: [socket.timeout("timed out"), b"a"], b: [socket.timeout("timed out")] * 3})
+        self.assertEqual(s.get(a), b"a")
+        with self.assertRaises(socket.timeout):
+            s.get(b)  # first timeout in a row, retried, second in a row: given up
+        self.assertEqual(calls, [a, a, b, b])
+        with self.assertRaisesRegex(ahttp.Skipped, "timed out 2 times in a row"):
+            s.get("https://www.rba.gov.au/c.csv")
+
+    def test_a_slow_response_that_kept_arriving_is_not_counted_as_the_host_timing_out(self):
+        url = "https://budget.gov.au/big.pdf"
+        slow = [ahttp.ReadTimeout("response took longer than 120 s")] * 2
+        s, calls, _ = self.session({url: slow + [b"pdf"]})
+        self.assertEqual(s.get(url), b"pdf")
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(s.get("https://budget.gov.au/other.htm"), b"ok")
 
     def test_a_timeout_wrapped_by_urllib_counts_as_a_timeout(self):
         url = "https://budget.gov.au/x.pdf"
