@@ -395,27 +395,67 @@ def _finance(d: Data) -> None:
     _cash_rate(d)
 
 
+def _month_last_day(month: str) -> dt.date:
+    y, m = int(month[:4]), int(month[5:7])
+    return (dt.date(y, m, 28) + dt.timedelta(days=4)).replace(day=1) - dt.timedelta(days=1)
+
+
+def _day_words(day: str) -> str:
+    """'2027-02-10' as '10 February'."""
+    return f"{int(day[8:])} {MONTH_NAMES[int(day[5:7]) - 1]}"
+
+
+def _f1_month_finished(end: str, published: str | None) -> bool:
+    """Whether F1's observations, running to the day end, cover the whole of end's month. F1 has an observation for
+    each business day, so the month is finished when end is its last weekday, or when F1 was published after the
+    month ended (it then holds every day before its publication, so a month ending on a public holiday is finished
+    too)."""
+    last = _month_last_day(end[:7])
+    while last.weekday() > 4:
+        last -= dt.timedelta(days=1)
+    return end >= last.isoformat() or bool(published and published > _month_last_day(end[:7]).isoformat())
+
+
 def _cash_rate(d: Data) -> None:
     """The cash rate target at the end of each month. Months the RBA's daily table F1 covers take its last
     observation in the month, up to its latest date, and earlier months the level set by the decisions in force at
-    the month's end. A month F1 has not finished is noted with the date its observations run to."""
+    the month's end. A month F1 has not finished is noted with the date its observations run to, and a month after
+    F1's last month with the table it is taken from.
+
+    The table of decisions is updated on the day of a decision and F1 a day or more later, so when a decision that
+    changes the level takes effect after F1's last day, the months from F1's last month on take the level the
+    decisions set at the month's end, and the month the change takes effect is noted with the day it is in force
+    from."""
     cash = d.raw["rba_cash_rate"]
     changes = cash["changes"]
     f1 = (d.raw.get("rba_cash_rate_target") or {}).get("FIRMMCRTD")
     daily = dict(sorted((f1 or {}).get("observations", {}).items()))
-    last = max(cash["latest"]["effective_date"], max(daily, default=""))[:7]
+    effective = cash["latest"]["effective_date"]
+    last = max(effective, max(daily, default=""))[:7]
     months, m = [], changes[0][0][:7]
     while m <= last:
         months.append(m)
         m = shift(m, 1)
-    values = step_series(changes, months)
+    decided = step_series(changes, months)
+    values = dict(decided)
     values.update(month_end(daily))
     notes = {}
     if daily:
         end = max(daily)
-        month_last = (dt.date(int(end[:4]), int(end[5:7]), 28) + dt.timedelta(days=4)).replace(day=1) - dt.timedelta(days=1)
-        if end < month_last.isoformat():
-            notes[end[:7]] = f"to {int(end[8:])} {MONTH_NAMES[int(end[5:7]) - 1]}"
+        if not _f1_month_finished(end, f1.get("publication_date")):
+            notes[end[:7]] = f"to {_day_words(end)}"
+        table = d.title("rba_cash_rate").split(",", 1)[-1].strip()
+        for m in months:
+            if m > end[:7] and m in values:
+                notes[m] = f"from the {table}"
+        moves = [eff for eff, change, _ in changes if eff > end and change]
+        if moves:
+            for m in months:
+                if m >= end[:7] and m in decided:
+                    values[m] = decided[m]
+            for eff in moves:
+                if eff[:7] in values:
+                    notes[eff[:7]] = f"from the {table}, in force from {_day_words(eff)}"
     name = f1["title"] if f1 else d.title("rba_cash_rate").split(",")[0]
     units = (f1 or {}).get("units", "per cent").lower()
     s = Series("cash_rate", name, values, "%", f"{units}, end of month", "rba_cash_rate_target" if f1 else "rba_cash_rate",
