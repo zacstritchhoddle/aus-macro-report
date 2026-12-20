@@ -1,0 +1,35 @@
+{
+ "labels": {
+  "average_earnings_per_hour": "Nominal average earnings per hour (non-farm)",
+  "brent_oil_price": "Brent crude oil price (US$/bbl)",
+  "business_investment": "Business investment",
+  "cash_rate": "Cash rate (%)",
+  "cpi": "Consumer Price Index",
+  "dwelling_investment": "Dwelling investment",
+  "employment": "Employment",
+  "exports": "Exports",
+  "gdp_growth": "Gross domestic product",
+  "gross_national_expenditure": "Gross national expenditure",
+  "household_consumption": "Household consumption",
+  "household_saving_ratio": "Household savings rate (%)",
+  "imports": "Imports",
+  "labour_productivity": "Labour productivity",
+  "population_growth": "Estimated resident population",
+  "public_demand": "Public demand",
+  "real_average_earnings_per_hour": "Real average earnings per hour (non-farm)",
+  "real_household_disposable_income": "Real household disposable income",
+  "real_wpi": "Real Wage Price Index",
+  "terms_of_trade": "Terms of trade",
+  "trading_partner_gdp": "Major trading partner (export-weighted) GDP",
+  "trimmed_mean": "Trimmed mean inflation",
+  "twi": "Trade-weighted index (index)",
+  "underutilisation_rate": "Hours-based underutilisation rate (quarterly, %)",
+  "unemployment_rate": "Unemployment rate (quarterly, %)",
+  "wpi": "Wage Price Index"
+ },
+ "notes": [
+  "Percentage change through the four quarters to quarter shown, unless otherwise specified",
+  "(a) Forecasts finalised on 28 October.(b) Forecasts are rounded to the first decimal point. Shading indicates historical data.(c) The cash rate is assumed to move in line with expectations derived from financial market pricing. Prior to the May 2024 Statement, the cash rate assumption also reflected information derived from surveys of professional economists. For more information, see A Change to the Cash Rate Assumption Method for the Forecasts.(d) The daily exchange rate (TWI) is assumed to be unchanged at its current level going forward.(e) For the current quarter, Brent crude oil prices are based on observed spot prices to date and market pricing for the remainder of the quarter. Thereafter, Brent crude oil prices are guided by market pricing.(f) The population assumption draws on a range of sources, including partial indicators from the Australian Bureau of Statistics, migration policies, and estimates made by the Australian Government.(g) GDP per hour worked (non-farm).(h) Household savings ratio refers to the ratio of household saving (disposable income minus consumption) to household disposable income, net of depreciation.(i) Real Wage Price Index and non-farm average earnings per hour worked are both deflated by Consumer Price Index.",
+  "Sources: ABS; Bloomberg; CEIC Data; Consensus Economics; LSEG; Oxford Economics Limited; RBA."
+ ]
+}

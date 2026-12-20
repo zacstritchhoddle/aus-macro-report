@@ -240,6 +240,24 @@ class TreasuryIndexTests(unittest.TestCase):
                          "2026-12-11")
 
 
+class SmpFootnoteSplitTests(unittest.TestCase):
+    """The RBA prints a forecast table's footnotes in one paragraph, separated by line breaks."""
+
+    def test_footnotes_separated_by_line_breaks_are_kept_apart(self):
+        html = fixture("rba_smp_2026-11_outlook_excerpt.html")
+        one = "<p>(a) Forecasts finalised on 28&nbsp;October.</p>"
+        self.assertIn(one, html)
+        two = ("<p>(a) Forecasts finalised on 28&nbsp;October.<br>(b) Forecasts are rounded to the first decimal "
+               "point. Shading indicates historical data.</p>")
+        notes = forecasts.smp_forecasts(html.replace(one, two)).notes
+        self.assertIn("(a) Forecasts finalised on 28 October.", notes)
+        self.assertIn("(b) Forecasts are rounded to the first decimal point. Shading indicates historical data.", notes)
+
+    def test_notes_run_together_after_a_full_stop_are_split_at_their_markers(self):
+        self.assertEqual(forecasts._split_notes("(a) Forecasts finalised on 28 October.(b) Forecasts are rounded."),
+                         ["(a) Forecasts finalised on 28 October.", "(b) Forecasts are rounded."])
+
+
 class SmpTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
