@@ -292,9 +292,6 @@ class ExplainerTests(unittest.TestCase):
             "When growth is strong, firms hire more workers and the unemployment rate tends to fall."])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class CommodityReleaseTests(unittest.TestCase):
     """Synthetic fragments in the publishers' link and heading formats, standing in for the live pages."""
@@ -306,3 +303,7 @@ class CommodityReleaseTests(unittest.TestCase):
                 '<a href="/statistics/frequency/commodity-prices/2025/icp-1225.html">December</a>')
         self.assertEqual(pages.latest_icp_url(html, self.ICP), self.ICP + "2026/icp-1126.html")
         self.assertIsNone(pages.latest_icp_url("<p>none</p>", self.ICP))
+
+
+if __name__ == "__main__":
+    unittest.main()
