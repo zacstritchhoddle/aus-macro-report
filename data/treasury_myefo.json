@@ -121,6 +121,279 @@
    -0.9
   ]
  ],
+ "as_printed": [
+  [
+   "cpi",
+   "2025-26",
+   "3.9"
+  ],
+  [
+   "cpi",
+   "2026-27",
+   "3 1/2"
+  ],
+  [
+   "cpi",
+   "2027-28",
+   "2 1/2"
+  ],
+  [
+   "cpi",
+   "2028-29",
+   "2 1/2"
+  ],
+  [
+   "cpi",
+   "2029-30",
+   "2 1/2"
+  ],
+  [
+   "employment",
+   "2025-26",
+   "1.1"
+  ],
+  [
+   "employment",
+   "2026-27",
+   "1 1/4"
+  ],
+  [
+   "employment",
+   "2027-28",
+   "1 1/4"
+  ],
+  [
+   "employment",
+   "2028-29",
+   "1 3/4"
+  ],
+  [
+   "employment",
+   "2029-30",
+   "2"
+  ],
+  [
+   "gross_debt_bn",
+   "2026-27",
+   "1,026.0"
+  ],
+  [
+   "gross_debt_bn",
+   "2027-28",
+   "1,115.0"
+  ],
+  [
+   "gross_debt_bn",
+   "2028-29",
+   "1,208.0"
+  ],
+  [
+   "gross_debt_bn",
+   "2029-30",
+   "1,268.0"
+  ],
+  [
+   "gross_debt_pct_gdp",
+   "2026-27",
+   "33.2"
+  ],
+  [
+   "gross_debt_pct_gdp",
+   "2027-28",
+   "35.1"
+  ],
+  [
+   "gross_debt_pct_gdp",
+   "2028-29",
+   "36.3"
+  ],
+  [
+   "gross_debt_pct_gdp",
+   "2029-30",
+   "36.2"
+  ],
+  [
+   "net_debt_bn",
+   "2026-27",
+   "584.5"
+  ],
+  [
+   "net_debt_bn",
+   "2027-28",
+   "646.1"
+  ],
+  [
+   "net_debt_bn",
+   "2028-29",
+   "716.8"
+  ],
+  [
+   "net_debt_bn",
+   "2029-30",
+   "766.7"
+  ],
+  [
+   "net_debt_pct_gdp",
+   "2026-27",
+   "18.9"
+  ],
+  [
+   "net_debt_pct_gdp",
+   "2027-28",
+   "20.4"
+  ],
+  [
+   "net_debt_pct_gdp",
+   "2028-29",
+   "21.6"
+  ],
+  [
+   "net_debt_pct_gdp",
+   "2029-30",
+   "21.9"
+  ],
+  [
+   "nominal_gdp",
+   "2025-26",
+   "5.4"
+  ],
+  [
+   "nominal_gdp",
+   "2026-27",
+   "5"
+  ],
+  [
+   "nominal_gdp",
+   "2027-28",
+   "2 3/4"
+  ],
+  [
+   "nominal_gdp",
+   "2028-29",
+   "4 3/4"
+  ],
+  [
+   "nominal_gdp",
+   "2029-30",
+   "5 1/4"
+  ],
+  [
+   "real_gdp",
+   "2025-26",
+   "2.3"
+  ],
+  [
+   "real_gdp",
+   "2026-27",
+   "1 1/2"
+  ],
+  [
+   "real_gdp",
+   "2027-28",
+   "1 3/4"
+  ],
+  [
+   "real_gdp",
+   "2028-29",
+   "2 1/2"
+  ],
+  [
+   "real_gdp",
+   "2029-30",
+   "2 1/2"
+  ],
+  [
+   "underlying_cash_balance_bn",
+   "2026-27",
+   "-25.1"
+  ],
+  [
+   "underlying_cash_balance_bn",
+   "2027-28",
+   "-34.2"
+  ],
+  [
+   "underlying_cash_balance_bn",
+   "2028-29",
+   "-46.6"
+  ],
+  [
+   "underlying_cash_balance_bn",
+   "2029-30",
+   "-29.8"
+  ],
+  [
+   "underlying_cash_balance_pct_gdp",
+   "2026-27",
+   "-0.8"
+  ],
+  [
+   "underlying_cash_balance_pct_gdp",
+   "2027-28",
+   "-1.1"
+  ],
+  [
+   "underlying_cash_balance_pct_gdp",
+   "2028-29",
+   "-1.4"
+  ],
+  [
+   "underlying_cash_balance_pct_gdp",
+   "2029-30",
+   "-0.9"
+  ],
+  [
+   "unemployment_rate",
+   "2025-26",
+   "4.5"
+  ],
+  [
+   "unemployment_rate",
+   "2026-27",
+   "5"
+  ],
+  [
+   "unemployment_rate",
+   "2027-28",
+   "5 1/4"
+  ],
+  [
+   "unemployment_rate",
+   "2028-29",
+   "5"
+  ],
+  [
+   "unemployment_rate",
+   "2029-30",
+   "4 1/2"
+  ],
+  [
+   "wpi",
+   "2025-26",
+   "3.2"
+  ],
+  [
+   "wpi",
+   "2026-27",
+   "3 1/2"
+  ],
+  [
+   "wpi",
+   "2027-28",
+   "3 1/4"
+  ],
+  [
+   "wpi",
+   "2028-29",
+   "3"
+  ],
+  [
+   "wpi",
+   "2029-30",
+   "3 1/4"
+  ]
+ ],
+ "document": "myefo",
  "economic": [
   [
    "cpi",
@@ -284,12 +557,30 @@
   "unemployment_rate": "Unemployment rate",
   "wpi": "Wage price index"
  },
+ "notes": {
+  "aggregates": [
+   "a) Gross debt measures the face value of Australian Government Securities (AGS) at the end of the financial year.",
+   "b) Net debt is the sum of interest-bearing liabilities (which includes AGS on issue measured at market value) less the sum of selected financial assets (cash and deposits, advances paid and investments, loans and placements) as at the end of the financial year."
+  ],
+  "economic": [
+   "a) Real GDP and nominal GDP are percentage change on preceding year. Employment, the consumer price index and the wage price index are through-the-year growth to the June quarter. The unemployment rate is the rate for the June quarter.",
+   "Source: ABS Australian National Accounts: National Income, Expenditure and Product; Labour Force, Australia; Consumer Price Index, Australia; Wage Price Index, Australia; and Treasury."
+  ]
+ },
  "outcome_years": [
   "2025-26"
  ],
  "pdf_url": "https://budget.gov.au/content/myefo/download/01_Part_1.pdf",
  "published": null,
  "release_date": "2026-12-11",
+ "rows": [
+  "real_gdp",
+  "employment",
+  "unemployment_rate",
+  "cpi",
+  "wpi",
+  "nominal_gdp"
+ ],
  "sentences": [
   "The major focus of the 2026–27 Mid-Year Economic and Fiscal Outlook (MYEFO) is delivering substantial savings to repair the budget and help take pressure off inflation.",
   "The MYEFO delivers a much stronger budget in the near-term and net saves in every year.",
@@ -378,7 +669,6 @@
   "This MYEFO includes $12.8 billion in automatic payment variations, primarily due to higher payment indexation and higher unemployment benefit recipients.",
   "For the first time in six years, tax receipts have been downgraded in this update.",
   "Excluding GST and policy decisions, tax receipts have been revised down by $12.5 billion over the four years to 2029–30.",
-  "This reflects that the four largest tax categories have cumulatively been downgraded by $14.4 billion.",
   "While tax receipts excluding GST and policy decisions have been revised up by $8.7 billion in 2026–27, due to stronger tax collections in superannuation and investment income, they have been revised down by $21.1 billion over the three years to 2029–30.",
   "This primarily reflects the expected deterioration in the labour market, which weighs heavily on projections for personal income tax receipts.",
   "This MYEFO also includes $6.4 billion in urgent and unavoidable spending, including to add new medicines to the Pharmaceutical Benefits Scheme (PBS) and more services to the Medicare Benefits Schedule (MBS), extend Commonwealth health and aged care programs, respond to avian influenza, and modernise core end-of-life ICT platforms that allow Services Australia to effectively deliver payments and services.",

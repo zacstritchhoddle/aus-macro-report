@@ -8,74 +8,6 @@
    "definition": "Actual hours of work refers to a specified reference period (e.g. a week) and includes: hours actually worked during normal periods of work; time spent in addition to hours worked during normal periods of work (including overtime); time spent at the place of work on activities such as the preparation of the workplace, repairs and maintenance, preparation and cleaning of tools, and the preparation of receipts, time sheets and reports; time spent at the place of work waiting or standing by due to machinery or process breakdown, accident, lack of supplies, power or internet access, etc; time corresponding to short rest periods (resting time) including tea and coffee breaks or prayer breaks; travel time connected to work (excluding commuting time); and; training and skills enhancement related to the job or employer. Excluded are: hours paid for but not worked, such as paid annual leave, public holidays or paid sick leave; meal breaks (e.g. lunch breaks); paid and unpaid time 'on call'; time spent on travel to and from work when no productive activity for the job is performed (e.g. commuting time); and; time off during working hours to attend outside educational activities, even if it is authorised, e.g. those not connected to the job or employer. For multiple job holders the LFS collects a separate measure of actual hours worked in main job and in all jobs.",
    "term": "Actual hours of work"
   },
-  "april 1986": {
-   "definition": "Definition of employed persons was changed to include persons who worked without pay between 1 and 14 hours per week in a family business or on a farm (i.e. contributing family workers); Dependants definition, and the Family status item 'full-time student', includes full-time students aged 15-24 (previously aged 15-20); Weighting of families estimates changed, from proxy (household head) weight to harmonic mean of weights of all responding members of the family; Additional unemployment variable introduced: reason for ceasing last job (job losers/job leavers). No change in definition or break in series",
-   "term": "April 1986"
-  },
-  "april 2001": {
-   "definition": "Redesigned questionnaire containing additional data items and some minor definitional changes introduced. New or extended data was added on: job tenure; underemployment; hours worked; duration of unemployment; and marginal attachment to the labour force; Labour force series for the period April 1986 to March 2001 were revised to reduce the impact of definitional changes and the redesigned questionnaire on the series; The definition of unemployed persons was changed to include all persons who were waiting to start work and were available to start in the reference week. This change was implemented into the data from February 2004, when historical unit record data were revised from April 2001 to January 2004. This revision created a small trend break at April 2001 in unemployed persons and unemployment rate series",
-   "term": "April 2001"
-  },
-  "april 2014": {
-   "definition": "All participants are now offered the option of self-completing the survey online",
-   "term": "April 2014"
-  },
-  "april 2020": {
-   "definition": "Suspension of trend estimates and change to the use of forward factors for seasonally adjusted estimates as a result of COVID-19; Implementation of more frequent revisions to preliminary Net Overseas Migration estimates. Net Overseas Migration estimates are a component of population estimates, from which Labour Force benchmarks are produced. For more information, please refer to Net Overseas Migration revisions in Labour Force benchmarks during COVID-19; Suspension of face-to-face interviews due to COVID-19",
-   "term": "April 2020"
-  },
-  "april 2026": {
-   "definition": "The March 2026 data release of Labour Force, Australia, Detailed was the last release under this publication title. All future tables will be published in Labour Force, Australia",
-   "term": "April 2026"
-  },
-  "august 1966": {
-   "definition": "Scope of survey population reduced to persons aged 15 years and over, due to changes in the school leaving age and to conform to definitions used in the 1966 Census; Indigenous population was included; Additional questions were introduced on steps taken to find a job; The grouping of hours worked changed to reflect recommendations from ICLS 1961. Occupation classified according to Classification and Classified List of Occupations (CCLO) 1966 Census edition; Industry classified according to Classification and Classified List of Industries (CCLI) 1966 Census edition and 1966 Group Employer Place of Work index",
-   "term": "August 1966"
-  },
-  "august 1967": {
-   "definition": "Additional questions introduced to better identify employees of incorporated enterprises (some of whom had previously been incorrectly classified as employers or self-employed)",
-   "term": "August 1967"
-  },
-  "august 1971": {
-   "definition": "Classification of trainee teachers changed from 'employed' to 'not in the labour force', to conform to 1971 Census practice and international recommendations regarding activity principles; For the period August 1971 to August 1972, industry responses coded to both CCLI and Australian Standard Industrial Classification (ASIC), leading to full adoption of industry classified according to 1971 Census ASIC (August 1969 Preliminary edition) and 1971 Census Industry/Destination zone employer index from November 1972, and conversion of August 1966-May 1971 industry series to ASIC",
-   "term": "August 1971"
-  },
-  "august 1981": {
-   "definition": "Occupation classified according to CCLO November 1980 edition, replacing CCLO 1976 version",
-   "term": "August 1981"
-  },
-  "august 1986": {
-   "definition": "Australian Standard Classification of Occupations (ASCO) introduced for classification of occupation of persons, replacing CCLO 1981",
-   "term": "August 1986"
-  },
-  "august 1994": {
-   "definition": "Australian and New Zealand Standard Industrial Classification (ANZSIC) introduced in place of ASIC 1983 edition. Revised historical estimates of employment published by ANZSIC group from August 1984 onwards",
-   "term": "August 1994"
-  },
-  "august 1995": {
-   "definition": "Seasonally adjusted and trend estimates of long-term unemployment published for the first time",
-   "term": "August 1995"
-  },
-  "august 1996": {
-   "definition": "Telephone interviewing was introduced into the survey in August 1996. Implementation was phased in for each new sample group from August 1996 to February 1997. During the period of implementation, the new method produced different estimates than would have been obtained under the old methodology. The effect dissipated over the final months of implementation and was no longer discernible from February 1997. The estimates for February 1997 and onwards are directly comparable to estimates for periods prior to August 1996; Occupation coded using Australian Standard Classification of Occupations (ASCO) Second Edition, replacing the first edition of ASCO",
-   "term": "August 1996"
-  },
-  "august 2006": {
-   "definition": "Industry coded using both the new classification Australian and New Zealand Standard Industrial Classification (ANZSIC) 2006, and the previous classification Australian and New Zealand Standard Industrial Classification (ANZSIC) 1993; Occupation coded using both the new classification Australian and New Zealand Standard Classification of Occupations (ANZSCO), and the previous classification Australian Standard Classification of Occupations (ASCO) Second Edition; Dual-coding continued until November 2008",
-   "term": "August 2006"
-  },
-  "august 2015": {
-   "definition": "Commencement of quarterly population benchmark revisions, coinciding with the availability of updated benchmarks immediately prior to each quarter month (i.e. February, May, August and November). Labour Force series for the previous 19 months revised to reflect the latest available preliminary and final estimates of Estimated Resident Population. This process ensures the Labour Force series promptly reflects any change in population trends and minimises the size of revisions that can occur when the series are rebenchmarked following each Census. The quarterly revisions will generally not be significant. For further information refer to Rebenchmarking Labour Force Estimates in the February 2015 of Labour Force, Australia",
-   "term": "August 2015"
-  },
-  "august 2024": {
-   "definition": "The ABS implemented some improvements to the estimation method introduced in March 2024, resulting in very minor revisions to the original Labour Force series estimates from August 2016",
-   "term": "August 2024"
-  },
-  "august 2025": {
-   "definition": "The ABS implemented improvements to the estimation method for labour force status by country of birth, published in Labour Force, Detailed, Australia. Further information on the changes to migrant labour force data is available in Enhancing Estimates for Migrants in the Labour Force Survey",
-   "term": "August 2025"
-  },
   "civilian population aged 15 years and over": {
    "definition": "All usual residents of Australia aged 15 years and over except: members of the permanent defence forces; certain diplomatic personnel of overseas governments customarily excluded from census and estimated population counts; overseas residents in Australia; and; members of non-Australian defence forces (and their dependants) stationed in Australia",
    "term": "Civilian population aged 15 years and over"
@@ -83,30 +15,6 @@
   "composite estimation": {
    "definition": "The estimation methodology used in the Labour Force Survey. Composite Estimation uses sample responses from nearby months as well as from the reference month to derive estimates for the reference month. This approach achieves gains in efficiency by exploiting the high similarity between the responses provided by the same respondent in previous months. For details see Information Paper: Forthcoming Changes to Labour Force Statistics, 2007.",
    "term": "Composite Estimation"
-  },
-  "december 2003": {
-   "definition": "Concurrent monthly and quarterly analysis of seasonal adjustment factors introduced in place of annual forward factor analysis and revision",
-   "term": "December 2003"
-  },
-  "december 2012 to april 2013": {
-   "definition": "Trial of online self-completion was conducted. Respondents in a single rotation group (one-eighth of the sample) were offered the option of self-completing their survey online rather than via a face-to-face or telephone interview",
-   "term": "December 2012 to April 2013"
-  },
-  "december 2015": {
-   "definition": "Minor wording change to the job search activity undertaken question, with reference to the defunct 'Job Services Australia' program removed. The wording of \"Job Services Australia provider or any other employment agency\" was changed to \"employment agency\". There was no statistical impact from this change",
-   "term": "December 2015"
-  },
-  "december 2017": {
-   "definition": "Rebenchmarked labour force estimates for 2011-2017 released, based on preliminary 2016 Census-based population estimates",
-   "term": "December 2017"
-  },
-  "december 2022": {
-   "definition": "Rebenchmarked labour force estimates for July 2016 to October 2022 released, based on preliminary 2021 Census-based population estimates",
-   "term": "December 2022"
-  },
-  "december 2023": {
-   "definition": "Rebenchmarked labour force estimates for July 2016 to October 2023 released, based on final 2021 Census-based population estimates",
-   "term": "December 2023"
   },
   "employed": {
    "definition": "All people aged 15 years and over who met one of the following criteria during the reference week: Worked for one hour or more for pay, profit, commission or payment in kind, in a job or business or on a farm (employees and owner managers of incorporated or unincorporated enterprises); Worked for one hour or more without pay in a family business or on a farm (contributing family workers); Were employees who had a job but were not at work and were: away from work for less than four weeks up to the end of the reference week; or; away from work for more than four weeks up to the end of the reference week and received pay for some or all of the four week period to the end of the reference week; or; away from work as a standard work or shift arrangement; or; on strike or locked out; or; on workers' compensation and expected to return to their job; Were owner managers who had a job, business or farm, but were not at work",
@@ -128,78 +36,6 @@
    "definition": "Estimated resident population (ERP) is Australia's official measure of the population of Australia and is based on the concept of usual residence. It refers to all people, regardless of nationality, citizenship or legal status, who usually live in Australia, with the exception of foreign diplomatic personnel and their families. It includes usual residents who are overseas for fewer than 12 months. It excludes overseas visitors who are in Australia for fewer than 12 months. Refer to National, State and Territory Population.",
    "term": "Estimated resident population (ERP)"
   },
-  "february 1964": {
-   "definition": "Quarterly national survey commenced. Capital city series continued in absence of release of national series; Capital city estimates and population benchmarks based on 1961 Census data",
-   "term": "February 1964"
-  },
-  "february 1972": {
-   "definition": "Questions on country of birth and year of arrival in Australia added",
-   "term": "February 1972"
-  },
-  "february 1975": {
-   "definition": "Estimates excluded Darwin (due to effects of cyclone Tracy); Respondents asked if they looked for work in the last four weeks (previously looked for work last week); Availability question added; Unemployment series and definition continued on old basis, with separate publication of new question results until February 1976; Unemployment definition and series based on new questions adopted from May 1976",
-   "term": "February 1975"
-  },
-  "february 1978": {
-   "definition": "Monthly national survey commenced; The LFS adopted as the official national measure of unemployment; Interviews conducted over 2 one-week periods, previously 4 one-week periods; Estimates and benchmarks based on 1976 Census data, with series from August 1971 onwards revised to 1976-based benchmarks; With the full implementation of the 1976 Census based sample design, 1/8 monthly sample rotation was introduced for non-private dwellings: whole sample now subject to 1/8 rotation; New questionnaire introduced with substantial redesign of question wording, structure and sequence to improve data quality. Changes included: separate questions on looking for full-time/looking for part-time job; active search more clearly identified; and availability and future starters better identified. Some impact on employed, main impact on unemployed seeking part-time work; New definitions of employment and unemployment adopted. Definition of unemployed persons looking for first job was revised to \"unemployed persons who had never worked full- time for two weeks or more\". Prior to November 1977, the definition was \"unemployed persons who had never had a job\". August 1966 to November 1977 series revised to comparable basis, as a result of new questionnaire introduction; Seasonally adjusted series continued on a quarterly basis, pending accumulation of sufficient results to permit adjustment of monthly series",
-   "term": "February 1978"
-  },
-  "february 1982": {
-   "definition": "Seasonally adjusted series introduced for monthly estimates series from February 1978 onwards. Annual seasonal factor re-analysis and series revision carried out at February each year from this survey",
-   "term": "February 1982"
-  },
-  "february 1984": {
-   "definition": "Estimates and population benchmarks based on 1981 Census data. Estimates for the period October 1982 were revised to full state of usual residence basis on 1981 Census benchmarks. Estimates from February 1978 to September 1982 revised to 1981 benchmarks, but remain on the previous state of enumeration/place of usual residence basis",
-   "term": "February 1984"
-  },
-  "february 1989": {
-   "definition": "Estimates and population benchmarks based on 1986 Census data. All estimates for the period January 1984 onwards revised",
-   "term": "February 1989"
-  },
-  "february 1993": {
-   "definition": "Introduction of seasonally adjusted and trend series for Employed persons by Industry of main job (at Industry Division level)",
-   "term": "February 1993"
-  },
-  "february 1994": {
-   "definition": "Estimates and population benchmarks based on 1991 Census data. All estimates for the period January 1989 on revised; Status in employment class titles amended to reflect the International Conference of Labour Statisticians (ICLS) and International Conference of Status in Employment (ICSE) 1993",
-   "term": "February 1994"
-  },
-  "february 1999": {
-   "definition": "Estimates and population benchmarks based on 1996 Census data. All estimates for the period January 1995 onwards were revised",
-   "term": "February 1999"
-  },
-  "february 2000": {
-   "definition": "Computer assisted coding introduced for industry and occupation replaced manual coding and reference to the ABS Business Register, resulting in a break in series; Derivation of status in employment changed to remove reference to the ABS Business Register for limited liability information, resulting in a break in series",
-   "term": "February 2000"
-  },
-  "february 2003": {
-   "definition": "Additional question on underemployed workers and their availability to work extra hours within four weeks of the survey date included",
-   "term": "February 2003"
-  },
-  "february 2004": {
-   "definition": "Estimates and population benchmarks based on 2001 Census data. All estimates for the period January 1999 to January 2004 revised; The definition of unemployed persons was changed to include 'future starters' (persons who had not actively looked for work because they were waiting to start a new job within four weeks from the end of the survey reference week, and could have started in the reference week if the job had been available then). These persons had previously been classified as not in the labour force; Historical series from April 2001 were revised to the new basis as part of the benchmark revision. Unit record data revised for the period September 1997 to March 2001, to account for the definitional changes introduced in April 2001; Industry and occupation series revised back to August 2000 to include 'not further defined' categories, in cases where there is not enough detail provided to allow the ABS to code persons to the lowest level of these classifications. From the introduction of computer assisted coding in 2000 until November 2003, these responses were proportionally distributed to the most detailed level of the classification",
-   "term": "February 2004"
-  },
-  "february 2009": {
-   "definition": "Estimates compiled using population benchmarks based on results from the 2006 Census, with data for the period June 2001 to January 2009 revised to reflect the latest population estimates; Regional estimates now classified to the Labour Force Statistical Regions based on the 2006 Australian Standard Geographical Classification. Previous estimates were based on the 2001 Australian Standard Geographical Classification",
-   "term": "February 2009"
-  },
-  "february 2012": {
-   "definition": "Revisions to employment by industry estimates for the period November 1984 to May 1994 were made to reflect improvements made to the concordance between the formerly used Australian Standard Industrial Classification (ASIC 1983) and the current Australian and New Zealand Industry Classification (ANZSIC 2006); A break in series was also introduced for duration of unemployment estimates to separate the synthetic estimates produced for the period April 1986 to March 2001 from the estimates directly measured from April 2001 onwards",
-   "term": "February 2012"
-  },
-  "february 2014": {
-   "definition": "Refined procedures for respondent follow-up introduced, resulting in expected response rates ranging between 93 to 95% each month (previously 95 to 97% each month). These procedures were introduced as part of a broader program of ABS work to enhance the cost effectiveness of its response follow-up strategies, while maintaining the high quality of its statistics",
-   "term": "February 2014"
-  },
-  "february 2015": {
-   "definition": "Labour force data for the period July 2011 to January 2015 revised to reflect updated population benchmarks",
-   "term": "February 2015"
-  },
-  "february 2022": {
-   "definition": "Resumption of face-to-face interviews",
-   "term": "February 2022"
-  },
   "flow estimates": {
    "definition": "Flow estimates are a measure of activity over a given period. For example, monthly hours worked in all jobs is a measure of the total number of hours worked in a calendar month.",
    "term": "Flow estimates"
@@ -207,62 +43,6 @@
   "gross flows": {
    "definition": "The matching of respondents who report in consecutive months enables analysis of the transition of individuals between the different labour force status classifications, referred to as the matched sample. The transition counts between the different labour force status classifications from one point in time to the next are commonly referred to as gross flows.",
    "term": "Gross flows"
-  },
-  "january 2014": {
-   "definition": "Estimates compiled using population benchmarks aligned with ERP based on the 2011 Census. Data for the period June 1991 to December 2013 were revised to reflect the rebased population estimates. For more information, refer to the article Rebenchmarking Labour Force Estimates to the 2011 Census of Population and Housing; Regional estimates produced at the Statistical Area Level 4 (SA4) level of the Australian Statistical Geography Standard (ASGS), with data released on a consistent ASGS basis back to October 1998. Previous estimates were based on the 2006 Australian Standard Geographical Classification (ASGC). For more information on regional estimates, see Information Paper: Regional Labour Force Statistics, 2014; Composite estimation was applied to all estimates from July 1991 as part of the 2011 Census rebenchmarking",
-   "term": "January 2014"
-  },
-  "january 2025": {
-   "definition": "Backcast series of modelled regional estimates released as an update to the Labour Force, Detailed, Australia. These estimates are now available from 2012 onwards",
-   "term": "January 2025"
-  },
-  "july 1983": {
-   "definition": "Scope for 'Family status' (and hence families estimates) restricted to usual residents of private dwellings, where all usual residents were within the survey scope and in on coverage at survey date. 'Family status' and families estimates thus exclude all persons in non-private dwellings, persons visiting private dwellings, or households where any member was out of scope or absent for six weeks or more at survey",
-   "term": "July 1983"
-  },
-  "july 1989": {
-   "definition": "'Family type' class 'Other families' split into 'One parent families' and 'Other families'",
-   "term": "July 1989"
-  },
-  "july 1993": {
-   "definition": "Jervis Bay Territory excluded from the scope of the survey. Previously, it was included in estimates for the Australian Capital Territory",
-   "term": "July 1993"
-  },
-  "july 2008 to december 2009": {
-   "definition": "Due to savings initiatives for the 2008-09 financial year, there was a 24% reduction in the sample sizes for the period July 2008 to August 2009, relative to the June 2008 sample size. The sample was progressively reinstated from September 2009 to December 2009, with December 2009 estimates being the first produced under the fully reinstated sample",
-   "term": "July 2008 to December 2009"
-  },
-  "july 2010": {
-   "definition": "Labour force estimates compiled using updated population benchmarks that incorporate revisions made to Net Overseas Migration estimates, with data for the period July 2006 to June 2010 revised to reflect the latest population estimates",
-   "term": "July 2010"
-  },
-  "july 2011": {
-   "definition": "Looking on the internet was added to looking in newspapers as a passive job search step, and references to Centrelink touch screens were removed from job search steps. Job search step 'check factory noticeboards' was changed to 'checked noticeboards'",
-   "term": "July 2011"
-  },
-  "july 2014": {
-   "definition": "Survey questionnaire was redesigned and definitional changes were made to active job search steps and duration of job search",
-   "term": "July 2014"
-  },
-  "july 2016": {
-   "definition": "Introduction of 12 month rolling averages for regional labour force estimates, and accompanying advice",
-   "term": "July 2016"
-  },
-  "july 2018 to february 2019": {
-   "definition": "A new sample was phased in, with each incoming rotation group being selected from the ABS Address Register; Updated sampling fractions phased in with the introduction of the ABS Address Register selected sample. The state sampling fraction method applies a predefined skip interval for each state which defines the probability of an address within each respective state being selected for the survey. Each incoming rotation group that was phased in had this new state skip applied",
-   "term": "July 2018 to February 2019"
-  },
-  "july 2022": {
-   "definition": "Updated the Labour Force Survey (LFS) questionnaire with the following changes: Replaced gender specific terms (e.g. he/she/his/her) with gender neutral terms (e.g. they/them) throughout the entire LFS questionnaire; Combined the Maternity/Paternity response categories into one response category in LFSQ50, LFSQ63 and LFSQ68. Prior to July 2022, Maternity and Paternity were two separate response categories for these questions. The retired LFS questionnaire (July 2014 – June 2022) is accessible via the methodology page in the June 2022 release.",
-   "term": "July 2022"
-  },
-  "july 2024": {
-   "definition": "Added a question to ask people employed who preferred additional hours whether they looked for work; Added questions to determine if people who answered yes to the above question took active or passive steps when looking for work; Added a question to ask people who were not in the labour force (NILF) and people away from work who did not look for work whether they would like to work in a paid job; Added a question to ask people who desire a job or were waiting to start work but haven’t looked for work, how many hours they would like to work in a week; Changed sequencing for people who desire a job but haven’t answered questions about availability; Rephrased the question that asks if respondents were students at a tertiary education institution to if they were studying for a tertiary level qualification; Added a gender question enabling people to choose to report other than male or female in line with a variant of the Standard for Sex, Gender, Variations of Sex Characteristics and Sexual Orientation Variables, 2020. There were no changes to the published data and tables.",
-   "term": "July 2024"
-  },
-  "june 2025": {
-   "definition": "Age and sex breakdowns at the SA4 level of modelled regional estimates was released as an update to the Labour Force, Detailed, Australia",
-   "term": "June 2025"
   },
   "labour force": {
    "definition": "For any group, people who were employed or unemployed, as defined.",
@@ -276,58 +56,6 @@
    "definition": "The number of people unemployed for 12 months or more.",
    "term": "Long-term unemployed"
   },
-  "march 1994": {
-   "definition": "'Relationship in household' and 'Family type' classifications aligned with ABS standards, resulting in some breaks in comparability with previous Family status and Family type classifications",
-   "term": "March 1994"
-  },
-  "march 2015": {
-   "definition": "Further refinement to the changes to the labour force seasonal adjustment methodology to account for the change in seasonal effects resulting from changes to the supplementary survey program. These changes were applied to the historical period prior to December 2013",
-   "term": "March 2015"
-  },
-  "march 2024": {
-   "definition": "The ABS has implemented some minor changes in how it accounts for some relatively small population groups within the sample. This has resulted in revisions to the original Labour Force series from August 2016. Further information is available in the article Improvements to Labour Force estimation method",
-   "term": "March 2024"
-  },
-  "may 1970": {
-   "definition": "First release of national seasonally adjusted series",
-   "term": "May 1970"
-  },
-  "may 1972": {
-   "definition": "Sample redesign based on 1971 Census, phased in from May 1972 to November 1972; Introduction of different sampling fractions across states and territories, with overall fraction reduced from 1% to 0.67%",
-   "term": "May 1972"
-  },
-  "may 1975": {
-   "definition": "Estimates and population benchmarks based on 1971 Census benchmarks. Revisions to August 1966 - November 1972 principal series, and from February 1973 onwards, full revision of all estimates and series (including annual seasonal factor re-analysis)",
-   "term": "May 1975"
-  },
-  "may 1976": {
-   "definition": "Following February 1975 question changes, definition of unemployment revised to incorporate active job search in the last four weeks (previously in the last week), and availability to start work in the reference week (with separate provision for temporary illness and future starters). Series revised from February 1975",
-   "term": "May 1976"
-  },
-  "may 2005": {
-   "definition": "Auto coding (AC) introduced for industry and occupation data. Industry and occupation codes are applied automatically by a computer matching the survey responses to an industry or occupation index. Where the AC system is unable to allocate a valid code to a record, the record is then passed on to the Computer Assisted Coding (CAC) system for coding. Application of adjustment factors to account for the new coding method was not necessary",
-   "term": "May 2005"
-  },
-  "may 2007": {
-   "definition": "Composite estimation method introduced. Unit record data from April 2001 to April 2007 was revised based on this estimation method. No change was identified in the trend breaks in the unemployed persons and unemployment rate series which arose with the introduction of a redesigned survey form in April 2001",
-   "term": "May 2007"
-  },
-  "may 2013": {
-   "definition": "Sample redesign phased in from May to August 2013 based on the 2011 Census of Population and Housing. For the key LFS estimates, the 2011 sample design generally maintains standard errors at levels targeted under the 2006 sample design. Generally the previous design achieved lower levels of sampling error than the sample was designed for, allowing for a reduction in the 2011 sample size to match the 2006 targets",
-   "term": "May 2013"
-  },
-  "may 2013 to august 2013": {
-   "definition": "50% of each new rotation group now offered the option of self-completing their survey online",
-   "term": "May 2013 to August 2013"
-  },
-  "may 2024": {
-   "definition": "Modelled regional estimates was released as an update to the Labour Force, Detailed, Australia. Further information on the modelled estimates can be found in Improving SA4 level estimates from the Labour Force Survey using administrative data models and Further refinements to modelled SA4 level Labour Force estimates using administrative data",
-   "term": "May 2024"
-  },
-  "may to september 2026": {
-   "definition": "The ABS implemented improvements to the Labour Force Survey as part of the Labour Force Modernisation program. This included updates to the collection model by updating the design, content, and system and tools used to enumerate the surveys. During this transition phase there were changes to the sample size and rotation pattern; Further information can be found on the Labour Force, Australia release for these months, as well as through information pages and articles: Modernising the Labour Force Survey; Upcoming changes to Labour Force Survey outputs (February 2026); Update on the Labour Force Modernisation and future release plans (July 2026); Supplementary Survey methodology changes in the Labour Force Survey (August 2026)",
-   "term": "May to September 2026"
-  },
   "monthly hours worked in all jobs": {
    "definition": "Monthly hours worked in all jobs measures the total number of actual hours worked by employed people in a calendar month. It differs from the actual hours worked estimates (and the usual hours worked estimates) since these refer only to the hours worked in the reference week. Actual and usual hours worked cannot be aggregated across time to produce either quarterly or annual estimates as they relate to only a single week in the month. In contrast, monthly hours worked in all jobs estimates are a true monthly measure and may be aggregated across time to produce both quarterly and annual estimates.",
    "term": "Monthly hours worked in all jobs"
@@ -335,82 +63,6 @@
   "not in labour force": {
    "definition": "People who were not in the categories employed or unemployed, as defined. They include people who undertook unpaid household duties or other voluntary work only, were retired, voluntarily inactive and those permanently unable to work.",
    "term": "Not in labour force"
-  },
-  "november 1960": {
-   "definition": "Quarterly survey commenced. State Capital Cities only, including persons aged 14 years and over, but excluding the Aboriginal and Torres Strait Islander population; Sample of 1% of households Australia wide, with 1/8 rotation in private households and 1/4 rotation in other households",
-   "term": "November 1960"
-  },
-  "november 1963": {
-   "definition": "First release of State Capital City series, November 1960 – November 1963. Employment and Unemployment, October 1963 (Ref. no. 6.4 – only available in hardcopy) issued February 1964; Estimates and population benchmarks based on 1961 Census of Population and Housing data; Labour force definitions based on the International Conference of Labour Statisticians (ICLS) 1954",
-   "term": "November 1963"
-  },
-  "november 1971": {
-   "definition": "Occupation classified according to CCLO 1971 edition, replacing CCLO 1966 version",
-   "term": "November 1971"
-  },
-  "november 1973": {
-   "definition": "The seasonal adjustment of estimates for unemployed males, females and persons by separate adjustment of unemployed series by sex (males, females) by age (15-19 years, 20 years and over) was undertaken. Previously, estimates were obtained by a (single) direct adjustment to the total estimate. Seasonally adjusted unemployment estimates for February 1964 to August 1973 were revised; For final publication of the February 1964 to May 1966 seasonally adjusted series (using 1966 as the base year and excluding Indigenous population) see The Labour Force, 1977 (cat. no. 6204.0)",
-   "term": "November 1973"
-  },
-  "november 1974": {
-   "definition": "First collection of relationship in household data. Relationship in household (i.e. families) estimates excluded persons and institutions; 'Family status' imputed for persons in private households where any member was out of scope, absent for six weeks or more at survey, or who were a visitor. Families estimates based on proxy (household head) weight; Labour Force Status and Other Characteristics of Families first published as an irregular. See also Labour Force, Australia as various issues were released between May 1977 and July 1980; The first release of preliminary unemployment estimates in the quarterly publication Unemployment, Preliminary Estimates (Ref. no. 6.31), was issued in December 1974",
-   "term": "November 1974"
-  },
-  "november 1977": {
-   "definition": "In preparation for the start of monthly surveys in February 1978 (with a new questionnaire, revised 1976 Census based sample and 1976 based population benchmarks), two surveys were conducted simultaneously in November 1977. Of these two surveys, one provided the published November 1977 results, based on the old questionnaire, the old 1971-based sample design (reduced to 0.5%), and the 1971-based population benchmarks. The other survey, based on the new questionnaire and the new, 1976-based sample, was used to prepare adjustment factors and revisions to historical estimates, so that comparable historical series could be published with the first release of February 1978 survey results; Occupation classified according to CCLO 1976 edition, replacing CCLO 1971 version; Industry classified according to the ASIC 1969 edition and Integrated Business Register employer index",
-   "term": "November 1977"
-  },
-  "november 1979": {
-   "definition": "Industry classified according to ASIC 1978 edition, replacing ASIC 1969 edition",
-   "term": "November 1979"
-  },
-  "november 1984": {
-   "definition": "Industry classified according to ASIC 1983 edition, replacing ASIC 1978 edition",
-   "term": "November 1984"
-  },
-  "november 1989": {
-   "definition": "Changes were made to the Questionnaire to accommodate Optical Mark Recognition (no changes to questions)",
-   "term": "November 1989"
-  },
-  "november 2002": {
-   "definition": "Sample redesign phased in from November 2002 to June 2003 based on the 2001 Census. Overall sampling fraction is 0.45%. Sample selection stage in less populated areas based on the ASGC Remoteness structure instead of population density. In hotels and motels, only those units occupied by usual residents enumerated; Sample frame for Indigenous communities introduced as an aid to enumeration in the LFS, and household surveys generally; 2001 ASGC based Labour Force Statistical Regions classification introduced for the new design, replacing the 1996 ASGC based Labour Force Statistical Regions classification",
-   "term": "November 2002"
-  },
-  "november 2007": {
-   "definition": "Sample redesign phased in from November 2007 to June 2008, based on the 2006 Census of Population and Housing. Overall fraction is 0.32%. Sampling efficiencies related to the introduction of composite estimates enabled an 11% reduction in the sample, with only minor reductions in data quality relative to the previous design. For more information on the sample redesign, see Information Paper: Labour Force Survey Sample Design",
-   "term": "November 2007"
-  },
-  "november 2012": {
-   "definition": "Labour force estimates from July 2008 to October 2012 revised to align the labour force population benchmarks with the latest available information on population growth",
-   "term": "November 2012"
-  },
-  "november 2026": {
-   "definition": "Modelled regional labour force status estimates at SA3 level added to Regional Labour Force, October 2026",
-   "term": "November 2026"
-  },
-  "october 1982": {
-   "definition": "Full sample changed to sample redesign based on 1981 Census, including modifications to enable production of regional estimates within states, and estimates by State of usual residence; Additional questions to identify usual residence and family relationship, with marital status questions reworded and de facto relationships coded as married; Additional identification of persons usually working less than 35 hours per week; 1981 Australian Standard Geographic Classification (ASGC) adopted, based Labour Force Statistical Regions classification",
-   "term": "October 1982"
-  },
-  "october 2003 to august 2004": {
-   "definition": "Computer assisted interviewing progressively implemented in place of pen and paper questionnaire",
-   "term": "October 2003 to August 2004"
-  },
-  "october 2010": {
-   "definition": "The derivation of the forecasted net overseas migration component of LFS population benchmarks updated to use assumptions that take into account a range of available supplementary data sources and relevant information to forecast population changes in the short-term. These were previously based on the assumption that the previous year's net overseas migration (for the required quarter) movements were representative of the current year's movement",
-   "term": "October 2010"
-  },
-  "october 2014": {
-   "definition": "Changes made to the labour force seasonal adjustment methodology to account for the change in seasonal effects resulting from changes to the supplementary survey program, which were observed during the July-September 2014 period. These changes were applied to the period from December 2013",
-   "term": "October 2014"
-  },
-  "october 2024": {
-   "definition": "Added text response field to identify the main reason for working less than usual hours if the respondent had chosen “other” from the multi-selection list; Added text response field to identify the main reason for being away from work if the respondent had chosen “other” from the multi-selection list; Added question asking those not in labour force if they were available to start work in the reference week. There were no changes to the published data in the tables.",
-   "term": "October 2024"
-  },
-  "october 2026": {
-   "definition": "The release of the September 2026 Labour Force, Australia marks the return to the full suite of Labour Force data products, including Longitudinal Labour Force and TableBuilder: Labour Force Survey; OSCA - Occupation Standard Classification for Australia coding implemented",
-   "term": "October 2026"
   },
   "participation rate": {
    "definition": "For any group, the labour force expressed as a percentage of the civilian population aged 15 years and over in the same group.",
@@ -423,34 +75,6 @@
   "seasonally adjusted series": {
    "definition": "A time series of estimates with the estimated effects of normal seasonal variation removed.",
    "term": "Seasonally adjusted series"
-  },
-  "september 1987 to december 1987": {
-   "definition": "Sample redesign based on the 1986 Census. New sample phased in. Overall sample fraction is 0.6%; A new 1986 ASGC based Labour Force Statistical Regions classification was used",
-   "term": "September 1987 to December 1987"
-  },
-  "september 1992 to december 1992": {
-   "definition": "Sample redesign based on the 1991 Census. New sample phased in. Overall sampling fraction is 0.5%; The updated 1991 ASGC based Labour Force Statistical Regions classification",
-   "term": "September 1992 to December 1992"
-  },
-  "september 1997 to april 1998": {
-   "definition": "Sample redesign phased in based on the 1996 Census. Overall sampling fraction is 0.5%; The new 1996 ASGC based Labour Force Statistical Regions classification",
-   "term": "September 1997 to April 1998"
-  },
-  "september 2008": {
-   "definition": "Interviewing procedures changed to commence on a Sunday between the 5th and the 11th of the month, and the reference week changed to be the prior Sunday to Saturday – interviews previously commenced on the Monday between the 6th and 12th of each month (with exception at the end and beginning of each calendar year). The new procedures were introduced to increase the likelihood of contact with households, thereby increasing the efficiency and accuracy of the LFS estimates; An improved method for calculating families estimates was introduced. Detailed information on the improved method is provided in Information Paper: Improvements to Family Estimates from the Labour Force Survey",
-   "term": "September 2008"
-  },
-  "september 2013 to march 2014": {
-   "definition": "100% of each new rotation group now offered the option of self-completing their survey online",
-   "term": "September 2013 to March 2014"
-  },
-  "september 2022": {
-   "definition": "All seasonally adjusted series changed back to concurrent adjustment; Trend estimates reinstated",
-   "term": "September 2022"
-  },
-  "september 2023 to april 2024": {
-   "definition": "The phasing in of a refreshed sample commenced in September 2023, and will continue for eight months to April 2024, with each incoming rotation group being selected from the ABS Address Register; State sampling fractions remain unchanged from July 2018",
-   "term": "September 2023 to April 2024"
   },
   "stock estimates": {
    "definition": "Stock estimates are a measure of certain attributes at a point in time and can be thought of as stocktakes. For example, the total number of employed people is an account of the number of people who were considered employed in the Labour Force Survey reference week.",
