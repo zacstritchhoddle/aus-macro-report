@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from .data import Data
+from .data import Data, icp_release
 
 SECTIONS = ("inflation", "labour", "activity", "external", "commodities", "policy", "budget")
 
@@ -45,6 +45,12 @@ RELEASE_QUOTES = 5  # a commodity release is the section's own source, so more o
 DEPENDENT = re.compile(r"^(however|this|these|that|those|it|they|accordingly|also|as a result|in addition)\b", re.I)
 OUTLOOK = re.compile(r"per cent|%|forecast|expected|projected|outlook", re.I)
 MONEY = re.compile(r"\$\d")
+# A sentence about one program or measure rather than the economy: who must do what, from when, under what rule.
+PROGRAM = re.compile(r"\bthe government\b|\bmust\b|\bfrom 1 (?:january|july)\b|\bmeasures?\b|\blicen[cs]es?\b|"
+                     r"\bthresholds?\b|\bdiscounts?\b", re.I)
+# A share of GDP stated for a budget aggregate ('gross debt ... 33.2 per cent of GDP') is about the budget.
+OF_GDP = re.compile(r"\bof gdp\b", re.I)
+FISCAL = re.compile(r"\b(?:debt|deficits?|surplus(?:es)?|receipts|payments|spending)\b", re.I)
 
 
 @dataclass(frozen=True)
@@ -65,22 +71,36 @@ def sentences(paragraph: str) -> list[str]:
 
 
 def scores(text: str) -> dict[str, float]:
+    """How strongly a sentence uses each section's terms. 'GDP' in a budget aggregate's share of GDP counts for the
+    budget, not for activity."""
     low = text.lower()
     out = {}
     for section, terms in TERMS.items():
         total = sum(w * len(re.findall(r"\b" + re.escape(t) + r"\b", low)) for t, w in terms.items())
         if total:
             out[section] = total
+    shares = len(OF_GDP.findall(low)) if FISCAL.search(low) else 0
+    if shares:
+        moved = TERMS["activity"]["gdp"] * shares
+        out["activity"] = out.get("activity", 0) - moved
+        out["budget"] = out.get("budget", 0) + moved
+        if out["activity"] <= 0:
+            del out["activity"]
     return out
 
 
 def section_of(text: str) -> str | None:
-    """The section a sentence belongs to: the one whose terms it uses most, the earlier in SECTIONS on a tie."""
+    """The section a sentence belongs to: the one whose terms it uses most, the earlier in SECTIONS on a tie, except
+    that a tie between activity and the budget goes to the budget when the sentence speaks of a budget aggregate (a
+    deficit, debt, receipts, payments or spending)."""
     s = scores(text)
     if not s:
         return None
     best = max(s.values())
-    return next(k for k in SECTIONS if s.get(k) == best)
+    tied = [k for k in SECTIONS if s.get(k) == best]
+    if "activity" in tied and "budget" in tied and FISCAL.search(text):
+        tied.remove("activity")
+    return tied[0]
 
 
 def _file(out: dict[str, list[Quote]], items: list[Quote], cap: int = PER_SOURCE,
@@ -116,7 +136,10 @@ def collect(d: Data) -> dict[str, list[Quote]]:
 
     icp = d.raw.get("rba_icp_release")
     if isinstance(icp, dict):
-        items = [Quote(s, "RBA", icp["title"], icp.get("date"), icp["url"])
+        # The month the release covers, from its title, so its sentences are judged only against data for that month.
+        read = icp_release(icp)
+        month = read.month if read else None
+        items = [Quote(s, "RBA", icp["title"], icp.get("date"), icp["url"], None, month)
                  for para in icp.get("paragraphs", []) for s in sentences(para)]
         _file(out, items, cap=RELEASE_QUOTES, only="commodities")
 
@@ -126,16 +149,18 @@ def collect(d: Data) -> dict[str, list[Quote]]:
             continue
         doc = f"{r.title}, {r.reference_period}"
         items = [Quote(s, "ABS", doc, r.release_date, r.url, "Key statistics", r.period) for s in r.key_statistics]
-        items += [Quote(c["text"], "ABS", doc, r.release_date, r.url, c["heading"], r.period) for c in r.commentary]
+        # Commentary items can be whole paragraphs; each sentence is quoted and judged on its own.
+        items += [Quote(s, "ABS", doc, r.release_date, r.url, c["heading"], r.period) for c in r.commentary
+                  for s in sentences(c["text"])]
         _file(out, items, only=home)
     return out
 
 
 def newest_treasury(d: Data, field: str) -> tuple[str, dict] | None:
-    """The newer of the Budget and the Mid-Year Economic and Fiscal Outlook that has the given field. A document
-    is newer when its latest outcome year is later, since a Budget page may give no release date. Between two
-    documents with the same outcome year, the one with the later release date, or with none, is newer."""
-    found = [((max(doc.get("outcome_years") or [""]), doc.get("release_date") or "9999"), sid, doc)
+    """The newer of the Budget and the Mid-Year Economic and Fiscal Outlook that has the given field: the one released
+    later. Every saved document has a release date (one whose date cannot be read is not saved); only between two
+    documents with none, or the same, is the one with the later outcome year taken."""
+    found = [((doc.get("release_date") or "", max(doc.get("outcome_years") or [""])), sid, doc)
              for sid in ("treasury_budget", "treasury_myefo")
              if isinstance(doc := d.raw.get(sid), dict) and doc.get(field)]
     if not found:
@@ -154,6 +179,10 @@ def economic(text: str) -> bool:
     program: an outlook or outcome stated in per cent or as a forecast, or a budget total in dollars."""
     sec = section_of(text)
     if sec is None:
+        return False
+    if sec != "budget" and PROGRAM.search(text):
+        # A program measure ('exporters must hold a licence', 'replacing the CGT discount') is not an outlook for
+        # the economy, whatever per cent figure it gives. Budget totals keep 'the Government's decision ...'.
         return False
     if sec == "budget":
         return bool(MONEY.search(text) or OUTLOOK.search(text))

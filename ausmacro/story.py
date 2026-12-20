@@ -122,6 +122,40 @@ def mid(name: str) -> str:
     return f"the {text}" if last in _THE and not text.startswith("the ") else text
 
 
+def credit_name(s: Series) -> str:
+    """A credit series named by what is borrowed, keeping the RBA's qualifier: 'Housing credit', 'Business credit
+    (including select financial businesses)'."""
+    head, _, rest = s.name.partition(" including ")
+    return f"{head} credit" + (f" (including {rest})" if rest else "")
+
+
+def mid_name(name: str) -> str:
+    """A name mid sentence, keeping the capitals of a proper name it starts with: 'Wage Price Index deflated by the
+    All groups CPI' reads 'the Wage Price Index deflated by the All groups CPI'."""
+    m = re.match(r"(?:[A-Z][a-z]+ ){2,}[A-Z][a-z]+\b", name)
+    return f"the {name}" if m and m.end() < len(name) and not name.startswith("The ") else mid(name)
+
+
+def phrase(s: Series) -> str:
+    """How a series reads as the subject of a sentence: 'annual CPI inflation', 'annual growth in the Wage Price
+    Index', 'the unemployment rate'. A series of year-ended changes is named for its annual rate, not for the index
+    the rate is calculated from."""
+    name = mid_name(s.name)
+    if s.key.startswith("cpi_"):
+        core = s.name.removeprefix("All groups, ").removeprefix("All groups ").removesuffix(" component")
+        core = core.removesuffix(", seasonally adjusted")
+        return f"annual {core if core.isupper() or 'CPI' in core else core.lower()} inflation"
+    if s.key.startswith("credit_"):
+        return f"{s.basis.split(', ')[0]} in {mid(credit_name(s))}"
+    if s.basis.startswith("year-ended % change"):
+        return f"annual growth in {name}"
+    if s.basis.startswith("quarterly % change"):
+        return f"quarterly growth in {name}"
+    if s.unit == "rate":
+        return "the " + s.name.split(" in ")[0]
+    return name
+
+
 # ------------------------------------------------------------------ describing a change
 
 def direction(s: Series, a: str, b: str) -> int:
