@@ -1,0 +1,55 @@
+{
+ "_about": "Sentences as stored in data/treasury_budget.json at commit cd8292b (Budget 2026-27, Budget Paper No. 1), copied verbatim. They came out of treasury_sentences although they are cover, inside-cover and licence text, a table row, table notes or sub-bullets; prose_kept are real prose sentences from the same list.",
+ "front_matter": [
+  "Contains information on the economic and fiscal outlook, together with information on the fiscal strategy.",
+  "Provides a comprehensive statement on the budget payment and receipt measures in the 2026–27 Budget.",
+  "Provides information on the Australian Government’s financial relations with the states, territories and local government.",
+  "Contains information on resourcing for Australian Government agencies (including special appropriations, special accounts and a summary of agency resourcing).",
+  "Detailed information on the resources available and the planned performance of each Australian Government entity for 2026–27.",
+  "Treasury acknowledges the Traditional Custodians of country throughout Australia and their connections to land, sea and community.",
+  "We pay our respect to their Elders past and present and extend that respect to all Aboriginal and Torres Strait Islander peoples today.",
+  "This publication is available for your use under a Creative Commons Attribution 4.0 International licence, with the exception of the Commonwealth Coat of Arms, third-party content and where otherwise stated.",
+  "The full licence terms are available from http://creativecommons.org/licenses/by/4.0/legalcode.",
+  "Use of Commonwealth of Australia material under Creative Commons Attribution 4.0 International licence requires you to attribute the work (but not in any way that suggests that the Commonwealth of Australia endorses you or your use of the work).",
+  "Commonwealth of Australia material used ‘as supplied’.",
+  "Provided you have not modified or transformed Commonwealth of Australia material in any way including, for example, by changing the Commonwealth of Australia text; calculating percentage changes; graphing or charting data; or deriving new statistics from published statistics – then the Commonwealth of Australia prefers the following attribution:",
+  "If you have modified or transformed Commonwealth of Australia material, or derived new material from those of the Commonwealth of Australia in any way, then the Commonwealth of Australia prefers the following attribution:",
+  "Based on Commonwealth of Australia data.",
+  "The terms under which the Coat of Arms can be used are set out on the Department of the Prime Minister and Cabinet website (see www.pmc.gov.au/honours-and-symbols/commonwealth-coat-arms).",
+  "Enquiries regarding this licence and any other use of this document are welcome at:",
+  "A copy of this document is available on the central Budget website at: www.budget.gov.au.",
+  "Printed by CanPrint Communications Pty Ltd."
+ ],
+ "table_row_with_note": "Current account balance (per cent of GDP) -2.5 -1 3/4 -2 3/4 -4 a) Percentage change on preceding year unless otherwise indicated.",
+ "notes_after_row": [
+  "b) Calculated using original data unless otherwise indicated.",
+  "c) Excluding second-hand asset sales between the public and private sector.",
+  "d) Percentage point contribution to growth in GDP.",
+  "e) Through-the-year growth rate to the June quarter.",
+  "f) Seasonally adjusted, through-the-year growth rate to the June quarter.",
+  "g) Seasonally adjusted rate for the June quarter.",
+  "h) Key assumptions were set at the end of April 2026."
+ ],
+ "note_continuation": [
+  "Spot prices for key commodities are assumed to decline from elevated levels over four quarters to the end of the March quarter 2027 as follows: iron ore declines to US$60/tonne; metallurgical coal declines to US$140/tonne; thermal coal declines to US$70/tonne; and LNG declines to US$10/mmBtu.",
+  "The gold price is assumed to decline over eight quarters to the end of the March quarter 2028 to US$3,325/troy ounce."
+ ],
+ "notes_run_together": "All bulk commodity prices are in free on board (FOB) terms i) Net overseas migration is forecast to be 225,000 in 2028–29 and 2029–30.",
+ "source_tail": "National Income, Expenditure and Product and Treasury.",
+ "dash_bullets": [
+  "– Compared to projections at MYEFO, gross debt as a share of GDP is lower in every year of the forward estimates and medium term (Chart 3.9).",
+  "– Gross debt at 30 June 2027 is forecast to be $18.0 billion lower than estimated at MYEFO and $173.0 billion lower than estimated at the 2022 PEFO.",
+  "– Gross debt-to-GDP is expected to peak at 35.8 per cent at 30 June 2029 and then fall to 27.2 per cent at 30 June 2037.",
+  "– The cumulative improvements to the budget position, compared to the 2022 PEFO, are expected to save more than $70.0 billion in interest costs over the eleven years to 2032–33."
+ ],
+ "prose_kept": [
+  "The conflict in the Middle East has triggered substantial economic and energy disruptions across the world.",
+  "It is driving global inflation higher, global growth lower, and has compounded uncertainty and volatility at home and abroad.",
+  "The conflict is compounding cost pressures faced by Australians; straining some supply chains, and the impacts on our economy will be felt for some time.",
+  "The impact of high global oil prices is expected to significantly add to inflationary pressures in the near term, with headline inflation forecast to be 5 per cent through the year to the June quarter 2026.",
+  "Higher inflation is expected to weigh on growth in real incomes and household consumption.",
+  "As a result, growth in the Australian economy is forecast to slow from 2¼ per cent in 2025–26 to 1¾ per cent in 2026–27.",
+  "The economic impacts of the conflict could be significantly more severe if supply chain disruptions persist or if sourcing of key inputs becomes a challenge.",
+  "Box 2.2 considers the potential economic implications for Australia of a more severe conflict scenario."
+ ]
+}
