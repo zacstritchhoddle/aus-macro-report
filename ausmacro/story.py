@@ -29,9 +29,19 @@ def pct(v: float, dp: int = 1) -> str:
 
 
 def money(v_millions: float) -> str:
-    """Millions of dollars as $x.x billion (or $x million under a billion), with no sign."""
+    """Millions of dollars as $x.x billion (or $x million under a billion), with no sign. The choice between millions
+    and billions is made on the value as it would be printed in millions, so 999.6 is $1.0 billion, not $1,000
+    million."""
     v = abs(v_millions)
-    return f"${v / 1000:,.1f} billion" if v >= 1000 else f"${v:,.0f} million"
+    return f"${v / 1000:,.1f} billion" if round(v) >= 1000 else f"${v:,.0f} million"
+
+
+def balance(v_millions: float) -> str:
+    """A balance as it reads in a sentence: 'a surplus of $1.5 billion', 'a deficit of $37.7 billion', or 'balanced'
+    when it rounds to zero at the precision the report shows money."""
+    if money(v_millions) == money(0):
+        return "balanced"
+    return f"a {'surplus' if v_millions > 0 else 'deficit'} of {money(v_millions)}"
 
 
 def people(v: float) -> str:
@@ -120,19 +130,30 @@ def direction(s: Series, a: str, b: str) -> int:
     return (y > x) - (y < x)
 
 
+def shown_move(s: Series, a: str, b: str) -> float:
+    """The size of the move from a to b as the report shows it: the difference between the two values each rounded to
+    the places they are printed to (for a series compared in per cent, the per cent change between the rounded
+    values), itself rounded to the places a move is read to."""
+    x, y = s.rounded(s.values[a]), s.rounded(s.values[b])
+    if s.change == "pct":
+        move = (y / x - 1) * 100 if x else s.diff(a, b)
+        return round(abs(move), s.decimals + 1)
+    return round(abs(y - x), s.decimals)
+
+
 def size(s: Series, a: str, b: str) -> str:
     """'small', 'moderate' or 'large': where this move ranks among every earlier move in the same series, each
-    rounded as the report shows it. Moves of zero are left out, so a series that is mostly unchanged, such as the
-    cash rate, is measured against the moves it did make."""
-    places = s.decimals + (1 if s.change == "pct" else 0)
+    measured between the values as the report shows them, so the word fits the figures printed beside it. Moves of
+    zero are left out, so a series that is mostly unchanged, such as the cash rate, is measured against the moves it
+    did make."""
     p = s.periods
-    earlier = [round(abs(s.diff(x, y)), places) for x, y in zip(p, p[1:]) if y < b]
+    earlier = [shown_move(s, x, y) for x, y in zip(p, p[1:]) if y < b]
     earlier = [c for c in earlier if c]
     if len(earlier) < 8:
         return "moderate"
     earlier.sort()
     small, large = (earlier[int(share * (len(earlier) - 1))] for share in (SMALL_SHARE, LARGE_SHARE))
-    move = round(abs(s.diff(a, b)), places)
+    move = shown_move(s, a, b)
     return "small" if move <= small else ("large" if move > large else "moderate")
 
 

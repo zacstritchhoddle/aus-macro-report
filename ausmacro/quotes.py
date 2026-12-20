@@ -55,6 +55,7 @@ class Quote:
     date: str | None
     url: str
     heading: str | None = None
+    period: str | None = None  # the period an ABS release reports, such as 2026-11 or 2026-Q3, as its page states it
 
 
 def sentences(paragraph: str) -> list[str]:
@@ -124,8 +125,8 @@ def collect(d: Data) -> dict[str, list[Quote]]:
         if r is None:
             continue
         doc = f"{r.title}, {r.reference_period}"
-        items = [Quote(s, "ABS", doc, r.release_date, r.url, "Key statistics") for s in r.key_statistics]
-        items += [Quote(c["text"], "ABS", doc, r.release_date, r.url, c["heading"]) for c in r.commentary]
+        items = [Quote(s, "ABS", doc, r.release_date, r.url, "Key statistics", r.period) for s in r.key_statistics]
+        items += [Quote(c["text"], "ABS", doc, r.release_date, r.url, c["heading"], r.period) for c in r.commentary]
         _file(out, items, only=home)
     return out
 
