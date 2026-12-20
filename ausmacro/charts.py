@@ -5,6 +5,7 @@ from .fmt import esc, f1, fsign, period_full
 
 W, H = 480, 260
 ML, MR, MT, MB = 34, 56, 14, 28
+FE = 12  # end label size in the desktop charts (text.endlab in report.css), in viewBox units
 
 
 def line_chart_d(cid, series, ylo, yhi, ystep, xlabels_at, band=None, fmt=lambda v: f1(v) + "%",
@@ -29,7 +30,9 @@ def line_chart_d(cid, series, ylo, yhi, ystep, xlabels_at, band=None, fmt=lambda
         if k in xlabels_at:
             anchor = "start" if i == 0 else ("end" if i == n - 1 else "middle")
             out.append(f'<text class="xtick" x="{X(i):.1f}" y="{h-8}" text-anchor="{anchor}">{esc(xlabels_at[k])}</text>')
-    for s in series:
+    # end labels at least FE + 2 units apart (the label's font size in the desktop chart, plus a gap), inside the chart
+    lab_y = spread([Y(s["data"][keys[-1]]) + 4 for s in series], FE + 2, lo=FE, hi=h - MB + 4) if endlabels else []
+    for j, s in enumerate(series):
         pts = [(X(i), Y(s["data"][k])) for i, k in enumerate(keys)]
         if step:
             d = f"M{pts[0][0]:.1f},{pts[0][1]:.1f}"
@@ -41,8 +44,7 @@ def line_chart_d(cid, series, ylo, yhi, ystep, xlabels_at, band=None, fmt=lambda
         if endlabels:
             x, y = pts[-1]
             out.append(f'<circle class="dot" cx="{x:.1f}" cy="{y:.1f}" r="3.5" style="fill:var({s["col"]})"/>')
-            dy = s.get("dy", 0)
-            out.append(f'<text class="endlab" x="{x+7:.1f}" y="{y+4+dy:.1f}">{esc(s.get("end", fmt(s["data"][keys[-1]])))}</text>')
+            out.append(f'<text class="endlab" x="{x+7:.1f}" y="{lab_y[j]:.1f}">{esc(s.get("end", fmt(s["data"][keys[-1]])))}</text>')
     if band:  # inside the band's bottom right, clear of the lines, drawn last so its halo masks any crossing
         out.append(f'<text class="bandlab" x="{ml+pw-4}" y="{Y(lo)-5:.1f}" text-anchor="end">{esc(lab)}</text>')
     # hover columns
@@ -92,7 +94,7 @@ def table(head, rows):
 
 # Each chart is drawn twice: the desktop SVG (class chart-d) and the phone SVG (class chart-m).
 # CSS shows one or the other at the 520 px breakpoint.
-from .charts_m import band_key, line_chart_m, tick, vbar_chart_m  # noqa: E402
+from .charts_m import band_key, line_chart_m, spread, tick, vbar_chart_m  # noqa: E402
 
 
 def _d(svg: str) -> str:
