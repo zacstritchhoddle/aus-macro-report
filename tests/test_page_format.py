@@ -61,14 +61,15 @@ class SummaryTests(unittest.TestCase):
                                     "quarterly % change, seasonally adjusted", "abs_national_accounts")
         html = report.summary(d, [], ["w", "q"]).body
         self.assertIn("<th>Measure</th>", html)
-        self.assertIn("<th>Wage Price Index</th><td>Year-ended % change, seasonally adjusted, quarterly</td>", html)
-        self.assertIn("<th>Gross domestic product</th><td>Quarterly % change, seasonally adjusted</td>", html)
+        self.assertIn('<th>Wage Price Index</th><td class="sm">Year-ended % change, seasonally adjusted, quarterly</td>',
+                      html)
+        self.assertIn('<th>Gross domestic product</th><td class="sm">Quarterly % change, seasonally adjusted</td>', html)
 
     def test_key_indicators_note_an_unfinished_month(self):
         d = blank()
         d.series["c"] = data.Series("c", "Cash Rate Target", {f"2026-{m:02d}": 4.6 for m in range(1, 13)}, "%",
                                     "per cent, end of month", "rba_cash_rate_target", "pp", 2, {"2026-12": "to 17 December"})
-        self.assertIn("<td>Dec 2026 (to 17 December)</td>", report.summary(d, [], ["c"]).body)
+        self.assertIn('<td class="sper">Dec 2026 (to 17 December)</td>', report.summary(d, [], ["c"]).body)
 
 
 class LabelTests(unittest.TestCase):

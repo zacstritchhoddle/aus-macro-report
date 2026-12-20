@@ -113,6 +113,8 @@ h3.secsub+.row figure:first-child{margin-top:12px}
 table.fc{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:14px;margin:10px 0 12px}
 .fc th,.fc td{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid var(--rule);vertical-align:top}
 .fc thead th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2)}
+.fc td.out{background:var(--rule)}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 ul.working{margin:6px 0;padding-left:20px;font-size:17px}ul.working li{margin:0 0 8px}
 button.term{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit;
@@ -123,7 +125,8 @@ button.term:focus-visible{outline:2px solid var(--link);outline-offset:2px;borde
 /* definition pop up: a card placed under its term that scrolls with the page */
 .gpop{display:none;position:absolute;inset:auto;margin:0;z-index:20;max-width:min(340px,calc(100vw - 24px));padding:12px 44px 12px 14px;
  border:1px solid var(--axis);border-radius:8px;background:var(--sheet);color:var(--ink);font-family:var(--sans);font-size:15px;
- line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.18);text-align:left}
+ line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.18);text-align:left;max-height:calc(100vh - 24px);overflow-y:auto;
+ overscroll-behavior:contain}
 .gpop.open{display:block}
 .gpop:popover-open{display:block}
 .gterm{font-weight:700;margin-bottom:4px}.gpop p{margin:0 0 8px}.gpop a{font-size:12.5px}
@@ -145,19 +148,17 @@ button.term:focus-visible{outline:2px solid var(--link);outline-offset:2px;borde
  .sbwrap{overflow:visible;margin:4px 0 6px}
  table.sb,.sb tbody{display:block;width:100%}
  .sb thead{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
- .sb tr{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"name" "val" "per" "cmp" "spark" "src";
+ .sb tr{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"name" "meas" "val" "per" "cmp" "src";
   align-items:baseline;align-content:start;column-gap:10px;padding:14px 0 6px;border-bottom:1px solid var(--rule)}
  .sb th,.sb td{padding:0;border:0}
  .sb tbody th{grid-area:name;font-size:18px;line-height:1.3;font-weight:600;align-self:center}
- .sb td.sp{grid-area:spark;min-width:0;margin-top:12px}
- .sb td.sp:empty{display:none}
- .sb .tcap{font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin:0 0 4px;color:var(--ink2)}
- .sb dl.rp{font-size:17px;grid-template-columns:minmax(0,1fr) max-content}
+ /* each cell is placed by its class, so adding a column never moves the others */
+ .sb td.sm{grid-area:meas;font-size:14px;color:var(--ink2);margin-top:2px}
  .sb td.sv{grid-area:val;font-size:26px;line-height:1.25;margin-top:4px}
- .sb td:nth-of-type(2){grid-area:per;font-size:14px;color:var(--ink2);margin-top:2px}
- .sb td:nth-of-type(3){grid-area:cmp;font-size:15px;line-height:1.4;margin-top:2px}
- .sb td:nth-of-type(4){grid-area:src;font-size:14px}
- .sb td:nth-of-type(4) a{display:inline-flex;align-items:center;min-height:44px}
+ .sb td.sper{grid-area:per;font-size:14px;color:var(--ink2);margin-top:2px}
+ .sb td.scmp{grid-area:cmp;font-size:15px;line-height:1.4;margin-top:2px}
+ .sb td.ssrc{grid-area:src;font-size:14px}
+ .sb td.ssrc a{display:inline-flex;align-items:center;min-height:44px}
 
 }
 
