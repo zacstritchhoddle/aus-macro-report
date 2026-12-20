@@ -140,8 +140,8 @@ class ReportWordingTests(unittest.TestCase):
         d = Data(raw={}, manifest={}, registry=reg, series={"wpi": calm, "unemployment_rate": jump})
         body = report.summary(d, [], ["wpi", "unemployment_rate"]).body
         self.assertIn('<h2 class="q">The unemployment rate</h2>', body)
-        self.assertIn("<td>Oct 2026: 4.1%, Nov 2025: 4.0%</td>", body)
-        self.assertIn("<td>Sep 2026: 3.0%, Oct 2025: 3.1%</td>", body)
+        self.assertIn('<td class="scmp">Oct 2026: 4.1%, Nov 2025: 4.0%</td>', body)
+        self.assertIn('<td class="scmp">Sep 2026: 3.0%, Oct 2025: 3.1%</td>', body)
 
     def test_commodity_change_words(self):
         s = S("icp_m_AI_SDR", {"2026-11": -3.4, "2026-12": -1.2})

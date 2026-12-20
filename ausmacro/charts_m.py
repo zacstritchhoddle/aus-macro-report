@@ -26,6 +26,30 @@ def tick(v: float) -> str:
     return s.replace("-", MINUS)
 
 
+def spread(ys: list[float], gap: float, lo: float = -math.inf, hi: float = math.inf) -> list[float]:
+    """Label positions moved apart so that every two are at least gap apart, each as near its own point as that
+    allows, and kept between lo and hi where there is room. Labels whose wanted positions crowd together form a
+    group centred on the mean of those positions; neighbouring groups that would overlap merge, and a group pushed
+    past an edge is moved back inside."""
+    groups: list[list[int]] = []
+
+    def start(g: list[int]) -> float:
+        top = sum(ys[i] for i in g) / len(g) - (len(g) - 1) * gap / 2
+        return max(lo, min(top, hi - (len(g) - 1) * gap))
+
+    for i in sorted(range(len(ys)), key=lambda j: ys[j]):
+        groups.append([i])
+        while len(groups) > 1 and start(groups[-1]) < start(groups[-2]) + len(groups[-2]) * gap - 1e-9:
+            last = groups.pop()
+            groups[-1] += last
+    out = list(ys)
+    for g in groups:
+        y0 = start(g)
+        for n, i in enumerate(g):
+            out[i] = y0 + n * gap
+    return out
+
+
 def ticks(lo: float, hi: float, step: float, cap: int = 6) -> list[float]:
     """Desktop ticks, or every second one (on multiples of 2*step) when there would be more than cap."""
     n = int(round((hi - lo) / step)) + 1
@@ -96,12 +120,8 @@ def line_chart_m(cid, series, ylo, yhi, ystep, xlabels_at, band=None, fmt=lambda
         o.append(f'<path class="ln" style="stroke:var({s["col"]})" d="{d}"/>')
         lab_y.append(pts[-1][1] + 5)
     if endlabels:
-        # push end labels apart so they are at least FV + 2 units apart
-        order = sorted(range(len(series)), key=lambda j: lab_y[j])
-        for a, b in zip(order, order[1:]):
-            if lab_y[b] - lab_y[a] < FV + 2:
-                mid = (lab_y[a] + lab_y[b]) / 2
-                lab_y[a], lab_y[b] = mid - (FV + 2) / 2, mid + (FV + 2) / 2
+        # end labels at least FV + 2 units apart, inside the chart
+        lab_y = spread(lab_y, FV + 2, lo=FV, hi=h - mb + 5)
         for j, s in enumerate(series):
             x, y = X(n - 1), Y(s["data"][keys[-1]])
             o.append(f'<circle class="dot{' st' if step else ''}" cx="{x:.1f}" cy="{y:.1f}" r="3.5" style="fill:var({s["col"]})"/>')
