@@ -16,19 +16,21 @@ Each section begins with what changed. A short lead states the latest move in pl
 
 | Section | Contents |
 |---|---|
-| Summary | The indicator that moved most relative to its usual size of move, a one-line account of each section's main change, and a table of key indicators with the previous period and a year earlier |
+| Summary | The indicator that moved most relative to its usual size of move, a one-line account of each section's main change, and a table of key indicators with what each measures (such as year-ended % change), the previous period and a year earlier |
 | Compare | Up to three of the report's monthly and quarterly indicators, chosen by the reader, over one, three, five or ten years or their full history, with a readout of each value on hover, tap or the arrow keys, and a data table. Indicators in different units are drawn on separate charts that share the time axis, so no chart has two scales |
 | Inflation | Monthly CPI and trimmed mean inflation against the RBA's target band, with goods and services inflation |
 | Jobs and wages | Unemployment, participation, wage growth and real wage growth, and whether the month's change in employment is larger than the ABS's own confidence interval for sampling error |
 | Economic activity | GDP growth, GDP per capita, the household saving ratio and business investment |
 | Trade, the current account and the dollar | The balance on goods, the current account, the terms of trade and the Australian dollar |
-| Commodity prices and exports | The RBA's Index of Commodity Prices in SDR and Australian dollar terms, its spot price measure and subindices, the ABS's monthly exports of each commodity group and their share of goods exports, and statements from the RBA's latest index release |
-| Interest rates and credit | The cash rate target and its decisions this year, the cash rate against underlying inflation, mortgage rates, credit growth and new housing loans |
-| Official forecasts | The RBA's forecast table from its latest Statement on Monetary Policy, and Treasury's economic forecasts and budget aggregates from the newer of the Budget and the Mid-Year Economic and Fiscal Outlook, judged by the latest year each reports as an outcome |
-| Upcoming releases | The next release date of each ABS publication the report uses, and the next RBA monetary policy decision |
-| About | Every source, linked to the address read, with the date its content last changed |
+| Commodity prices and exports | The RBA's Index of Commodity Prices in SDR and Australian dollar terms, its spot price measure and subindices, the ABS's monthly exports of each commodity group and their share of goods exports, and statements from the RBA's latest index release. When the release covers the index's latest month, the headline monthly and annual changes are the figures the release states, read from its own sentences, and a month it calls a preliminary estimate is marked as one in the text, charts, tables and Compare. Changes the release does not state are calculated from the index levels, and the page says so |
+| Interest rates and credit | The cash rate target and its decisions this year, the cash rate against underlying inflation and how that gap compares with the day before the latest inflation figure, mortgage rates, credit growth and new housing loans. The decision's date comes from the RBA's statement only when the statement's media release number is the latest decision's, or else from the RBA's meeting schedule; a statement on an earlier decision is not quoted, and the page says so |
+| Official forecasts | The RBA's forecast table from its latest Statement on Monetary Policy, and Treasury's economic forecasts and budget aggregates from the newer of the Budget and the Mid-Year Economic and Fiscal Outlook, judged by the latest year each reports as an outcome. Each table's own notes are printed beneath it, and the leads state each figure's basis (such as through-the-year growth to the June quarter) from those notes, or say that the notes could not be read |
+| Upcoming releases | The next release date of each ABS publication the report uses, the next RBA monetary policy decision not yet in the RBA's table of decisions, and, from each RBA table's own frequency, how often figures from the RBA's tables can change in between |
+| About | Every source, linked to the address read, with the publisher's own date where the data give one (a release date, an RBA table's publication date, a statement's date or an issue), and otherwise the date it was read, in Sydney time. Sources read only so the tests can check other sources against them are listed apart |
 
 Every chart is drawn separately for desktop and phone screens, gives a readout on hover or tap, and carries its data table.
+
+When the latest attempt to read a source failed (from `checked_at`, `last_ok_at` and `last_error` in `data/manifest.json`), or an ABS release's scheduled next release date has passed while its release page still shows the earlier period, the sections built from that source, and the About panel, say so in a plain line.
 
 ### Official statements, tested against the data
 
@@ -57,11 +59,18 @@ A move is called small when it is no bigger than the 25th percentile of the seri
 
 ### What is written in the code
 
-The report contains no figures, dates, labels or explanations written by hand. What the code does hold is the means of reading the sources:
+The report contains no figures, dates or explanations written by hand. Series are named from the publishers' own titles and code labels. What the code does hold is the means of reading the sources:
 
-- the word lists that file each quote under a section, tie each claim to an indicator and pick the explainer sentence, in `ausmacro/quotes.py`, `ausmacro/verdict.py` and `ausmacro/explain.py`
+- the word lists that file each quote under a section, tie each claim to an indicator and pick the explainer sentence, in `ausmacro/quotes.py`, `ausmacro/verdict.py` and `ausmacro/explain.py`, and the word patterns that read the changes stated in the RBA's Index of Commodity Prices release, in `ausmacro/data.py`
 - the two percentile cut points above
 - in `config/sources.toml`, which explainer covers which indicator, and in the report, the units shown beside each budget aggregate
+
+The stated exceptions to naming from the publishers' titles are the words that describe a calculation the code makes rather than a published series, each built around the publishers' own names:
+
+- the population growth implied by GDP and GDP per capita, and the Wage Price Index deflated by the CPI (named from the two ABS series it is made from)
+- "end of month" for the cash rate target read on the last day of each month, and "monthly average of daily rates" for the exchange rate
+- the notes put beside a period: "preliminary estimate" where the RBA's release says the month's figures are preliminary estimates, and "to 17 December" (for example) for a month the daily data have not finished
+- the one source listed in `CROSS_CHECKS` in `ausmacro/report.py`, the ABS's Table 4 workbook, which the tests use to check the Data API's current account and which nothing on the page is built from
 
 ## How it stays live
 
@@ -88,7 +97,7 @@ config/sources.toml -> ausmacro.fetch -> data/*.json -> ausmacro.data -> ausmacr
 
 Some sources are found rather than addressed directly. The RBA's monetary policy statement is followed from its link on the cash rate page, the Statement on Monetary Policy from its RSS feed, the ABS balance of payments workbook from its link on the latest release page, ABS glossaries from the methodology link on each matching release page, Treasury's PDFs from the Budget and MYEFO index pages, and the latest Index of Commodity Prices release from the RBA's commodity prices page. This keeps the report on the current edition of each document without any dated address in the configuration.
 
-**Model.** `ausmacro.data` turns the stored content into named series with their units and bases, and derives the few series that are calculations on published ones, such as real wage growth and the end-of-month cash rate.
+**Model.** `ausmacro.data` turns the stored content into named series with their units and bases, and derives the few series that are calculations on published ones, such as the Wage Price Index deflated by the CPI and the end-of-month cash rate target, read from the RBA's daily table F1 up to its latest date (the decisions table fills months before F1 begins). It also reads the changes the RBA's Index of Commodity Prices release states in its own sentences, and uses them in place of the changes calculated from the index levels when the release covers the index's latest month.
 
 **Build.** `ausmacro.report` assembles the page. It writes each section's lead with `ausmacro.story`, draws the charts, collects and tests the official sentences, marks defined terms, and inlines `assets/report.css` and `assets/report.js` so the page is a single self-contained file.
 
@@ -133,6 +142,7 @@ python -m unittest discover -s tests -p "test_*.py"
 - `test_pages.py` and `test_forecasts.py` check every parser against fragments of official pages and documents in `tests/fixtures`, with expected values as the publishers print them. Some tests alter a fixture in memory to stand in for a later release, so the parsers are tested against new periods, extra rows and changed layouts.
 - `test_registry.py` checks that every source has a handler and a secure address.
 - `test_report.py` checks the wording helpers and, when `data/` is present, builds the whole page. It confirms that every term has a definition from its publisher, every quote is cited and dated, every section is present, no missing value reaches the page, and the current account series from the ABS Data API agrees with the ABS's own Table 4 workbook.
+- `test_page_*.py` check the page's own logic against small inputs with known answers: the commodity figures read from the RBA's release sentences, the decision date and statement reconciliation, the real cash rate comparison, the upcoming-release lines, the notes on failed or overdue reads, publisher dates in About, forecast bases from table notes, and chart and label formatting. With `data/` present they also check that the RBA's table of decisions and its daily table F1 agree on every change date.
 
 ## Adding a source or a term
 
