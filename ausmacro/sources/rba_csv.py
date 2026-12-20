@@ -2,6 +2,9 @@
 
 Each file opens with header rows (Title, Description, Frequency, Type, Units, Source, Publication date,
 Series ID), then one row per date. Series are picked by their RBA series ID.
+
+A date given twice with different values for the same series makes the whole table unreadable (ValueError), so the
+source keeps its last good data rather than taking one of the two values on a guess.
 """
 from __future__ import annotations
 
@@ -46,7 +49,10 @@ def parse(data: bytes) -> dict[str, dict]:
         for i, cell in enumerate(r[1:]):
             if i < len(ids) and ids[i] and cell.strip():
                 try:
-                    out[ids[i]]["observations"][day] = float(cell)
+                    value = float(cell)
                 except ValueError:
-                    pass  # ranges such as "17.00 to 17.50" in early cash rate rows
+                    continue  # ranges such as "17.00 to 17.50" in early cash rate rows
+                held = out[ids[i]]["observations"].setdefault(day, value)
+                if held is not value and held != value:
+                    raise ValueError(f"{ids[i]} has two values for {day}: {held:g} and {value:g}")
     return out
