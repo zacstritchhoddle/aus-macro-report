@@ -7,12 +7,19 @@ For time series the checks are:
 - every observation has a period of the series' frequency and a finite value
 - each series keeps one unit throughout
 - against the last saved version, no series has disappeared, no series' latest period has moved backwards and no
-  series has changed its unit. Revised values are expected and allowed.
+  series has changed its unit. Revised values are expected and allowed. Only series that the source's current query
+  (an ABS key, an RBA table's series list, a workbook's series ID) still asks for are compared, so editing the query
+  in config/sources.toml never freezes a source: saved content is never held to codes it was not read with.
 - each code asked for in an ABS Data API key is present in the dimension of its position in the key
+- an ABS series is identified by its dimension codes alone, so a new attribute column in a response is not read as
+  a new series
 
 Every other kind of source is checked for the fields the report reads, and against the last saved version for
 going backwards: a release page's reference period, the decisions table's length and latest decision, the dates of
 the policy statement, the commodity prices release and the forecast documents, and the forecast rows' labels.
+A glossary must hold every entry config/terms.toml takes from it, and an explainer must carry its own title (the
+one saved before, or one close to the title in the registry), so a renamed heading or a page that is not the
+expected document (a "page not found" page, an index page) keeps the last good copy instead of being saved.
 A kind of source with no check is refused, so nothing is saved unchecked.
 """
 from __future__ import annotations
@@ -24,21 +31,32 @@ PERIOD = {"M": r"\d{4}-(0[1-9]|1[0-2])", "Q": r"\d{4}-Q[1-4]", "A": r"\d{4}"}
 DAY = r"\d{4}-\d{2}-\d{2}"
 NOT_DIMENSIONS = {"TIME_PERIOD", "OBS_VALUE", "UNIT_MEASURE", "UNIT_MULT"}
 
+# The options that make up a source's query, by kind: what was asked for, as opposed to how it is read.
+QUERY = {"abs_data": ("dataflow", "key"), "rba_table": ("series", "series_match"), "abs_table": ("file", "series_id")}
+
+
+def query(kind: str, options: dict) -> dict | None:
+    """The query options of a source of this kind, or None for a kind with no query."""
+    fields = QUERY.get(kind)
+    return None if fields is None else {k: options[k] for k in fields if k in options}
+
 
 class SchemaError(ValueError):
     """The content does not have the shape the report relies on."""
 
 
 def check(kind: str, src_options: dict, new: object, old: object | None, *,
-          dimensions: list[str] | None = None) -> None:
+          dimensions: list[str] | None = None, saved_options: dict | None = None, source: object = None) -> None:
     """Raises SchemaError when new content from a source of this kind is malformed or has drifted from old.
 
     kind is the name of the fetch handler that read the source (its kind, or for RBA pages its source id).
-    dimensions, for ABS Data API sources, are the response's dimension columns in key order."""
+    dimensions, for ABS Data API sources, are the response's dimension columns in key order.
+    saved_options, when known, are the query options old was read with (see QUERY); src_options are the current ones.
+    source is the registry entry, for the checks that need its id or title (glossaries and explainers)."""
     checker = CHECKS.get(kind)
     if checker is None:
         raise SchemaError(f"no shape check for sources of kind {kind!r}")
-    checker(src_options, new, old, dimensions)
+    checker(src_options, new, old, {"dimensions": dimensions, "saved": saved_options, "source": source})
 
 
 def _finite(value: object) -> bool:
@@ -69,16 +87,17 @@ def _requested_codes(key: str, rows: list[dict], dimensions: list[str] | None) -
             raise SchemaError(f"requested codes missing from the response: {', '.join(missing)}")
 
 
-def _abs_series(options: dict, content: object, dimensions: list[str] | None = None
+def _abs_series(content: object, dimensions: list[str] | None = None
                 ) -> dict[tuple, tuple[str, dict[str, object]]]:
-    """{series identity: (unit, {period: value})} from an ABS Data API result."""
+    """{series identity: (unit, {period: value})} from an ABS Data API result. A series is identified by its codes in
+    the dimension columns when they are known, otherwise by every column but the period, value and unit."""
     if not isinstance(content, dict) or not content.get("rows"):
         raise SchemaError("no observations")
     rows = content["rows"]
-    _requested_codes(options.get("key") or "", rows, dimensions)
     out: dict[tuple, tuple[str, dict[str, object]]] = {}
     for r in rows:
-        ident = tuple(sorted((k, v) for k, v in r.items() if k not in NOT_DIMENSIONS))
+        ident = (tuple(sorted((k, r.get(k)) for k in dimensions)) if dimensions else
+                 tuple(sorted((k, v) for k, v in r.items() if k not in NOT_DIMENSIONS)))
         pattern = PERIOD.get(r.get("FREQ", ""))
         if pattern is None or not re.fullmatch(pattern, r.get("TIME_PERIOD", "")):
             raise SchemaError(f"period {r.get('TIME_PERIOD')!r} does not fit frequency {r.get('FREQ')!r}")
@@ -186,19 +205,44 @@ def _not_older(new: object, old: object, what: str) -> None:
         raise SchemaError(f"{what} {new} is older than the {what} {old} saved before")
 
 
-def _check_abs_data(options, new, old, dimensions) -> None:
-    _series_checks(_abs_series(options, new, dimensions), _abs_series(options, old) if old else None)
+def _check_abs_data(options, new, old, ctx) -> None:
+    dimensions = ctx["dimensions"]
+    new_series = _abs_series(new, dimensions)
+    key = options.get("key") or ""
+    _requested_codes(key, new["rows"], dimensions)
+    saved = ctx["saved"]
+    if not old:
+        return
+    if saved is not None and (saved.get("dataflow", options.get("dataflow")) != options.get("dataflow")
+                              or len(str(saved.get("key", key)).split(".")) != len(key.split("."))):
+        return  # another dataflow, or another structure of key: no saved series is the same series as a new one
+    # Saved content is held only to what the current key still asks for, never to codes it was not read with.
+    old_series = _abs_series(old, dimensions)
+    parts = key.split(".") if key else []
+    if dimensions and len(parts) == len(dimensions):
+        wanted = {dim: set(part.split("+")) for dim, part in zip(dimensions, parts) if part}
+        old_series = {i: v for i, v in old_series.items() if all(val in wanted[k] for k, val in i if k in wanted)}
+    _series_checks(new_series, old_series)
 
 
-def _check_rba_table(options, new, old, dimensions) -> None:
-    _series_checks(_rba_series(new), _rba_series(old) if old else None)
+def _check_rba_table(options, new, old, ctx) -> None:
+    old_series = _rba_series(old) if old else None
+    if old_series:
+        # Only series the current query still asks for must still be published.
+        if options.get("series_match"):
+            old_series = {i: v for i, v in old_series.items() if re.fullmatch(options["series_match"], i[0])}
+        elif options.get("series"):
+            old_series = {i: v for i, v in old_series.items() if i[0] in options["series"]}
+    _series_checks(_rba_series(new), old_series)
 
 
-def _check_abs_table(options, new, old, dimensions) -> None:
-    _series_checks(_abs_table_series(new), _abs_table_series(old) if old else None)
+def _check_abs_table(options, new, old, ctx) -> None:
+    # A saved series of another series ID (the registry's series_id was edited) is not the same series.
+    same = isinstance(old, dict) and isinstance(new, dict) and old.get("series_id") == new.get("series_id")
+    _series_checks(_abs_table_series(new), _abs_table_series(old) if same else None)
 
 
-def _check_abs_release(options, new, old, dimensions) -> None:
+def _check_abs_release(options, new, old, ctx) -> None:
     _need(isinstance(new, dict), "the release page gave nothing")
     for field in ("title", "reference_period", "period", "frequency"):
         _need(_text(new.get(field)), f"the release page has no {field}")
@@ -215,7 +259,7 @@ def _check_abs_release(options, new, old, dimensions) -> None:
             raise SchemaError(f"period {new['period']} is before the period {old['period']} saved before")
 
 
-def _check_abs_lf_methodology(options, new, old, dimensions) -> None:
+def _check_abs_lf_methodology(options, new, old, ctx) -> None:
     _need(isinstance(new, dict), "the methodology page gave nothing")
     moves = new.get("movements")
     _need(isinstance(moves, dict) and moves, "no movements in the confidence interval table")
@@ -233,7 +277,7 @@ def _check_abs_lf_methodology(options, new, old, dimensions) -> None:
         _need(not lost, f"movements no longer in the table: {', '.join(lost)}")
 
 
-def _check_rba_cash_rate(options, new, old, dimensions) -> None:
+def _check_rba_cash_rate(options, new, old, ctx) -> None:
     _need(isinstance(new, dict), "the cash rate page gave nothing")
     changes = new.get("changes")
     _need(isinstance(changes, list) and changes, "no rows in the cash rate decisions table")
@@ -256,7 +300,7 @@ def _check_rba_cash_rate(options, new, old, dimensions) -> None:
         _not_older(latest["effective_date"], (old.get("latest") or {}).get("effective_date"), "latest decision")
 
 
-def _check_rba_statement(options, new, old, dimensions) -> None:
+def _check_rba_statement(options, new, old, ctx) -> None:
     _need(isinstance(new, dict), "the statement page gave nothing")
     _need(_day(new.get("date")), f"statement date {new.get('date')!r} is not a day")
     _need(_texts(new.get("paragraphs")), "the statement has no paragraphs")
@@ -265,7 +309,7 @@ def _check_rba_statement(options, new, old, dimensions) -> None:
         _not_older(new["date"], old.get("date"), "statement date")
 
 
-def _check_rba_smp(options, new, old, dimensions) -> None:
+def _check_rba_smp(options, new, old, ctx) -> None:
     _forecast_rows(new, old, "values", "Statement on Monetary Policy", ("cpi",),
                    same=bool(old) and isinstance(new, dict) and old.get("issue") == new.get("issue"))
     _need(isinstance(new.get("issue"), str) and re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", new["issue"]),
@@ -274,7 +318,7 @@ def _check_rba_smp(options, new, old, dimensions) -> None:
         _not_older(new["issue"], old.get("issue"), "issue")
 
 
-def _check_treasury(options, new, old, dimensions) -> None:
+def _check_treasury(options, new, old, ctx) -> None:
     _need(isinstance(new, dict), "the forecast document gave nothing")
     _need(_text(new.get("pdf_url")), "no document address")
     for field in ("release_date", "published"):
@@ -319,7 +363,7 @@ def _forecast_rows(new: object, old: object, field: str, what: str, needed: tupl
         _need(not lost, f"rows no longer read from the {what}: {', '.join(lost)}")
 
 
-def _check_rba_icp_release(options, new, old, dimensions) -> None:
+def _check_rba_icp_release(options, new, old, ctx) -> None:
     _need(isinstance(new, dict), "the commodity prices release gave nothing")
     _need(_day(new.get("date")), f"release date {new.get('date')!r} is not a day")
     _need(_texts(new.get("paragraphs")), "the release has no paragraphs")
@@ -328,24 +372,49 @@ def _check_rba_icp_release(options, new, old, dimensions) -> None:
         _not_older(new["date"], old.get("date"), "release date")
 
 
-def _check_rba_board_schedule(options, new, old, dimensions) -> None:
+def _check_rba_board_schedule(options, new, old, ctx) -> None:
     _need(isinstance(new, list) and new, "no meetings in the Board's schedule")
     for m in new:
         _need(isinstance(m, dict) and all(_day(m.get(k)) for k in ("start_date", "end_date", "decision_date")),
               f"malformed meeting {m!r}")
 
 
-def _check_glossary(options, new, old, dimensions) -> None:
+def _check_glossary(options, new, old, ctx) -> None:
     entries = new.get("entries") if isinstance(new, dict) else None
     _need(isinstance(entries, dict) and entries, "no glossary entries")
     for key, e in entries.items():
         _need(isinstance(e, dict) and _text(e.get("term")) and _text(e.get("definition")),
               f"glossary entry {key!r} has no term or definition")
+    source = ctx["source"]
+    if source is not None:
+        from . import glossary  # the terms the page defines, and the entry each takes from its glossary
+        needed = sorted({t.entry for t in glossary.terms() if t.source == source.id})
+        missing = [e for e in needed if e not in entries]
+        _need(not missing, f"the glossary has no entry {', '.join(repr(e) for e in missing)}, which the page "
+                           "quotes from it")
 
 
-def _check_explainer(options, new, old, dimensions) -> None:
+def _title_words(title: object) -> set[str]:
+    return {w for w in re.findall(r"[a-z]+", str(title or "").lower()) if len(w) >= 4 and not w.startswith("explainer")}
+
+
+def _check_explainer(options, new, old, ctx) -> None:
     _need(isinstance(new, dict) and _text(new.get("title")), "the explainer has no title")
     _need(_texts(new.get("sentences")), "the explainer has no sentences")
+    # The page must be the explainer itself: the title saved before, or, when it has changed or nothing was saved, a
+    # title sharing at least half of the significant words of the title the registry gives it.
+    title = new["title"]
+    saved = old.get("title") if isinstance(old, dict) else None
+    if saved and " ".join(title.split()).lower() == " ".join(str(saved).split()).lower():
+        return
+    source = ctx["source"]
+    expected = _title_words(getattr(source, "title", None) or saved)
+    if not expected:
+        return
+    shared = expected & _title_words(title)
+    _need(2 * len(shared) >= len(expected),
+          f"the page's title {title!r} is not the explainer's" + (f" (saved before as {saved!r})" if saved else "")
+          + (f"; the registry names it {source.title!r}" if source is not None else ""))
 
 
 CHECKS = {

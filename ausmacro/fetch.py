@@ -1,30 +1,45 @@
 """Fetches every source in the registry, parses it, and saves what changed.
 
 For each source the parsed content is written to data/<source_id>.json, beside data/manifest.json, which records
-each address read with the SHA-256 of its raw response, and the time the content last changed.
+each address read with the SHA-256 of its raw response, the time the content last changed, and the query (an ABS
+key, an RBA table's series, a workbook's series ID) the saved content was read with.
 A source whose parsed content is unchanged is left as it is, so the data folder only changes when a publisher
 releases something new. The repository's history is the record of every earlier version.
 
 Before it is saved, the content of each data source is checked against the shape it is expected to have
 (see validate.py). Content that fails the check is not saved: the source keeps its last good data and the run
 is marked failed. With --raw, the raw responses of every source that changed are also kept, under
-<dir>/<date>/<source_id>/, so each saved version can be traced to the bytes it was parsed from.
+<dir>/<date>/<source_id>/, so each saved version can be traced to the bytes it was parsed from; the responses of a
+source that failed are kept under <dir>/<date>/<source_id>/failed/, so a refused format change can be examined.
+
+With --check-page, new content must also let the page build and the test suite pass. When it does not, the sources
+whose new content breaks them are found, by trying the new content in smaller and smaller groups, and held back:
+each keeps its last good data and is recorded as failed, like a source that failed its shape check, so the page says
+so and every other source is still published. A true release that a test does not expect therefore never stops the
+rest of the page updating.
 
 For every source it tries, the manifest also records when it was last tried ("checked_at"), when it was last read
 and checked successfully ("last_ok_at") and why its last try failed ("last_error", null when it succeeded), so the
 page can say which sources could not be confirmed. Each address is read once per run, and reads share one HTTP
 session, which gives up on a host that keeps timing out and stops at the run's deadline (see sources/http.py).
+The manifest is written after every source, together with that source's data file and with interrupt signals held
+off between the two writes, so a run that is stopped part way never leaves new data beside an old manifest.
 """
 from __future__ import annotations
 
 import argparse
+import contextlib
+import copy
 import datetime as dt
 import hashlib
 import io
 import json
 import os
 import re
+import signal
+import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Callable
 from urllib.parse import urljoin
@@ -70,8 +85,9 @@ def _abs_data(src: Source, get: Get, f: Fetched) -> object:
     if not rows:
         raise ValueError(f"no observations from {url}")
     f.dimensions = abs_api.dimensions(rows[0])
-    drop = ("DATAFLOW", "OBS_STATUS", "OBS_COMMENT", "DECIMALS", "BASE_PERIOD")
-    keep = [k for k in rows[0] if k not in drop]
+    # The dimension codes, the period, the value and its unit: attribute columns such as OBS_STATUS or a comment
+    # are not kept, so an attribute the ABS adds to a dataflow changes neither the content nor a series' identity.
+    keep = [k for k in rows[0] if k in f.dimensions or k in validate.NOT_DIMENSIONS]
     rows = sorted(({k: r[k] for k in keep} for r in rows), key=lambda r: [r[k] for k in keep if k != "OBS_VALUE"])
     return {"labels": {k: v for k, v in labels.items() if k in keep}, "rows": rows}
 
@@ -136,9 +152,15 @@ def _rba_statement(src: Source, get: Get, f: Fetched) -> object:
 
 
 def _rba_smp(src: Source, get: Get, f: Fetched) -> object:
-    feed = src.get("feed")
-    issue = forecasts.latest_smp_url(_text(f.get(get, feed)))
-    if not re.search(r"/smp/\d{4}/[a-z]{3}/?$", issue):
+    # The feed names the newest issue; when it cannot be read or parsed, or its newest item is not an issue, the
+    # index page's links are read instead.
+    try:
+        issue = forecasts.latest_smp_url(_text(f.get(get, src.get("feed"))))
+    except http.Skipped:  # the index page is on the same host, and would be skipped too
+        raise
+    except Exception:
+        issue = ""
+    if not re.search(r"/smp/\d{4}/[a-z]{3}/?$", issue or ""):
         issue = _latest_smp_issue(_text(f.get(get, src.url)), src.url)
     url = urljoin(issue.rstrip("/") + "/", "outlook.html")
     smp = forecasts.smp_forecasts(_text(f.get(get, url)))
@@ -311,9 +333,10 @@ def only_check_times_differ(before: dict, after: dict) -> bool:
     return strip(before) == strip(after)
 
 
-def save_raw(raw_root: Path, day: str, source_id: str, raw: list[tuple[str, bytes]]) -> None:
-    """Write each raw response as <raw_root>/<day>/<source_id>/<n>-<file name in the address>."""
-    folder = raw_root / day / source_id
+def save_raw(raw_root: Path, day: str, source_id: str, raw: list[tuple[str, bytes]], failed: bool = False) -> None:
+    """Write each raw response as <raw_root>/<day>/<source_id>/<n>-<file name in the address>, or under failed/ in
+    that folder for a source whose content was refused."""
+    folder = raw_root / day / source_id / ("failed" if failed else "")
     folder.mkdir(parents=True, exist_ok=True)
     for n, (url, data) in enumerate(raw, 1):
         name = re.sub(r"[^A-Za-z0-9._-]", "_", url.split("?")[0].rstrip("/").rsplit("/", 1)[-1])[:80] or "response"
@@ -325,71 +348,264 @@ def handler_name(src: Source) -> str | None:
     return src.id if src.id in HANDLERS else src.kind if src.kind in HANDLERS else None
 
 
+def saved_query(src: Source, entry: dict) -> dict | None:
+    """The query options the saved content of a source was read with: as the manifest records them, or for a
+    manifest written before it recorded them, an ABS Data API key as read from the address the content came from.
+    None when not known."""
+    if isinstance(entry.get("query"), dict):
+        return entry["query"]
+    reads = entry.get("reads") or []
+    if src.kind == "abs_data" and reads:
+        m = re.search(r"/data/ABS,([^/]+)/([^/?]+)", reads[0].get("url", ""))
+        if m:
+            return {"dataflow": m[1], "key": m[2]}
+    return None
+
+
+def check_saved(src: Source, content: object, entry: dict) -> None:
+    """The shape check of a source's saved content, with the query it was read with rather than the current one, which
+    may have been edited since (a run that edits a key and then fails to read the source keeps the old content)."""
+    options = {**src.extra, **(saved_query(src, entry) or {})}
+    validate.check(handler_name(src) or src.kind, options, content, None, source=src)
+
+
+class HeldBack(Exception):
+    """New content that passed its shape check but with which the page could not be built or a test failed."""
+
+
+# A check of the data as saved: None when the page builds and the tests pass, otherwise the reason they do not.
+Gate = Callable[[], "str | None"]
+GATE_SECONDS = 120  # time allowed after the read deadline to find which new content breaks the page or the tests
+
+
+def check_page_and_tests(timeout: float = 240) -> str | None:
+    """Builds the page and runs the test suite on the data as saved, each in its own process, as the update job
+    does before publishing. Returns None when both pass, otherwise a one-line reason."""
+    try:
+        build = subprocess.run([sys.executable, "-c", "from ausmacro import report; report.build()"],
+                               cwd=PROJECT_ROOT, capture_output=True, text=True, timeout=timeout)
+        if build.returncode:
+            lines = [l for l in build.stderr.strip().splitlines() if l.strip()]
+            return "the page could not be built: " + (lines[-1].strip() if lines else f"exit {build.returncode}")
+        tests = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", "-rfE", "-p", "no:cacheprovider"],
+                               cwd=PROJECT_ROOT, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return f"the page build or the tests took longer than {timeout:.0f} s"
+    if tests.returncode:
+        failed = [l for l in tests.stdout.splitlines() if re.match(r"^(SUB)?(FAILED|ERROR)[\[( ]", l)]
+        return "a test failed: " + (failed[0] if failed else f"pytest exit {tests.returncode}")
+    return None
+
+
+@contextlib.contextmanager
+def _uninterrupted():
+    """Holds off SIGINT and SIGTERM (a cancelled or timed-out job step) until the block ends, so a data file and the
+    manifest that describes it are written together."""
+    held = (signal.SIGINT, signal.SIGTERM)
+    try:
+        before = signal.pthread_sigmask(signal.SIG_BLOCK, held)
+    except (AttributeError, ValueError, OSError):  # no signal masks here, or not the main thread
+        yield
+        return
+    try:
+        yield
+    finally:
+        signal.pthread_sigmask(signal.SIG_SETMASK, before)
+
+
+SAVED_FIELDS = ("reads", "retrieved_at", "content_sha256", "query", "last_ok_at", "last_error")
+
+
 def run(only: list[str] | None = None, root: Path = DATA_ROOT, get: Get | None = None,
         now: Callable[[], dt.datetime] = lambda: dt.datetime.now(dt.timezone.utc),
-        raw_root: Path | None = None, deadline_seconds: float | None = None) -> dict:
+        raw_root: Path | None = None, deadline_seconds: float | None = None, gate: Gate | None = None,
+        gate_seconds: float | None = None, clock: Callable[[], float] = time.monotonic) -> dict:
     """Fetch, check, parse and save. Returns {"changed": [...], "unchanged": [...], "failed": {source_id: error}}.
 
-    Without get, reads go through one http.Session that stops reading at deadline_seconds after the start."""
+    Without get, reads go through one http.Session that stops reading at deadline_seconds after the start.
+    With gate, changed content is kept only if gate passes with it (see Gate); gate_seconds after the start, sources
+    not yet checked by it are held back rather than published unchecked."""
+    started = clock()
     root.mkdir(parents=True, exist_ok=True)
     manifest_path = root / "manifest.json"
     manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
     result = {"changed": [], "unchanged": [], "failed": {}}
     get = _once(get or http.Session(deadline_seconds=deadline_seconds).get)
-    for src in registry.load().values():
-        handler = handler_for(src)
-        if handler is None or (only and src.id not in only):
-            continue
-        f = Fetched()
-        path = root / f"{src.id}.json"
-        moment = now()
-        stamp = moment.strftime("%Y-%m-%dT%H:%M:%SZ")
-        entry = manifest.setdefault(src.id, {})
-        entry.update(publisher=src.publisher, title=src.title, checked_at=stamp)
-        entry.setdefault("last_ok_at", entry.get("retrieved_at"))  # content saved then was read successfully
-        try:
-            content = handler(src, get, f)
-            content = json.loads(canonical(content))  # checked in the form it is saved in
-            old = json.loads(path.read_text()) if path.exists() else None
-            validate.check(handler_name(src) or src.kind, src.extra, content, old, dimensions=f.dimensions)
-        except Exception as exc:  # a failed source keeps its last good data; the run reports it
-            entry["last_error"] = result["failed"][src.id] = short_error(exc)
-            continue
-        entry.update(last_ok_at=stamp, last_error=None)
-        text = canonical(content)
-        digest = hashlib.sha256(text.encode()).hexdigest()
-        if path.exists() and entry.get("content_sha256") == digest:
-            result["unchanged"].append(src.id)
-            continue
-        path.write_text(text)
+    changed: list[dict] = []  # what each changed source had before, to put back if it is held back
+
+    def write_manifest() -> None:
+        manifest_path.write_text(json.dumps(dict(sorted(manifest.items())), indent=1, ensure_ascii=False) + "\n")
+
+    def put(rec: dict, new: bool) -> None:
+        """Writes a changed source's new or previous content and manifest fields, together."""
+        text, fields = (rec["text"], rec["after"]) if new else (rec["before_text"], rec["before"])
+        with _uninterrupted():
+            if text is None:
+                rec["path"].unlink(missing_ok=True)
+            else:
+                rec["path"].write_text(text)
+            entry = manifest[rec["id"]]
+            for k in SAVED_FIELDS:
+                if k in fields:
+                    entry[k] = fields[k]
+                else:
+                    entry.pop(k, None)
+            write_manifest()
+
+    try:
+        for src in registry.load().values():
+            handler = handler_for(src)
+            if handler is None or (only and src.id not in only):
+                continue
+            f = Fetched()
+            path = root / f"{src.id}.json"
+            moment = now()
+            stamp = moment.strftime("%Y-%m-%dT%H:%M:%SZ")
+            day = moment.strftime("%Y-%m-%d")
+            entry = manifest.setdefault(src.id, {})
+            entry.update(publisher=src.publisher, title=src.title, checked_at=stamp)
+            entry.setdefault("last_ok_at", entry.get("retrieved_at"))  # content saved then was read successfully
+            kind = handler_name(src) or src.kind
+            try:
+                content = handler(src, get, f)
+                content = json.loads(canonical(content))  # checked in the form it is saved in
+                old = json.loads(path.read_text()) if path.exists() else None
+                validate.check(kind, src.extra, content, old, dimensions=f.dimensions,
+                               saved_options=saved_query(src, entry), source=src)
+            except Exception as exc:  # a failed source keeps its last good data; the run reports it
+                entry["last_error"] = result["failed"][src.id] = short_error(exc)
+                if raw_root is not None and f.raw:
+                    save_raw(raw_root, day, src.id, f.raw, failed=True)
+                with _uninterrupted():
+                    write_manifest()
+                continue
+            text = canonical(content)
+            digest = hashlib.sha256(text.encode()).hexdigest()
+            query = validate.query(kind, src.extra)
+            if path.exists() and entry.get("content_sha256") == digest:
+                entry.update(last_ok_at=stamp, last_error=None)
+                if query is not None:
+                    entry["query"] = query  # the content is the same under the query as it now stands
+                with _uninterrupted():
+                    write_manifest()
+                result["unchanged"].append(src.id)
+                continue
+            rec = {"id": src.id, "path": path, "text": text, "raw": f.raw, "day": day,
+                   "before_text": path.read_text() if path.exists() else None,
+                   "before": {k: copy.deepcopy(entry[k]) for k in SAVED_FIELDS if k in entry}}
+            rec["after"] = {**rec["before"], "reads": f.reads, "retrieved_at": stamp, "content_sha256": digest,
+                            "last_ok_at": stamp, "last_error": None}
+            if query is not None:
+                rec["after"]["query"] = query
+            put(rec, new=True)
+            changed.append(rec)
+            result["changed"].append(src.id)
+        if gate is not None and changed:
+            _hold_back_what_breaks(changed, gate, put, manifest, result, write_manifest,
+                                   lambda: gate_seconds is not None and clock() - started > gate_seconds)
         if raw_root is not None:
-            save_raw(raw_root, moment.strftime("%Y-%m-%d"), src.id, f.raw)
-        entry.update(reads=f.reads, retrieved_at=stamp, content_sha256=digest)
-        result["changed"].append(src.id)
-    manifest_path.write_text(json.dumps(dict(sorted(manifest.items())), indent=1, ensure_ascii=False) + "\n")
+            for rec in changed:
+                save_raw(raw_root, rec["day"], rec["id"], rec["raw"], failed=rec["id"] in result["failed"])
+    finally:
+        with _uninterrupted():
+            write_manifest()
     return result
+
+
+def _hold_back_what_breaks(changed: list[dict], gate: Gate, put, manifest: dict, result: dict, write_manifest,
+                           out_of_time: Callable[[], bool]) -> None:
+    """Keeps each changed source's new content only if the gate passes with it. The new content of every changed
+    source is tried together first; if the gate fails, it is all taken out, and when the gate then passes, it is put
+    back a group at a time in the order read: a group the gate passes with is kept, one it fails with is split in
+    two and each half tried again, down to the single sources that are held back. What is kept therefore always
+    passed the gate together. When the gate fails even without any new content, the fault is not in the new data,
+    so all of it is kept and the failure is left for the update job's own test step to report."""
+    first = gate()
+    if first is None:
+        return
+    for rec in reversed(changed):
+        put(rec, new=False)
+    base = gate()
+    if base is not None:
+        for rec in changed:
+            put(rec, new=True)
+        result["gate"] = base
+        return
+
+    def hold_back(rec: dict, reason: str) -> None:
+        error = short_error(HeldBack(f"new content was not published because with it {reason}"))
+        manifest[rec["id"]]["last_error"] = result["failed"][rec["id"]] = error
+        result["changed"].remove(rec["id"])
+        with _uninterrupted():
+            write_manifest()
+
+    def split(group: list[dict], reason: str) -> None:
+        """A group the gate fails with: a single source is held back, a larger group is tried again in halves."""
+        if len(group) == 1:
+            hold_back(group[0], reason)
+            return
+        half = len(group) // 2
+        admit(group[:half])
+        admit(group[half:])
+
+    def admit(group: list[dict]) -> None:
+        if out_of_time():
+            for rec in group:
+                hold_back(rec, "the run had no time left to check that the page builds and the tests pass")
+            return
+        for rec in group:
+            put(rec, new=True)
+        reason = gate()
+        if reason is not None:
+            for rec in reversed(group):
+                put(rec, new=False)
+            split(group, reason)
+
+    split(changed, first)
+
+
+def same_page(old_page: str, new_page: str) -> bool:
+    """True when two builds of the page differ at most in the footer, which gives the minute it was built."""
+    def strip(page: str) -> str:
+        return re.sub(r"<footer\b.*?</footer>", "", page, flags=re.S)
+    return strip(old_page) == strip(new_page)
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Fetch every registry source and save what changed.")
     ap.add_argument("sources", nargs="*", help="source ids to fetch (default: all)")
     ap.add_argument("--strict", action="store_true", help="exit 1 if any source fails")
-    ap.add_argument("--raw", type=Path, help="also keep the raw responses of every source that changed in this folder")
+    ap.add_argument("--raw", type=Path, help="also keep the raw responses of every source that changed, and of every "
+                                             "source that failed, in this folder")
     ap.add_argument("--deadline-minutes", type=float,
                     help="stop reading once this many minutes have passed; sources not read by then keep their data")
+    ap.add_argument("--check-page", action="store_true",
+                    help="keep new content only if the page builds and the tests pass with it; hold back the sources "
+                         "whose new content breaks them")
     ap.add_argument("--only-check-times-changed", type=Path, metavar="OLD_MANIFEST",
                     help="fetch nothing; exit 0 if data/manifest.json differs from OLD_MANIFEST only in check times, "
                          "1 otherwise")
+    ap.add_argument("--same-page-as", type=Path, metavar="OLD_PAGE",
+                    help="fetch nothing; exit 0 if the page built now differs from OLD_PAGE at most in its footer (the "
+                         "minute it was built), 1 otherwise, as when the date in Sydney changes its text")
     args = ap.parse_args(argv)
+    if args.same_page_as:
+        from . import report
+        old = args.same_page_as.read_text(encoding="utf-8") if args.same_page_as.exists() else ""
+        return 0 if same_page(old, report.build()) else 1
     if args.only_check_times_changed:
         before = json.loads(args.only_check_times_changed.read_text() or "{}")
         path = DATA_ROOT / "manifest.json"
         after = json.loads(path.read_text()) if path.exists() else {}
         return 0 if only_check_times_differ(before, after) else 1
     deadline = args.deadline_minutes * 60 if args.deadline_minutes else None
-    result = run(args.sources or None, raw_root=args.raw, deadline_seconds=deadline)
+    result = run(args.sources or None, raw_root=args.raw, deadline_seconds=deadline,
+                 gate=check_page_and_tests if args.check_page else None,
+                 gate_seconds=None if deadline is None else deadline + GATE_SECONDS)
     print(f"changed: {', '.join(result['changed']) or 'none'}")
     print(f"unchanged: {len(result['unchanged'])}")
+    if result.get("gate"):
+        print(f"the page or the tests fail even without this run's new content: {result['gate']}", file=sys.stderr)
     for sid, err in result["failed"].items():
         print(f"failed: {sid}: {err}", file=sys.stderr)
         if os.environ.get("GITHUB_ACTIONS"):  # shown on the workflow run's summary page
