@@ -740,7 +740,7 @@ def outlook(d: Data) -> Panel:
         issue = story.period(smp["issue"])
         # The RBA shades outcomes; a CPI figure is a forecast when its own cell is not shaded, or, without the
         # shaded cells, when its column is not an outcome column.
-        shaded = smp.get("shaded")
+        shaded = smp.get("actual_cells", smp.get("shaded"))
         outcome = ({(k, p) for k, p in shaded} if shaded is not None else
                    {("cpi", p) for p in smp.get("actual_periods") or []})
         cpi = [(p, v) for k, p, v in smp["values"] if k == "cpi" and (k, p) not in outcome]
@@ -937,7 +937,12 @@ def read_notes(d: Data, ids: list[str], today: dt.date) -> list[str]:
             tried = sydney_day(status["checked_at"])
             ok = sydney_day(status["last_ok_at"] or d.retrieved(sid))
             when = f", on {story.day(tried)}" if tried else ""
-            if d.registry[sid].kind == "treasury_index":
+            if str(status["last_error"]).startswith("HeldBack"):
+                # Read, but held back because the page or its tests failed with it.
+                out.append(story.sentence(f"new content from {name}{when} was read but not published, because the "
+                                          "page could not be built and checked with it, so the page uses "
+                                          + (f"the copy read on {story.day(ok)}" if ok else "the last copy saved")))
+            elif d.registry[sid].kind == "treasury_index":
                 # The page shows the newer of the Treasury documents, which may be the other one.
                 out.append(story.sentence(f"the latest attempt to read {name}{when}, failed, so a newer document "
                                           "there may not be shown, and Treasury's forecasts here come from the newer "

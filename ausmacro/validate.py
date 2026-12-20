@@ -328,6 +328,8 @@ def _check_treasury(options, new, old, ctx) -> None:
         (new.get("release_date") or new.get("published"))
     _forecast_rows(new, old, "economic", "economic forecasts", ("cpi", "unemployment_rate"), same=same)
     _need(isinstance(new.get("aggregates"), list) and new["aggregates"], "no budget aggregates")
+    # The newest document is chosen by its release date, but its outcome columns decide which years are forecasts.
+    _need(isinstance(new.get("outcome_years"), list) and new["outcome_years"], "no outcome years read")
     for row in new["aggregates"]:
         _need(isinstance(row, list) and len(row) == 3 and _text(row[0]) and _finite(row[2]),
               f"malformed budget aggregates row {row!r}")
