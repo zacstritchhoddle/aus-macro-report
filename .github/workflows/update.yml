@@ -96,11 +96,16 @@ jobs:
             echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # A failing test is named in the run's annotations, so it can be seen without opening the log.
       - name: Test
         if: steps.changes.outputs.publish == 'true'
         run: |
+          set -o pipefail
+          if ! python -m pytest -q -rfE | tee "$RUNNER_TEMP/pytest.txt"; then
+            grep -E '^(FAILED|ERROR) ' "$RUNNER_TEMP/pytest.txt" | head -20 | sed 's/^/::error title=Test failed::/'
+            exit 1
+          fi
           python -m unittest discover -s tests -p "test_*.py"
-          python -m pytest -q
 
       - name: Build the page
         if: steps.changes.outputs.publish == 'true'
@@ -161,4 +166,5 @@ jobs:
         if: steps.fetch.outcome == 'failure'
         run: |
           echo "One or more sources could not be read. Their last good data was kept, and the manifest says why."
+          python -c "import json; m = json.load(open('data/manifest.json')); [print(f'::error title=Source not read::{k}: {v[\"last_error\"]}') for k, v in sorted(m.items()) if v.get('last_error')]"
           exit 1
