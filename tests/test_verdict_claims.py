@@ -206,6 +206,29 @@ class ReleasePeriodTests(unittest.TestCase):
         self.assertIn("Since then, the unemployment rate", v.text)
 
 
+    def test_data_behind_their_release_page_do_not_judge_a_later_statement(self):
+        # The Data API read failed, so the data stop at October while the page is on November.
+        d = self.data({"2026-09": 4.7, "2026-10": 4.9}, "2026-11", "2026-12-17")
+        for date in ("2026-12-19", None):
+            with self.subTest(date=date):
+                self.assertEqual(verdict.as_at(d["unemployment_rate"], d, date)[1], "unknown")
+                v = check("The unemployment rate has fallen.", d, "labour", date=date, publisher="RBA")
+                self.assertEqual(v.kind, "context")
+
+
+class RangeTests(unittest.TestCase):
+    def test_a_year_before_to_is_not_the_start_of_a_range(self):
+        self.assertEqual(verdict.figures("Trimmed mean inflation fell over 2026 to 3.0 per cent."), [(3.0, 1)])
+        self.assertEqual(verdict.figures("Consumption growth is forecast to slow from 2.4 per cent in 2025–26 to "
+                                         "1¼ per cent in 2026–27."), [(2.4, 1), (1.25, 2)])
+
+    def test_a_move_to_a_level_is_not_a_range(self):
+        self.assertEqual(verdict.figures("The unemployment rate rose 0.1 to 4.9 per cent."), [(4.9, 1)])
+
+    def test_a_range_is_still_not_a_stated_figure(self):
+        self.assertEqual(verdict.figures("Inflation is expected to be 2 to 3 per cent."), [])
+
+
 class BalanceTests(unittest.TestCase):
     def data(self, values):
         return make([Series("current_account", "Current account", values, "$m", "quarterly", "test", "abs", 0)])

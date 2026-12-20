@@ -95,12 +95,14 @@ BAND_WORD = {"within": "within", "inside": "within", "above": "above", "below": 
 BALANCE_KIND = re.compile(r"\b(deficit|surplus)\b", re.I)
 _NUM = r"\d+(?:\.\d+)?\s*[¼½¾]?"
 _UNIT = r"\s*(?:%|per\s*cent)"
+# A year ("over 2025 to 2.6 per cent") is never the first number of a range.
+_NOT_YEAR = r"(?!(?:19|20)\d{2}\b)"
 # A range such as '2–3 per cent' or 'between 2 and 3 per cent', and a figure that names a target ('the 2.5 per cent
 # target'), are not statements of where an indicator is. 'from 4.3 to 4.9 per cent' and 'by 0.1 to 4.9 per cent'
 # are a change, not a range.
 RANGE = re.compile(rf"(?:\bbetween\s+{_NUM}(?:{_UNIT})?\s+and\s+{_NUM}{_UNIT}"
                    rf"|(?<![\d.]){_NUM}(?:{_UNIT})?\s*(?:–|—|-)\s*{_NUM}{_UNIT}"
-                   rf"|(?<!from )(?<!by )(?<![\d.]){_NUM}(?:{_UNIT})?\s+to\s+{_NUM}{_UNIT}"
+                   rf"|(?<!from )(?<!by )(?<![\d.–—\-]){_NOT_YEAR}{_NUM}(?:{_UNIT})?\s+to\s+{_NUM}{_UNIT}"
                    rf"|(?<![\d.]){_NUM}{_UNIT}(?=\s+(?:inflation\s+)?target\b))", re.I)
 FIGURE = re.compile(r"(-?\d+(?:\.\d+)?)\s*([¼½¾])?\s*(?:%|per cent)")
 FRACTION = {"¼": 0.25, "½": 0.5, "¾": 0.75}
@@ -144,7 +146,16 @@ def predicate(text: str, start: int) -> str:
 def without_ranges(text: str) -> str:
     """The text with ranges of figures, such as the '2–3 per cent' of a target band, and figures that name a target
     taken out."""
-    return re.sub(r"\s{2,}", " ", RANGE.sub(" ", text))
+    def cut(m: re.Match) -> str:
+        # "rose 0.1 to 4.9 per cent" is a move and a level, not a range.
+        before = text[: m.start()].split()
+        return m.group(0) if before and before[-1].lower() in MOVE_WORDS else " "
+    return re.sub(r"\s{2,}", " ", RANGE.sub(cut, text))
+
+
+# Words after which "X to Y per cent" is a move of X to a level of Y.
+MOVE_WORDS = {"rose", "fell", "increased", "decreased", "grew", "declined", "eased", "edged", "up", "down", "climbed",
+              "dropped", "lifted", "lowered", "raised", "cut", "from", "by"}
 
 
 def figures(text: str) -> list[tuple[float, int]]:
@@ -230,8 +241,15 @@ def as_at(s: Series, d: Data, date: str | None) -> tuple[Series, str]:
     is for the series' latest period. When the page and the series are on different periods (one of them has not yet
     been updated) or the page gives no date, which values were out cannot be confirmed."""
     r = release_of(s, d)
-    if not date or r is None:
+    if r is None:
         return s, "latest"
+    if not date:
+        # An undated document is judged on the latest data, unless the data are behind their own release page.
+        try:
+            behind = freq(r.period) == freq(s.latest) and period_end(s.latest) < period_end(r.period)
+        except ValueError:
+            behind = False
+        return s, ("unknown" if behind else "latest")
     if not r.release_date:
         return s, "unknown"
     try:
@@ -240,7 +258,9 @@ def as_at(s: Series, d: Data, date: str | None) -> tuple[Series, str]:
         return s, "unknown"
     if r.release_date <= date:
         # The page's period was out by the date, and every earlier period with it.
-        return (s, "latest") if data_end <= page_end else (s, "unknown")
+        # Data behind the page (their read failed or is yet to update) may lack what the document spoke of.
+        same = freq(r.period) == freq(s.latest)
+        return (s, "latest") if (data_end == page_end if same else data_end <= page_end) else (s, "unknown")
     if data_end != page_end or not s.previous:
         return s, "unknown"
     lag = dt.date.fromisoformat(r.release_date) - data_end

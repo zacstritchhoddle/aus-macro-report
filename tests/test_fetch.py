@@ -232,8 +232,9 @@ def smp():
 
 def treasury(date="2026-12-11"):
     return {"pdf_url": "https://budget.gov.au/x.pdf", "release_date": date, "published": None,
-            "outcome_years": ["2025-26"], "labels": {"cpi": "Consumer price index", "wpi": "Wage price index"},
-            "economic": [["cpi", "2026-27", 3.5], ["wpi", "2026-27", 3.25]],
+            "outcome_years": ["2025-26"],
+            "labels": {"cpi": "Consumer price index", "wpi": "Wage price index", "unemployment_rate": "Unemployment rate"},
+            "economic": [["cpi", "2026-27", 3.5], ["wpi", "2026-27", 3.25], ["unemployment_rate", "2026-27", 4.5]],
             "aggregates": [["net_debt_bn", "2026-27", 600.0]], "sentences": ["A sentence."]}
 
 
@@ -302,6 +303,13 @@ class ShapeCheckTests(unittest.TestCase):
                  "values": [v for v in old["values"] if v[0] != lost]}
         with self.assertRaisesRegex(validate.SchemaError, f"rows no longer read.*{lost}"):
             validate.check("rba_smp", {}, fewer, old)
+        # The next issue may drop a row (the page reads only CPI), and the issue after it is then read too.
+        validate.check("rba_smp", {}, {**fewer, "issue": "2027-02"}, old)
+        validate.check("rba_smp", {}, {**old, "issue": "2027-05"}, {**fewer, "issue": "2027-02"})
+        no_cpi = {**old, "issue": "2027-02", "labels": {k: v for k, v in old["labels"].items() if k != "cpi"},
+                  "values": [v for v in old["values"] if v[0] != "cpi"]}
+        with self.assertRaisesRegex(validate.SchemaError, "no cpi row"):
+            validate.check("rba_smp", {}, no_cpi, old)
         with self.assertRaisesRegex(validate.SchemaError, "no values"):
             validate.check("rba_smp", {}, {**old, "values": []}, None)
 
@@ -311,8 +319,17 @@ class ShapeCheckTests(unittest.TestCase):
         with self.assertRaisesRegex(validate.SchemaError, "document date 2026-05-12 is older"):
             validate.check("treasury_index", {"sentences": True}, treasury("2026-05-12"), old)
         with self.assertRaisesRegex(validate.SchemaError, "rows no longer read.*wpi"):
-            validate.check("treasury_index", {}, {**old, "labels": {"cpi": "Consumer price index"},
-                                                  "economic": [["cpi", "2026-27", 3.5]]}, old)
+            validate.check("treasury_index", {}, {**old, "labels": {k: v for k, v in old["labels"].items() if k != "wpi"},
+                                                  "economic": [r for r in old["economic"] if r[0] != "wpi"]}, old)
+        # A newer document may drop a row the page does not read, but never one it does.
+        newer = treasury("2027-05-11")
+        validate.check("treasury_index", {}, {**newer, "labels": {k: v for k, v in newer["labels"].items() if k != "wpi"},
+                                              "economic": [r for r in newer["economic"] if r[0] != "wpi"],
+                                              "aggregates": [["net_debt_pct_gdp", "2027-28", 20.0]]}, old)
+        with self.assertRaisesRegex(validate.SchemaError, "no cpi row"):
+            validate.check("treasury_index", {}, {**newer, "labels": {"wpi": "Wage price index",
+                                                                      "unemployment_rate": "Unemployment rate"},
+                                                  "economic": [r for r in newer["economic"] if r[0] != "cpi"]}, old)
         with self.assertRaisesRegex(validate.SchemaError, "no sentences"):
             validate.check("treasury_index", {"sentences": True}, {**old, "sentences": []}, None)
         fewer = {**old, "aggregates": [["net_debt_pct_gdp", "2026-27", 20.0]]}
@@ -325,6 +342,13 @@ class ShapeCheckTests(unittest.TestCase):
                              "unemployment_rate": {"change": -0.1, "lower": -0.3, "upper": 0.1}}}
         validate.check("abs_lf_methodology", {}, old, old)
         validate.check("abs_lf_methodology", {}, {**old, "to_period": "December 2026"}, old)
+        # A new edition may drop a movement the page does not read, but never the employment movement.
+        validate.check("abs_lf_methodology", {}, {**old, "to_period": "December 2026",
+                                                  "movements": {"employment": old["movements"]["employment"]}}, old)
+        with self.assertRaisesRegex(validate.SchemaError, "employment movement"):
+            validate.check("abs_lf_methodology", {}, {**old, "to_period": "December 2026",
+                                                      "movements": {"unemployment_rate": old["movements"]
+                                                                    ["unemployment_rate"]}}, old)
         with self.assertRaisesRegex(validate.SchemaError, "movements no longer in the table: unemployment_rate"):
             validate.check("abs_lf_methodology", {}, {**old, "movements": {"employment": old["movements"]
                                                                            ["employment"]}}, old)
