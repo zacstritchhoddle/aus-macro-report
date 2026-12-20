@@ -589,7 +589,10 @@ def treasury_forecasts(text: str, document: str | None = None) -> TreasuryForeca
     from the running headers."""
     pages = _pages(text)
     lines = [line for page in pages for line in page + [PAGE_BREAK]]
-    document = document or _document_kind(lines)
+    named = _document_kind(lines)
+    if document and named and named != document:
+        raise ValueError(f"expected the {document} document, but its running headers name the {named}")
+    document = document or named
 
     economic: dict[tuple[str, str], float] = {}
     outcome_years: tuple[str, ...] = ()

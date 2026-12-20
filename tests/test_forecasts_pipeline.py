@@ -131,6 +131,45 @@ class FetchTreasuryTests(unittest.TestCase):
         self.assertEqual(content["sentences"],
                          forecasts.treasury_sentences(fixture("myefo_2026-27_part1_excerpt.txt")))
         self.assertIn(["cpi", "2026-27", 3.5], content["economic"])
+        # The table notes, rows as printed and the document's name are stored for the page.
+        self.assertEqual(content["document"], "myefo")
+        self.assertTrue(any("through-the-year growth to the June quarter" in n for n in content["notes"]["economic"]))
+        self.assertIn(["cpi", "2026-27", "3 1/2"], content["as_printed"])
+
+    def test_a_document_that_names_itself_otherwise_is_refused(self):
+        text = fixture("myefo_2026-27_part1_excerpt.txt")
+        with self.assertRaises(ValueError):
+            forecasts.treasury_forecasts(text, "budget")
+
+    def test_an_undated_document_is_refused(self):
+        index_url = "https://budget.gov.au/content/myefo/index.htm"
+        undated = re.sub(r"released on[^<]*", "", fixture("treasury_myefo_2026-27_index_excerpt.html"), flags=re.I)
+        self.assertIsNone(forecasts.treasury_release_date(undated))
+        responses = {index_url: undated.encode("utf-8"),
+                     "https://budget.gov.au/content/myefo/download/01_Part_1.pdf":
+                         pdf_from_pages(fixture_pages("myefo_2026-27_part1_excerpt.txt"))}
+        src = Source(id="treasury_myefo", publisher="Treasury", title="MYEFO", kind="treasury_index", url=index_url,
+                     extra={"document": "part_1", "sentences": False})
+        with self.assertRaises(ValueError):
+            fetch._treasury(src, lambda url, accept="*/*": responses[url], fetch.Fetched())
+
+
+class FetchSmpTests(unittest.TestCase):
+    def test_rows_are_stored_in_the_order_the_table_prints_them(self):
+        feed = fixture("rba_smp_rss.xml")
+        issue = forecasts.latest_smp_url(feed)
+        outlook = issue.rstrip("/") + "/outlook.html"
+        html = fixture("rba_smp_2026-11_outlook_excerpt.html")
+        responses = {"https://www.rba.gov.au/rss/rss-cb-smp.xml": feed.encode("utf-8"), outlook: html.encode("utf-8")}
+        src = Source(id="rba_smp", publisher="RBA", title="SMP", kind="rba_page",
+                     url="https://www.rba.gov.au/publications/smp/",
+                     extra={"feed": "https://www.rba.gov.au/rss/rss-cb-smp.xml"})
+        content = fetch._rba_smp(src, lambda url, accept="*/*": responses[url], fetch.Fetched())
+        printed = list(forecasts.smp_forecasts(html).rows)
+        self.assertEqual(list(dict.fromkeys(k for k, _, _ in content["values"])), printed)
+        self.assertNotEqual(printed, sorted(printed))  # the published order is not alphabetical
+        self.assertTrue(content["notes"])
+        self.assertEqual(content["subtitle"], content["notes"][0])
 
 
 class StoredSentenceTests(unittest.TestCase):

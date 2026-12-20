@@ -107,5 +107,31 @@ class CommodityCompareTests(unittest.TestCase):
         self.assertTrue(rows["icp_m_AI_SDR"]["b"].endswith("November 2026 and December 2026 as stated in the RBA's release"))
 
 
+
+class ReleaseVerdictTests(unittest.TestCase):
+    """The release's own sentences are tested against the changes calculated from the published levels, not against
+    the release's figures that the page puts in their place; the verdict shows the figure the page shows."""
+
+    def verdict(self, sentence: str):
+        from ausmacro import quotes, verdict
+        d = commodity_data()
+        q = quotes.Quote(text=sentence, publisher="RBA", document="Index of Commodity Prices", date="2026-12-18",
+                         url="")
+        return verdict.check(q, d, "commodities")
+
+    def test_a_direction_the_levels_contradict_is_not_matched(self):
+        # The levels give -1.249% for December in SDR terms: a fall, not a rise.
+        v = self.verdict("Preliminary estimates for December indicate that the index increased by 1.3 per cent in "
+                         "SDR terms.")
+        self.assertIsNotNone(v)
+        self.assertEqual(v.kind, "inconsistent")
+
+    def test_the_release_figure_is_shown_and_the_calculated_change_is_noted(self):
+        v = self.verdict("Preliminary estimates for December indicate that the index decreased by 1.3 per cent in "
+                         "SDR terms.")
+        self.assertEqual(v.kind, "consistent")
+        self.assertIn("fell 1.3%", v.text)
+        self.assertIn("is 1.2%, 0.1 percentage points from the release's figure", v.text)
+
 if __name__ == "__main__":
     unittest.main()
