@@ -44,6 +44,17 @@ NAMES: dict[str, str] = {
 # Indicators read without a direction: whether a move is good or bad depends on its cause.
 UNDIRECTED = {"goods_balance", "current_account"}
 
+# Indicators whose series is a rate of growth of a level (output, wages). The report passes the direction the rate
+# moved, so a sentence must speak of the rate (faster or slower growth), not of the level: GDP growth slowing from
+# 0.5% to 0.3% is still a rise in output, not 'a fall in economic activity'.
+RATE_NAMES: dict[str, str] = {
+    "gdp_q": r"economic growth|(?:GDP|output) growth|growth in (?:GDP|output|economic activity)",
+    "gdp_y": r"economic growth|(?:GDP|output) growth|growth in (?:GDP|output|economic activity)",
+    "gdppc_y": r"(?:GDP per (?:person|capita)) growth|growth in GDP per (?:person|capita)",
+    "wpi": r"wages? growth|growth in wages",
+    "real_wpi": r"real wages? growth|growth in real wages",
+}
+
 RISE = r"higher|rising|stronger|faster|an increase in|a rise in|increases in|rises in"
 FALL = r"lower|falling|weaker|slower|a reduction in|a decrease in|a fall in|a decline in|reductions in|falls in"
 RISES = r"rises?|rose|increases?|increased|grows?|grew|appreciates?|appreciated"
@@ -81,7 +92,9 @@ def _moves(sentence: str, name: str, direction: int) -> bool:
     before, after, other = (RISE, RISES, FALL) if direction > 0 else (FALL, FALLS, RISE)
     if re.search(rf"\b(?:{other})\b", sentence, re.I):
         return False
-    word = r"(?:(?!(?:when|if|as|and|or|than|that|is|are|was|were|for|of)\b)[\w-]+\s+)?"
+    # Only "Australia's" may stand between the move and the name: any other word ('cyclical unemployment', 'youth
+    # unemployment') makes it another measure than the indicator.
+    word = r"(?:australia(?:'|\u2019)s\s+)?"
     if re.search(rf"\b(?:{before})\s+(?:the\s+)?{word}(?:{name})\b", sentence, re.I):
         return True
     m = re.search(rf"\b(?:{name})\s+{word}(?:{after})\b", sentence, re.I)
@@ -100,6 +113,8 @@ def explain(d: Data, key: str, direction: int) -> Explanation | None:
     name = NAMES.get(key)
     if name is None:
         return None
+    if direction and key in RATE_NAMES:
+        name = RATE_NAMES[key]
     for sid, src in d.registry.items():
         page = d.raw.get(sid)
         if src.kind != "explainer" or key not in (src.get("explains") or []) or not isinstance(page, dict):
