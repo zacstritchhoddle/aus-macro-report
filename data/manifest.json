@@ -16,8 +16,8 @@
   ],
   "retrieved_at": "2026-12-18T05:32:19Z",
   "content_sha256": "dc480f257e93404be94ee7d82ee4a17663caa02e224c3f404db4fd8aa6970f18",
-  "checked_at": "2026-12-20T22:24:12Z",
-  "last_ok_at": "2026-12-20T22:24:12Z",
+  "checked_at": "2026-12-20T22:50:59Z",
+  "last_ok_at": "2026-12-20T22:50:59Z",
   "last_error": null
  },
  "abs_bop_release": {
@@ -32,8 +32,8 @@
   ],
   "retrieved_at": "2026-12-18T05:31:54Z",
   "content_sha256": "f5aa5178e9b78ef88784324f9dfae52c940ea44127e3c11595d675fdccd68429",
-  "checked_at": "2026-12-20T22:23:45Z",
-  "last_ok_at": "2026-12-20T22:23:45Z",
+  "checked_at": "2026-12-20T22:50:28Z",
+  "last_ok_at": "2026-12-20T22:50:28Z",
   "last_error": null
  },
  "abs_bop_table4": {
@@ -53,9 +53,13 @@
   ],
   "retrieved_at": "2026-12-18T05:31:54Z",
   "content_sha256": "a74e6b27807e5356ab59bab55d210cde8a822921f06b03d324969e1af93ef1fa",
-  "checked_at": "2026-12-20T22:23:45Z",
-  "last_ok_at": "2026-12-20T22:23:45Z",
-  "last_error": null
+  "checked_at": "2026-12-20T22:50:29Z",
+  "last_ok_at": "2026-12-20T22:50:29Z",
+  "last_error": null,
+  "query": {
+   "file": "530204.xlsx",
+   "series_id": "A3535187L"
+  }
  },
  "abs_business_investment": {
   "publisher": "ABS",
@@ -69,9 +73,13 @@
   ],
   "retrieved_at": "2026-12-18T05:31:51Z",
   "content_sha256": "adff5c9a33fc8dd9abd742c5b8072e9ebb69779e13061c2cc88b5ecabc023d7b",
-  "checked_at": "2026-12-20T22:23:39Z",
-  "last_ok_at": "2026-12-20T22:23:39Z",
-  "last_error": null
+  "checked_at": "2026-12-20T22:50:24Z",
+  "last_ok_at": "2026-12-20T22:50:24Z",
+  "last_error": null,
+  "query": {
+   "dataflow": "ANA_EXP",
+   "key": "VCH.GFC_PBI.PSS.20.AUS.Q"
+  }
  },
  "abs_commodity_exports": {
   "publisher": "ABS",
@@ -85,9 +93,13 @@
   ],
   "retrieved_at": "2026-12-18T05:48:36Z",
   "content_sha256": "aff64c166ba0e5e5d37fb2335558eacc421c6b6e711e3707694f6f952179f08c",
-  "checked_at": "2026-12-20T22:23:42Z",
-  "last_ok_at": "2026-12-20T22:23:42Z",
-  "last_error": null
+  "checked_at": "2026-12-20T22:50:25Z",
+  "last_ok_at": "2026-12-20T22:50:25Z",
+  "last_error": null,
+  "query": {
+   "dataflow": "ITGS",
+   "key": "M1.1000+1100+1400+1450+1500+1550+1900.20.AUS.M"
+  }
  },
  "abs_cpi_analytical": {
   "publisher": "ABS",
@@ -106,8 +118,8 @@
   ],
   "retrieved_at": "2026-12-18T05:32:17Z",
   "content_sha256": "6ba06804c039aac2d298beee3f2620db5595d186994d0c575d3a9bb7f99bb2e4",
-  "checked_at": "2026-12-20T22:24:11Z",
-  "last_ok_at": "2026-12-20T22:24:11Z",
+  "checked_at": "2026-12-20T22:50:58Z",
+  "last_ok_at": "2026-12-20T22:50:58Z",
   "last_error": null
  },
  "abs_cpi_glossary": {
@@ -127,8 +139,8 @@
   ],
   "retrieved_at": "2026-12-18T05:32:16Z",
   "content_sha256": "85837e1037384a28c4466a36fe34effc8e8ba5427ed3c402996dff56495959af",
-  "checked_at": "2026-12-20T22:24:10Z",
-  "last_ok_at": "2026-12-20T22:24:10Z",
+  "checked_at": "2026-12-20T22:50:57Z",
+  "last_ok_at": "2026-12-20T22:50:57Z",
   "last_error": null
  },
  "abs_cpi_monthly": {
@@ -143,9 +155,13 @@
   ],
   "retrieved_at": "2026-12-18T05:31:49Z",
   "content_sha256": "113bddaa008e41ec529f3f5477653e366b823ff399569f3dde95979fa030cbd3",
-  "checked_at": "2026-12-20T22:23:33Z",
-  "last_ok_at": "2026-12-20T22:23:33Z",
-  "last_error": null
+  "checked_at": "2026-12-20T22:50:18Z",
+  "last_ok_at": "2026-12-20T22:50:18Z",
+  "last_error": null,
+  "query": {
+   "dataflow": "CPI",
+   "key": "3.10001+104101+104104+104122+40081+40055.10.50+1+2+3+4+5+6+7+8.M"
+  }
  },
  "abs_cpi_monthly_sa": {
   "publisher": "ABS",
@@ -159,9 +175,13 @@
   ],
   "retrieved_at": "2026-12-18T05:31:50Z",
   "content_sha256": "19ad8aad096734983f2841710a9ca24dedbe7d4c43ab4fe0cb6dc276864bd4c4",
-  "checked_at": "2026-12-20T22:23:34Z",
-  "last_ok_at": "2026-12-20T22:23:34Z",
-  "last_error": null
+  "checked_at": "2026-12-20T22:50:19Z",
+  "last_ok_at": "2026-12-20T22:50:19Z",
+  "last_error": null,
+  "query": {
+   "dataflow": "CPI",
+   "key": "3.999902+999903.20.50.M"
+  }
  },
  "abs_cpi_quarterly": {
   "publisher": "ABS",
@@ -175,9 +195,13 @@
   ],
   "retrieved_at": "2026-12-18T05:31:50Z",
   "content_sha256": "3fc1455e9262b649cd8b78a834df16dd722e40f14a135e32cecffe9fbf2b417b",
-  "checked_at": "2026-12-20T22:23:35Z",
-  "last_ok_at": "2026-12-20T22:23:35Z",
-  "last_error": null
+  "checked_at": "2026-12-20T22:50:20Z",
+  "last_ok_at": "2026-12-20T22:50:20Z",
+  "last_error": null,
+  "query": {
+   "dataflow": "CPI_Q",
+   "key": "3.999901+999902+999903.20.50.Q"
+  }
  },
  "abs_cpi_release": {
   "publisher": "ABS",
@@ -191,8 +215,8 @@
   ],
   "retrieved_at": "2026-12-18T05:31:52Z",
   "content_sha256": "03fe269b9bfa02ecfefa8bfe011fc74fdf18f17bf4930deef1d7bbee918385ee",
-  "checked_at": "2026-12-20T22:23:43Z",
-  "last_ok_at": "2026-12-20T22:23:43Z",
+  "checked_at": "2026-12-20T22:50:26Z",
+  "last_ok_at": "2026-12-20T22:50:26Z",
   "last_error": null
  },
  "abs_current_account": {
@@ -207,9 +231,13 @@
   ],
   "retrieved_at": "2026-12-18T05:31:52Z",
   "content_sha256": "6ac6035ddfd98f8d5e1bc9aac25afd631862578751e786ee02f1070b029992ff",
-  "checked_at": "2026-12-20T22:23:41Z",
-  "last_ok_at": "2026-12-20T22:23:41Z",
-  "last_error": null
+  "checked_at": "2026-12-20T22:50:25Z",
+  "last_ok_at": "2026-12-20T22:50:25Z",
+  "last_error": null,
+  "query": {
+   "dataflow": "BOP",
+   "key": "1.100.20.Q"
+  }
  },
  "abs_goods_trade": {
   "publisher": "ABS",
@@ -223,9 +251,13 @@
   ],
   "retrieved_at": "2026-12-18T05:31:51Z",
   "content_sha256": "e03e1d4e45163faa9319b60b9adb9f2e072026c8249f41301d10bdbb3edeb558",
-  "checked_at": "2026-12-20T22:23:41Z",
-  "last_ok_at": "2026-12-20T22:23:41Z",
-  "last_error": null
+  "checked_at": "2026-12-20T22:50:25Z",
+  "last_ok_at": "2026-12-20T22:50:25Z",
+  "last_error": null,
+  "query": {
+   "dataflow": "ITGS",
+   "key": "M1.170.20.AUS.M"
+  }
  },
  "abs_housing_lending": {
   "publisher": "ABS",
@@ -239,9 +271,13 @@
   ],
   "retrieved_at": "2026-12-18T05:31:51Z",
   "content_sha256": "96c29353bff36ee7c0a421fdfd04476cf97e8f81bf48fe2e903cf4a1b1aa40d1",
-  "checked_at": "2026-12-20T22:23:40Z",
-  "last_ok_at": "2026-12-20T22:23:40Z",
-  "last_error": null
+  "checked_at": "2026-12-20T22:50:24Z",
+  "last_ok_at": "2026-12-20T22:50:24Z",
+  "last_error": null,
+  "query": {
+   "dataflow": "LEND_HOUSING",
+   "key": "FIN_VAL.NEWCOMMITS.DV8368.TOTDWELL.TOT.TOT+DV5167+DV5168.20.AUS.Q"
+  }
  },
  "abs_itgs_release": {
   "publisher": "ABS",
@@ -255,8 +291,8 @@
   ],
   "retrieved_at": "2026-12-18T05:31:54Z",
   "content_sha256": "8cddfaa413416a689fe6a6097d3a37a6463787db334bde29395c11b9a399921e",
-  "checked_at": "2026-12-20T22:23:44Z",
-  "last_ok_at": "2026-12-20T22:23:44Z",
+  "checked_at": "2026-12-20T22:50:28Z",
+  "last_ok_at": "2026-12-20T22:50:28Z",
   "last_error": null
  },
  "abs_labour_force": {
@@ -271,9 +307,13 @@
   ],
   "retrieved_at": "2026-12-18T05:31:50Z",
   "content_sha256": "064fe6d0ae3163638e3d43563aad65ac30e24b7a718ca13d187932194141b4ca",
-  "checked_at": "2026-12-20T22:23:36Z",
-  "last_ok_at": "2026-12-20T22:23:36Z",
-  "last_error": null
+  "checked_at": "2026-12-20T22:50:20Z",
+  "last_ok_at": "2026-12-20T22:50:20Z",
+  "last_error": null,
+  "query": {
+   "dataflow": "LF",
+   "key": "M3+M6+M12+M13+M16.3.1599.20.AUS.M"
+  }
  },
  "abs_lending_glossary": {
   "publisher": "ABS",
@@ -292,8 +332,8 @@
   ],
   "retrieved_at": "2026-12-18T05:32:19Z",
   "content_sha256": "95cbe50b7ab9532488069a36cd35a969f414b38ff17f1395b2f53567275e19e5",
-  "checked_at": "2026-12-20T22:24:12Z",
-  "last_ok_at": "2026-12-20T22:24:12Z",
+  "checked_at": "2026-12-20T22:50:59Z",
+  "last_ok_at": "2026-12-20T22:50:59Z",
   "last_error": null
  },
  "abs_lending_release": {
@@ -308,8 +348,8 @@
   ],
   "retrieved_at": "2026-12-18T05:31:53Z",
   "content_sha256": "6b2194d2b1d2b53630594894368ed62f6e3628e6d0872c75962123dc914f99fc",
-  "checked_at": "2026-12-20T22:23:44Z",
-  "last_ok_at": "2026-12-20T22:23:44Z",
+  "checked_at": "2026-12-20T22:50:28Z",
+  "last_ok_at": "2026-12-20T22:50:28Z",
   "last_error": null
  },
  "abs_lf_glossary": {
@@ -329,8 +369,8 @@
   ],
   "retrieved_at": "2026-12-20T21:25:31Z",
   "content_sha256": "ba698240d3056b0bcdeb5a81d4326ce126f61ea29bcebd92268abff828b7550a",
-  "checked_at": "2026-12-20T22:24:11Z",
-  "last_ok_at": "2026-12-20T22:24:11Z",
+  "checked_at": "2026-12-20T22:50:58Z",
+  "last_ok_at": "2026-12-20T22:50:58Z",
   "last_error": null
  },
  "abs_lf_methodology": {
@@ -350,8 +390,8 @@
   ],
   "retrieved_at": "2026-12-18T05:31:55Z",
   "content_sha256": "4fb3808da154d7ae507eda07c3e2767d00f244501617481f7f6cdb19c7e47dd8",
-  "checked_at": "2026-12-20T22:23:45Z",
-  "last_ok_at": "2026-12-20T22:23:45Z",
+  "checked_at": "2026-12-20T22:50:29Z",
+  "last_ok_at": "2026-12-20T22:50:29Z",
   "last_error": null
  },
  "abs_lf_release": {
@@ -366,8 +406,8 @@
   ],
   "retrieved_at": "2026-12-18T05:31:52Z",
   "content_sha256": "ebb6a1dfdc98038fb2000842254354eeb70eedbde4309e54507ed4b273855d3e",
-  "checked_at": "2026-12-20T22:23:43Z",
-  "last_ok_at": "2026-12-20T22:23:43Z",
+  "checked_at": "2026-12-20T22:50:27Z",
+  "last_ok_at": "2026-12-20T22:50:27Z",
   "last_error": null
  },
  "abs_na_glossary": {
@@ -387,8 +427,8 @@
   ],
   "retrieved_at": "2026-12-18T05:32:18Z",
   "content_sha256": "8646224507b9e083c7c426bc0ae68a70411013ad79e02673a3029b7ba742c931",
-  "checked_at": "2026-12-20T22:24:11Z",
-  "last_ok_at": "2026-12-20T22:24:11Z",
+  "checked_at": "2026-12-20T22:50:59Z",
+  "last_ok_at": "2026-12-20T22:50:59Z",
   "last_error": null
  },
  "abs_na_release": {
@@ -403,8 +443,8 @@
   ],
   "retrieved_at": "2026-12-18T05:31:53Z",
   "content_sha256": "ddaeb288efa8f226cf6ddc317047331e6f735b29ed8905a4e50cd3d0ddb77d78",
-  "checked_at": "2026-12-20T22:23:44Z",
-  "last_ok_at": "2026-12-20T22:23:44Z",
+  "checked_at": "2026-12-20T22:50:28Z",
+  "last_ok_at": "2026-12-20T22:50:28Z",
   "last_error": null
  },
  "abs_national_accounts": {
@@ -419,9 +459,13 @@
   ],
   "retrieved_at": "2026-12-18T05:31:51Z",
   "content_sha256": "1e47e620118316fe32fc8c2439618e1fe41d73069542f7061bc9133dcb76a1c8",
-  "checked_at": "2026-12-20T22:23:38Z",
-  "last_ok_at": "2026-12-20T22:23:38Z",
-  "last_error": null
+  "checked_at": "2026-12-20T22:50:23Z",
+  "last_ok_at": "2026-12-20T22:50:23Z",
+  "last_error": null,
+  "query": {
+   "dataflow": "ANA_AGG",
+   "key": "M1+M5+M7.GPM+GPM_PCA+NNDI_PCA+HSR+TTR+GPM_HRW.20.AUS.Q"
+  }
  },
  "abs_wpi": {
   "publisher": "ABS",
@@ -435,9 +479,13 @@
   ],
   "retrieved_at": "2026-12-18T05:31:50Z",
   "content_sha256": "a89c02168abd55dd9afebfeee48cceefcfa48e5a5828e0e3efd68f4a27244435",
-  "checked_at": "2026-12-20T22:23:37Z",
-  "last_ok_at": "2026-12-20T22:23:37Z",
-  "last_error": null
+  "checked_at": "2026-12-20T22:50:22Z",
+  "last_ok_at": "2026-12-20T22:50:22Z",
+  "last_error": null,
+  "query": {
+   "dataflow": "WPI",
+   "key": "3.THRPEB.7.TOT.20.AUS.Q"
+  }
  },
  "abs_wpi_glossary": {
   "publisher": "ABS",
@@ -456,8 +504,8 @@
   ],
   "retrieved_at": "2026-12-18T05:32:18Z",
   "content_sha256": "fd9fe245dcdf2e6334149a2e8e3913c5f8c1bdf0f8cc92dd7ec59bf697b36c91",
-  "checked_at": "2026-12-20T22:24:11Z",
-  "last_ok_at": "2026-12-20T22:24:11Z",
+  "checked_at": "2026-12-20T22:50:58Z",
+  "last_ok_at": "2026-12-20T22:50:58Z",
   "last_error": null
  },
  "abs_wpi_release": {
@@ -472,8 +520,8 @@
   ],
   "retrieved_at": "2026-12-18T05:31:53Z",
   "content_sha256": "d5a69f8579a3bbbda72ec0e62333895532324a848827b9a14eb81b4a051f001c",
-  "checked_at": "2026-12-20T22:23:43Z",
-  "last_ok_at": "2026-12-20T22:23:43Z",
+  "checked_at": "2026-12-20T22:50:27Z",
+  "last_ok_at": "2026-12-20T22:50:27Z",
   "last_error": null
  },
  "rba_board_schedule": {
@@ -488,8 +536,8 @@
   ],
   "retrieved_at": "2026-12-18T05:31:57Z",
   "content_sha256": "aabf35a47a378aa332144b79a3ba669dccdac9a6b9cedd4ac1e8c906c13ed931",
-  "checked_at": "2026-12-20T22:23:49Z",
-  "last_ok_at": "2026-12-20T22:23:49Z",
+  "checked_at": "2026-12-20T22:50:39Z",
+  "last_ok_at": "2026-12-20T22:50:39Z",
   "last_error": null
  },
  "rba_cash_rate": {
@@ -504,8 +552,8 @@
   ],
   "retrieved_at": "2026-12-18T05:31:57Z",
   "content_sha256": "d67ef3179b1d690dba34b016468576ae05bc73ac6223c4494bbe210094195e47",
-  "checked_at": "2026-12-20T22:23:47Z",
-  "last_ok_at": "2026-12-20T22:23:47Z",
+  "checked_at": "2026-12-20T22:50:34Z",
+  "last_ok_at": "2026-12-20T22:50:34Z",
   "last_error": null
  },
  "rba_cash_rate_target": {
@@ -520,9 +568,14 @@
   ],
   "retrieved_at": "2026-12-20T22:23:47Z",
   "content_sha256": "4027a68b5cbd6488f75379e350b96c5d055538baf67ae54391649b5f4aead914",
-  "checked_at": "2026-12-20T22:23:47Z",
-  "last_ok_at": "2026-12-20T22:23:47Z",
-  "last_error": null
+  "checked_at": "2026-12-20T22:50:33Z",
+  "last_ok_at": "2026-12-20T22:50:33Z",
+  "last_error": null,
+  "query": {
+   "series": [
+    "FIRMMCRTD"
+   ]
+  }
  },
  "rba_commodity_prices": {
   "publisher": "RBA",
@@ -536,9 +589,12 @@
   ],
   "retrieved_at": "2026-12-18T05:48:43Z",
   "content_sha256": "0a1d4b6dcedc3f5aab649f27939dd4fcb89c79f7f1d23576562255703cd70423",
-  "checked_at": "2026-12-20T22:23:46Z",
-  "last_ok_at": "2026-12-20T22:23:46Z",
-  "last_error": null
+  "checked_at": "2026-12-20T22:50:33Z",
+  "last_ok_at": "2026-12-20T22:50:33Z",
+  "last_error": null,
+  "query": {
+   "series_match": "GRCP[A-Z]{2}S?(SDR|AD)"
+  }
  },
  "rba_credit": {
   "publisher": "RBA",
@@ -552,9 +608,18 @@
   ],
   "retrieved_at": "2026-12-18T05:31:55Z",
   "content_sha256": "cb43455e490158431a183818d204d400212312b0e7e5d695b408e319059590ab",
-  "checked_at": "2026-12-20T22:23:45Z",
-  "last_ok_at": "2026-12-20T22:23:45Z",
-  "last_error": null
+  "checked_at": "2026-12-20T22:50:29Z",
+  "last_ok_at": "2026-12-20T22:50:29Z",
+  "last_error": null,
+  "query": {
+   "series": [
+    "DGFACH12",
+    "DGFACOH12",
+    "DGFACIH12",
+    "DGFACBNW12",
+    "DGFACNW12"
+   ]
+  }
  },
  "rba_exchange_rates": {
   "publisher": "RBA",
@@ -568,9 +633,15 @@
   ],
   "retrieved_at": "2026-12-18T05:42:00Z",
   "content_sha256": "38e6da3486d71d32b180b2b659bec019d4b063cd8523cc7465594ff09cb015e7",
-  "checked_at": "2026-12-20T22:23:46Z",
-  "last_ok_at": "2026-12-20T22:23:46Z",
-  "last_error": null
+  "checked_at": "2026-12-20T22:50:31Z",
+  "last_ok_at": "2026-12-20T22:50:31Z",
+  "last_error": null,
+  "query": {
+   "series": [
+    "FXRUSD",
+    "FXRTWI"
+   ]
+  }
  },
  "rba_explainer_bop": {
   "publisher": "RBA",
@@ -584,8 +655,8 @@
   ],
   "retrieved_at": "2026-12-18T05:45:03Z",
   "content_sha256": "dba0d21940ea32046e5e394b53984153091c6838dd0bb050c09003d814531c9a",
-  "checked_at": "2026-12-20T22:24:14Z",
-  "last_ok_at": "2026-12-20T22:24:14Z",
+  "checked_at": "2026-12-20T22:51:02Z",
+  "last_ok_at": "2026-12-20T22:51:02Z",
   "last_error": null
  },
  "rba_explainer_exchange_rate": {
@@ -600,8 +671,8 @@
   ],
   "retrieved_at": "2026-12-18T05:45:03Z",
   "content_sha256": "476201c6dbfe7adb309580d4c1df1ebf8ff7f89877941313e3e6b356fdd3aefc",
-  "checked_at": "2026-12-20T22:24:14Z",
-  "last_ok_at": "2026-12-20T22:24:14Z",
+  "checked_at": "2026-12-20T22:51:02Z",
+  "last_ok_at": "2026-12-20T22:51:02Z",
   "last_error": null
  },
  "rba_explainer_full_employment": {
@@ -616,8 +687,8 @@
   ],
   "retrieved_at": "2026-12-18T05:45:02Z",
   "content_sha256": "1bf22fd8926ac74b0db98733d57439b56df45a6fee5c3936542372dc98007f4b",
-  "checked_at": "2026-12-20T22:24:13Z",
-  "last_ok_at": "2026-12-20T22:24:13Z",
+  "checked_at": "2026-12-20T22:51:01Z",
+  "last_ok_at": "2026-12-20T22:51:01Z",
   "last_error": null
  },
  "rba_explainer_growth": {
@@ -632,8 +703,8 @@
   ],
   "retrieved_at": "2026-12-18T05:45:03Z",
   "content_sha256": "b0f48490e5a8f6a9aac37149d49f83bdc3f8861c3fe9d46ede9a34fe75336935",
-  "checked_at": "2026-12-20T22:24:13Z",
-  "last_ok_at": "2026-12-20T22:24:13Z",
+  "checked_at": "2026-12-20T22:51:02Z",
+  "last_ok_at": "2026-12-20T22:51:02Z",
   "last_error": null
  },
  "rba_explainer_inflation": {
@@ -648,8 +719,8 @@
   ],
   "retrieved_at": "2026-12-18T05:45:01Z",
   "content_sha256": "8db4dcefd7ec4d3f63677744fffb0e95d6352b07fcf5bfd4cb8acf5550248c74",
-  "checked_at": "2026-12-20T22:24:12Z",
-  "last_ok_at": "2026-12-20T22:24:12Z",
+  "checked_at": "2026-12-20T22:50:59Z",
+  "last_ok_at": "2026-12-20T22:50:59Z",
   "last_error": null
  },
  "rba_explainer_inflation_target": {
@@ -664,8 +735,8 @@
   ],
   "retrieved_at": "2026-12-18T05:45:02Z",
   "content_sha256": "30e1bc383115b53f499fd7dabb78c6eeb602fb780e6257479deaaacd5af3b7cc",
-  "checked_at": "2026-12-20T22:24:12Z",
-  "last_ok_at": "2026-12-20T22:24:12Z",
+  "checked_at": "2026-12-20T22:51:00Z",
+  "last_ok_at": "2026-12-20T22:51:00Z",
   "last_error": null
  },
  "rba_explainer_tot": {
@@ -680,8 +751,8 @@
   ],
   "retrieved_at": "2026-12-18T05:45:03Z",
   "content_sha256": "d09be7256f0e455edbb85a3d51d63cc2d45ea08f9c2e4ebf53fccedf6d2de324",
-  "checked_at": "2026-12-20T22:24:14Z",
-  "last_ok_at": "2026-12-20T22:24:14Z",
+  "checked_at": "2026-12-20T22:51:02Z",
+  "last_ok_at": "2026-12-20T22:51:02Z",
   "last_error": null
  },
  "rba_explainer_transmission": {
@@ -696,8 +767,8 @@
   ],
   "retrieved_at": "2026-12-18T05:45:04Z",
   "content_sha256": "ef0376ca544347b92cd29c6d204154d546acb7cbf9cdcbee25b5e082695e2a3e",
-  "checked_at": "2026-12-20T22:24:15Z",
-  "last_ok_at": "2026-12-20T22:24:15Z",
+  "checked_at": "2026-12-20T22:51:03Z",
+  "last_ok_at": "2026-12-20T22:51:03Z",
   "last_error": null
  },
  "rba_explainer_unemployment": {
@@ -712,8 +783,8 @@
   ],
   "retrieved_at": "2026-12-18T05:45:02Z",
   "content_sha256": "4866fa500fb93aca37fb93fb63c2d91f5dfd7b00165b97c87b93093d767891d2",
-  "checked_at": "2026-12-20T22:24:13Z",
-  "last_ok_at": "2026-12-20T22:24:13Z",
+  "checked_at": "2026-12-20T22:51:01Z",
+  "last_ok_at": "2026-12-20T22:51:01Z",
   "last_error": null
  },
  "rba_glossary": {
@@ -728,8 +799,8 @@
   ],
   "retrieved_at": "2026-12-18T05:32:16Z",
   "content_sha256": "a47b982d5e84e21e6f684da113232503f9ef72d30b22ba387d7fd32438cce970",
-  "checked_at": "2026-12-20T22:24:10Z",
-  "last_ok_at": "2026-12-20T22:24:10Z",
+  "checked_at": "2026-12-20T22:50:56Z",
+  "last_ok_at": "2026-12-20T22:50:56Z",
   "last_error": null
  },
  "rba_housing_rates": {
@@ -744,9 +815,15 @@
   ],
   "retrieved_at": "2026-12-18T05:31:56Z",
   "content_sha256": "472310145d5a10dcfd382002056b0a44ef515b0fa6e1bc18a2058198c13f79d9",
-  "checked_at": "2026-12-20T22:23:46Z",
-  "last_ok_at": "2026-12-20T22:23:46Z",
-  "last_error": null
+  "checked_at": "2026-12-20T22:50:30Z",
+  "last_ok_at": "2026-12-20T22:50:30Z",
+  "last_error": null,
+  "query": {
+   "series": [
+    "FLRHOOTA",
+    "FLRHOFTA"
+   ]
+  }
  },
  "rba_icp_release": {
   "publisher": "RBA",
@@ -765,8 +842,8 @@
   ],
   "retrieved_at": "2026-12-18T05:48:45Z",
   "content_sha256": "330b7a1d20409ec04e60c2ca6ccc87cb9a2235039a909903b2d78a42c24bcb24",
-  "checked_at": "2026-12-20T22:23:49Z",
-  "last_ok_at": "2026-12-20T22:23:49Z",
+  "checked_at": "2026-12-20T22:50:38Z",
+  "last_ok_at": "2026-12-20T22:50:38Z",
   "last_error": null
  },
  "rba_smp": {
@@ -784,10 +861,10 @@
     "bytes": 101247
    }
   ],
-  "retrieved_at": "2026-12-20T21:59:01Z",
-  "content_sha256": "d2836665e8100b85c899bcdc263eafdff2ac535b7d7719f58584e492d306cac7",
-  "checked_at": "2026-12-20T22:23:48Z",
-  "last_ok_at": "2026-12-20T22:23:48Z",
+  "retrieved_at": "2026-12-20T22:50:36Z",
+  "content_sha256": "b24716ea361891ba3b4004bbac451705b07ab0a135443fd3bb5a40f0885a9970",
+  "checked_at": "2026-12-20T22:50:36Z",
+  "last_ok_at": "2026-12-20T22:50:36Z",
   "last_error": null
  },
  "rba_statement": {
@@ -807,8 +884,8 @@
   ],
   "retrieved_at": "2026-12-18T05:31:57Z",
   "content_sha256": "35bb5c9a2aceb0206a4931a085f0324351b9d1e3fdcf51d608661a64d5405a47",
-  "checked_at": "2026-12-20T22:23:48Z",
-  "last_ok_at": "2026-12-20T22:23:48Z",
+  "checked_at": "2026-12-20T22:50:36Z",
+  "last_ok_at": "2026-12-20T22:50:36Z",
   "last_error": null
  },
  "treasury_budget": {
@@ -826,10 +903,10 @@
     "bytes": 7336254
    }
   ],
-  "retrieved_at": "2026-12-20T21:25:07Z",
-  "content_sha256": "9f79eb3fb8a0e79c95f071063dba4ec1b06cfed6369d4bba693ba548c0fa9c00",
-  "checked_at": "2026-12-20T22:23:52Z",
-  "last_ok_at": "2026-12-20T22:23:52Z",
+  "retrieved_at": "2026-12-20T22:50:42Z",
+  "content_sha256": "2e8d243d3797c9c67c2021aadd309b07494b174ac774bb562ccc83b0b591e2ab",
+  "checked_at": "2026-12-20T22:50:42Z",
+  "last_ok_at": "2026-12-20T22:50:42Z",
   "last_error": null
  },
  "treasury_myefo": {
@@ -847,10 +924,10 @@
     "bytes": 454945
    }
   ],
-  "retrieved_at": "2026-12-20T21:25:04Z",
-  "content_sha256": "315b492ff8d5814ed5b53ec3b33f9276f901b7fd8b24e0cdb5451c4fff70fac3",
-  "checked_at": "2026-12-20T22:23:49Z",
-  "last_ok_at": "2026-12-20T22:23:49Z",
+  "retrieved_at": "2026-12-20T22:50:39Z",
+  "content_sha256": "93558a5d6993aa8e9ce04fe7e36857927b257220030764924f195b50331273e8",
+  "checked_at": "2026-12-20T22:50:39Z",
+  "last_ok_at": "2026-12-20T22:50:39Z",
   "last_error": null
  }
 }
