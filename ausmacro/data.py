@@ -508,7 +508,14 @@ _MONTHS = "January|February|March|April|May|June|July|August|September|October|N
 _FIGURE = re.compile(r"(\d+(?:\.\d+)?)\s*per\s*cent")
 _UP = re.compile(r"\b(?:increas\w*|r[io]se\w*|risen|higher)\b", re.I)
 _DOWN = re.compile(r"\b(?:decreas\w*|f[ae]ll\w*|lower)\b", re.I)
-_YEAR = re.compile(r"\b(?:past|over the|previous) year\b|\byear-ended\b|\byear earlier\b", re.I)
+# Phrases that put a change over a year. Checked before month names, so "over the 12 months to January" and "since
+# January last year" are changes over the year, not January's monthly change.
+_YEAR = re.compile(r"\b(?:past|over the|previous|last) year\b|\byear-ended\b|\byear earlier\b|\byear to\b"
+                   r"|\b(?:12|twelve) months\b", re.I)
+# The index's subindices (components), whose changes are not the index's own. The words that name the bulk
+# commodities spot prices the "spot" measure of the whole index uses are taken out before this is tested.
+_SUBINDEX = re.compile(r"\b(?:subind\w*|components?|rural|non-rural|base metals?|bulk commodit\w*)\b", re.I)
+_SPOT_MEASURE = re.compile(r"\bspot prices for the bulk commodities(?: index)?\b|\bbulk commodities spot prices\b", re.I)
 
 
 @dataclass
@@ -525,6 +532,8 @@ class IcpRelease:
     month: str
     figures: dict[tuple[str, str, str], float]
     preliminary: set[str]
+    # The decimal places each figure is stated to, with the same keys as figures
+    decimals: dict[tuple[str, str, str], int] = field(default_factory=dict)
 
 
 def _month_of(name: str, release_month: str) -> str:
@@ -536,8 +545,9 @@ def _month_of(name: str, release_month: str) -> str:
 
 def icp_release(content: object) -> IcpRelease | None:
     """The changes the RBA's Index of Commodity Prices release states, read from its own sentences. A figure is
-    kept only when its sentence settles its direction, currency and period; a figure stated twice with different
-    values is dropped rather than guessed."""
+    kept only when its clause, or failing that its sentence, settles its direction, currency and period; a clause
+    that names a subindex is passed over; a figure stated twice with different values is dropped rather than
+    guessed. The measure is "spot" when the clause, or a clause before it in the sentence, names spot prices."""
     if not isinstance(content, dict):
         return None
     title = re.findall(rf"\b({_MONTHS})\s+(\d{{4}})\b", content.get("title") or "")
@@ -546,55 +556,70 @@ def icp_release(content: object) -> IcpRelease | None:
     name, year = title[-1]
     month = f"{year}-{_MONTHS.split('|').index(name) + 1:02d}"
     found: dict[tuple[str, str, str], set[float]] = {}
+    places_of: dict[tuple[str, str, str], set[int]] = {}
     preliminary: set[str] = set()
+
+    def currency(text: str) -> str | None:
+        found_c = {c for c, pat in (("SDR", r"\bSDR\b"), ("AD", r"Australian dollar|A\$"),
+                                    ("US", r"US dollar|US\$")) if re.search(pat, text)}
+        return found_c.pop() if len(found_c) == 1 else None
+
+    def period_of(text: str) -> str | None:
+        if _YEAR.search(text):
+            return "year"
+        named = re.findall(rf"\b({_MONTHS})\b", text)
+        return _month_of(named[0], month) if named else None
+
     for para in content.get("paragraphs") or []:
         for m in re.finditer(rf"[Pp]reliminary estimates? for ({_MONTHS})\b", para):
             preliminary.add(_month_of(m.group(1), month))
         for sent in re.split(r"(?<=\.)\s+(?=[A-Z])", para):
             if not re.search(r"\bindex\b", sent, re.I):
                 continue
-            for clause in re.split(r",\s*", sent):
+            clauses = re.split(r",\s*", sent)
+            for i, clause in enumerate(clauses):
                 figs = _FIGURE.findall(clause)
                 unchanged = not figs and re.search(r"\bunchanged\b", clause, re.I)
-                if len(figs) > 1 or not (figs or unchanged) or re.search(r"subind", clause, re.I):
+                if len(figs) > 1 or not (figs or unchanged) or _SUBINDEX.search(_SPOT_MEASURE.sub("", clause)):
                     continue
                 up, down = bool(_UP.search(clause)), bool(_DOWN.search(clause))
                 if figs and up == down:
                     continue
                 value = 0.0 if unchanged else float(figs[0]) * (1 if up else -1)
-
-                def currency(text: str) -> str | None:
-                    found_c = {c for c, pat in (("SDR", r"\bSDR\b"), ("AD", r"Australian dollar|A\$"),
-                                                ("US", r"US dollar|US\$")) if re.search(pat, text)}
-                    return found_c.pop() if len(found_c) == 1 else None
-
                 cur = currency(clause) or (None if re.search(r"dollar|SDR|\$", clause) else currency(sent))
                 if cur not in ("SDR", "AD"):
                     continue
-                period = None
-                for text in (clause, sent):
-                    named = re.findall(rf"\b({_MONTHS})\b", text)
-                    if named:
-                        period = _month_of(named[0], month)
-                        break
-                    if _YEAR.search(text):
-                        period = "year"
-                        break
+                period = period_of(clause) or period_of(sent)
                 if period is None and _YEAR.search(para):
                     period = "year"
                 if period is None:
                     continue
-                measure = "spot" if re.search(r"\bspot\b", sent, re.I) else "all"
-                found.setdefault((measure, cur, period), set()).add(value)
+                measure = "spot" if re.search(r"\bspot\b", ", ".join(clauses[:i + 1]), re.I) else "all"
+                key = (measure, cur, period)
+                found.setdefault(key, set()).add(value)
+                places_of.setdefault(key, set()).add(len(figs[0].partition(".")[2]) if figs else 1)
     figures = {k: v.pop() for k, v in found.items() if len(v) == 1}
-    return IcpRelease(month, figures, preliminary)
+    return IcpRelease(month, figures, preliminary, {k: max(places_of[k]) for k in figures})
+
+
+def _change_bounds(levels: dict[str, float], decimals: int, before: str, p: str) -> tuple[float, float] | None:
+    """The lowest and highest change in per cent from before to p that index levels published to decimals places
+    allow, each level being within half a unit in its last place of its unrounded value."""
+    if before not in levels or p not in levels:
+        return None
+    a, b, h = levels[before], levels[p], 0.5 * 10 ** -decimals
+    if a - h <= 0:
+        return None
+    return ((b - h) / (a + h) - 1) * 100, ((b + h) / (a - h) - 1) * 100
 
 
 def _apply_icp_release(d: Data) -> None:
     """Puts the figures the RBA's release states in place of the changes calculated from the index levels, which
     are published to one or two decimal places and so can differ from the release in the last place. Applied only
-    when the release covers the same month as the latest index level, and the months it calls preliminary are
-    noted on every index series."""
+    when the release covers the same month as the latest index level, and only to a figure the published levels
+    allow: one that, at the places it is stated to, could round from a change the unrounded levels give. Any
+    other figure was read from the wrong sentence or for the wrong measure, and the calculated change is kept. The
+    months the release calls preliminary are noted on every index series."""
     rel = icp_release(d.raw.get("rba_icp_release"))
     level = d.series.get("icp_AI_SDR")
     if rel is None or level is None or rel.month != level.latest:
@@ -602,9 +627,15 @@ def _apply_icp_release(d: Data) -> None:
     d.icp = rel
     group = {"all": "AI", "spot": "AIS"}
     for (measure, cur, period), v in rel.figures.items():
-        key = f"icp_{'y' if period == 'year' else 'm'}_{group[measure]}_{cur}"
+        lag = 12 if period == "year" else 1
+        key = f"icp_{'y' if lag == 12 else 'm'}_{group[measure]}_{cur}"
         p = rel.month if period == "year" else period
         s = d.series.get(key)
+        levels = d.series.get(f"icp_{group[measure]}_{cur}")
+        bounds = _change_bounds(levels.values, levels.decimals, shift(p, -lag), p) if levels else None
+        half = 0.5 * 10 ** -rel.decimals.get((measure, cur, period), 1)
+        if bounds is None or not bounds[0] - half <= v <= bounds[1] + half:
+            continue
         if s is not None and p in s.values:
             d.calculated[(key, p)] = s.values[p]
             s.values[p] = v
