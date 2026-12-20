@@ -10,6 +10,7 @@ Run: python -m ausmacro.report
 from __future__ import annotations
 
 import datetime as dt
+import html
 import math
 import re
 from dataclasses import dataclass, field
@@ -105,7 +106,7 @@ def balance_text(s: Series) -> str:
         la, _ = story.pair(s.previous, p)
         if kind(a) != k:
             out += f", after a {kind(a)} of {story.money(a)} in {la}" if kind(a) else f", after being in balance in {la}"
-        elif k and round(abs(a)) != round(abs(v)):
+        elif k and story.money(a) != story.money(v):
             out += f", {'larger' if abs(v) > abs(a) else 'smaller'} than the {story.money(a)} {kind(a)} in {la}"
     return out
 
@@ -145,7 +146,10 @@ def axis(values: list[float], band: tuple[float, float] | None = None, zero: boo
         lo, hi = min(lo, 0), max(hi, 0)
     span = (hi - lo) or abs(hi) or 1
     step = min(b * 10 ** e for b in (1, 2, 2.5, 5) for e in range(-2, 7) if span / (b * 10 ** e) <= 5)
-    return round(math.floor(lo / step) * step, 6), round(math.ceil(hi / step) * step, 6), step
+    a, b = round(math.floor(lo / step) * step, 6), round(math.ceil(hi / step) * step, 6)
+    if a == b:  # every value on one gridline: widen by a step each way, so the chart has a scale to draw on
+        a, b = round(a - step, 6), round(b + step, 6)
+    return a, b, step
 
 
 def window(s: Series, years: int) -> list[str]:
@@ -262,17 +266,32 @@ class Panel:
     ids: list[str] = field(default_factory=list)  # the sources the section is built from, for notes on their reads
 
 
+class Html(str):
+    """Markup that is already safe to put in the page as it is, such as an explainer's quote with its link. Every
+    other string that goes into a lead is text, so it is escaped: names, titles and labels come from the data."""
+
+
+def para(*parts: str | None) -> Html:
+    """Sentences joined into one paragraph of HTML: text is escaped, Html is kept as it is."""
+    return Html(" ".join(p if isinstance(p, Html) else html.escape(p, quote=False) for p in parts if p))
+
+
+def why(d: Data, key: str, direction: int) -> Html:
+    """The explainer's sentence on a move, as Html (explain.quote escapes the sentence and builds its link)."""
+    return Html(explain.quote(d, key, direction))
+
+
 def lead(*sentences: str | None, more: tuple[str | None, ...] = ()) -> str:
     """The section's main change and what it means, then the other moves in a second paragraph."""
-    out = '<p class="lede">' + story.paragraph(*sentences) + "</p>"
-    rest = story.paragraph(*more)
+    out = '<p class="lede">' + para(*sentences) + "</p>"
+    rest = para(*more)
     return out + (f'<p class="lede2">{rest}</p>' if rest else "")
 
 
 def first_move(d: Data, s: Series) -> str:
     """The latest move and what the RBA's explainers say such a move means."""
     way = story.direction(s, s.previous, s.latest) if s.previous else 0
-    return story.paragraph(story.sentence(change_text(s)), explain.quote(d, s.key, way))
+    return para(story.sentence(change_text(s)), why(d, s.key, way))
 
 
 def ids_of(d: Data, *keys: str) -> list[str]:
@@ -310,7 +329,7 @@ def inflation(d: Data) -> Panel:
     where = story.against_band(head.last, band)
     target = (f"That is {where} the RBA's {story.band_text(band)} target range" if where else None)
     dh = story.direction(head, head.previous, head.latest)
-    text = lead(story.sentence(change_text(head)), story.sentence(target), explain.quote(d, head.key, dh),
+    text = lead(story.sentence(change_text(head)), story.sentence(target), why(d, head.key, dh),
                 more=(story.sentence(change_text(tm)),
                       story.sentence(change_text(d["cpi_m_104104"])), story.sentence(change_text(d["cpi_m_104101"]))))
     body = line(d, "c-cpi", ["cpi_m_10001", "cpi_m_999902"], band=True)
@@ -340,13 +359,17 @@ def sampling(d: Data) -> str:
     if not e or not s.previous or m.get("to_period") != story.period(s.latest):
         return ""
     change, lo, hi = e["change"], e["lower"], e["upper"]
-    clear = not (lo < 0 < hi)
-    way = "rose" if change > 0 else "fell"
+    # A change or a bound that rounds to zero at the precision story.people prints is no change, not a rise or a fall,
+    # and an interval that reaches no change, as printed, does not rule it out.
+    shown = lambda v: 0 if story.people(v) == story.people(0) else v
+    clear = not (shown(lo) <= 0 <= shown(hi))
+    way = (f"{'rose' if change > 0 else 'fell'} by an estimated {story.people(change)}" if shown(change)
+           else "was estimated to be unchanged")
     level = round(m["confidence_level"] * 100)
-    sign = lambda v: f"a {'rise' if v > 0 else 'fall'} of {story.people(v)}"
+    sign = lambda v: f"a {'rise' if v > 0 else 'fall'} of {story.people(v)}" if shown(v) else "no change"
     verdict_text = ("so the change is larger than sampling error alone would explain" if clear
                     else "so the survey can't tell whether employment really changed")
-    return (f"<p>Employment {way} by an estimated {story.people(change)} in {story.period(s.latest)}. "
+    return (f"<p>Employment {way} in {story.period(s.latest)}. "
             f"The ABS's {level}% confidence interval for that change runs from {sign(lo)} to {sign(hi)}, "
             f"{verdict_text}.</p>")
 
@@ -354,8 +377,13 @@ def sampling(d: Data) -> str:
 def activity(d: Data) -> Panel:
     q, y = d["gdp_q"], d["gdp_y"]
     dq = story.direction(q, q.previous, q.latest)
-    text = lead(story.sentence(growth_text(q) + f", and {story.pct(y.last, y.decimals)} over the year"),
-                explain.quote(d, "gdp_q", dq), more=(story.sentence(growth_text(d["gdppc_y"])),
+    # The year's figure takes its own verb when it moves the other way from the quarter's, so a fall in the
+    # quarter is never read as a fall over the year.
+    qv, yv = q.rounded(q.last), y.rounded(y.last)
+    year = (story.pct(abs(y.last), y.decimals) if (qv > 0) == (yv > 0) and qv and yv else
+            f"{'grew' if yv > 0 else 'fell'} {story.pct(abs(y.last), y.decimals)}" if yv else "was unchanged")
+    text = lead(story.sentence(growth_text(q) + f", and {year} over the year"),
+                why(d, "gdp_q", dq), more=(story.sentence(growth_text(d["gdppc_y"])),
                 story.sentence(change_text(d["saving_ratio"])), story.sentence(growth_text(d["business_investment_q"]))))
     body = bars(d, "c-gdp", "gdp_q") + line(d, "c-gdpy", ["gdp_y", "gdppc_y"], years=5)
     return Panel("activity", "Activity", "Economic activity", text, body,
@@ -367,7 +395,7 @@ def external(d: Data) -> Panel:
     goods, ca, aud = d["goods_balance"], d["current_account"], d["aud_usd"]
     daily = d["aud_usd_daily"]
     da = story.direction(goods, goods.previous, goods.latest)
-    text = lead(story.sentence(balance_text(goods)), explain.quote(d, "goods_balance", da), more=(story.sentence(balance_text(ca)),
+    text = lead(story.sentence(balance_text(goods)), why(d, "goods_balance", da), more=(story.sentence(balance_text(ca)),
                 story.sentence(change_text(d["tot"])),
                 story.sentence(change_text(aud) + f", and was {story.value(daily, daily.last)} on {story.day(daily.latest)}")))
     body = bars(d, "c-goods", "goods_balance", years=3) + line(d, "c-aud", ["aud_usd"], years=3)
@@ -450,8 +478,8 @@ def commodities(d: Data) -> Panel | None:
                                    f"{story.pct(share, 0)} of Australia's goods exports in {story.period(p)}"))
         if all(ago in g.values for g in now):
             before = sum(g.values[ago] for g in now)
-            more.append(explain.quote(d, "commodity_exports", (total > before) - (total < before)))
-    text = lead(story.sentence(first), story.sentence(year), explain.quote(d, "icp", (m.rounded(m.last) > 0) - (m.rounded(m.last) < 0)),
+            more.append(why(d, "commodity_exports", (total > before) - (total < before)))
+    text = lead(story.sentence(first), story.sentence(year), why(d, "icp", (m.rounded(m.last) > 0) - (m.rounded(m.last) < 0)),
                 more=tuple(more))
     body = line(d, "c-icp", [k for k in ("icp_AI_SDR", "icp_AI_AD") if k in d.series], years=5)
     sub_y = [k.replace("icp_m_", "icp_y_") for k in (s.key for s in subs)][:len(COLOURS)]
@@ -532,8 +560,7 @@ def policy(d: Data) -> Panel:
             f"the {story.period(tm.previous)} figure of {story.pct(tm.values[tm.previous], tm.decimals)}"
             if earlier else None)
     text = lead(story.sentence(opening), story.sentence(unread), story.sentence(so_far),
-                story.paragraph(story.sentence(real), story.sentence(then),
-                                explain.quote(d, "real_cash_rate", real_direction(d))),
+                para(story.sentence(real), story.sentence(then), why(d, "real_cash_rate", policy_direction(d))),
                 more=(story.sentence(change_text(d["mortgage_rate_outstanding"])),
                       story.sentence(change_text(d["credit_housing"])), story.sentence(growth_text(d["new_loans_q"]))))
     body = (line(d, "c-cash", ["cash_rate"], years=4, step=True)
@@ -587,19 +614,63 @@ def real_direction(d: Data) -> int:
     return (now > before) - (now < before)
 
 
+def policy_direction(d: Data) -> int:
+    """The direction of the move the policy lead's explainer speaks to. The explainer's sentences are about interest
+    rates moving ("Lower interest rates increases aggregate demand ..."), and the lead reports the Board's decisions,
+    so a sentence on a move is chosen only when the cash rate target itself moved the same way as the gap the lead
+    compares (real_direction), over the same days. When the gap moved only because inflation did, with the target
+    unchanged (or moving the other way), the lead's own sentences state the comparison, and the explainer's sentence
+    on what the cash rate is goes beside them (0)."""
+    way = real_direction(d)
+    earlier = real_gap_before(d)
+    if not way or earlier is None:
+        return 0
+    before = target_on(d, (dt.date.fromisoformat(earlier[0]) - dt.timedelta(days=1)).isoformat())
+    now = d.raw["rba_cash_rate"]["latest"]["cash_rate_target"]
+    if before is None:
+        return 0
+    target = (round(now, 2) > round(before, 2)) - (round(now, 2) < round(before, 2))
+    return way if target == way else 0
+
+
 def board_name(d: Data) -> str:
     """The RBA's decision-making board, as its latest statement names it ('Monetary Policy Board')."""
     title = (d.raw.get("rba_statement") or {}).get("title", "")
     return title.removeprefix("Statement by the ").split(":")[0] if title.startswith("Statement by the ") else "RBA"
 
 
-def forecast_table(rows: list, labels: dict[str, str], actual: set[str], fmt=short) -> str:
+def as_printed(text: str) -> str:
+    """A figure's text as the publisher printed it, with a leading hyphen set as the minus sign the page uses."""
+    return MINUS + text[1:] if text.startswith("-") else text
+
+
+def forecast_table(rows: list, labels: dict[str, str], actual: set[str], fmt=short,
+                   printed: list | None = None, shaded: list | None = None) -> str:
+    """A forecast table. Each figure is shown as the publisher printed it ("3 1/2", "12.0") where that text was read,
+    and otherwise from its value. Outcomes: with the publisher's shaded cells (shaded, [[row, period], ...]), a column
+    is headed "(outcome)" only when every figure in it is shaded, and any other shaded figure is shaded here too and
+    named an outcome to screen readers; without them, the periods in actual are outcome columns."""
     periods = sorted({p for _, p, _ in rows})
     keys = list(dict.fromkeys(k for k, _, _ in rows if k in labels))
     value = {(k, p): v for k, p, v in rows}
-    head = "".join(f"<th>{esc(period_full(p) if '-Q' in p else p)}{' (outcome)' if p in actual else ''}</th>" for p in periods)
-    body = "".join(f"<tr><th>{esc(labels[k])}</th>" + "".join(
-        f"<td>{fmt(value[(k, p)]) if (k, p) in value else ''}</td>" for p in periods) + "</tr>" for k in keys)
+    text = {(k, p): as_printed(t) for k, p, t in printed or [] if isinstance(t, str) and t.strip()}
+    marked = {(k, p) for k, p in shaded} if shaded is not None else None
+    if marked is None:
+        whole = set(actual)
+    else:
+        whole = {p for p in periods
+                 if (cells := [(k, p) for k in keys if (k, p) in value]) and all(c in marked for c in cells)}
+
+    def cell(k: str, p: str) -> str:
+        if (k, p) not in value:
+            return "<td></td>"
+        shown = esc(text.get((k, p)) or fmt(value[(k, p)]))
+        if marked is not None and (k, p) in marked and p not in whole:
+            return f'<td class="out">{shown}<span class="vh"> (outcome)</span></td>'
+        return f"<td>{shown}</td>"
+
+    head = "".join(f"<th>{esc(period_full(p) if '-Q' in p else p)}{' (outcome)' if p in whole else ''}</th>" for p in periods)
+    body = "".join(f"<tr><th>{esc(labels[k])}</th>" + "".join(cell(k, p) for p in periods) + "</tr>" for k in keys)
     return f'<div class="sbwrap"><table class="fc"><thead><tr><th></th>{head}</tr></thead><tbody>{body}</tbody></table></div>'
 
 
@@ -626,11 +697,29 @@ def basis_note(label: str, notes: list[str] | None) -> str | None:
     return None
 
 
-def table_notes(notes: list[str] | None) -> str:
-    """A forecast table's notes, as the publisher wrote them, or a plain line when they could not be read."""
+def note_applies(note: str, shown: list[str]) -> bool:
+    """Whether a lettered table note describes something the table shown here has. A note such as "a) Total is equal
+    to the sum of amounts from 2025-26 to 2029-30." is keyed to one item of the publisher's table, named before the
+    note's verb; under a table without that item (here, no Total column) it would describe nothing on the page. A
+    note is left out only when every one of its sentences names, before its verb, an item the table does not show.
+    Unlettered notes, such as the source line, and sentences whose subject cannot be read, apply to the whole table."""
+    m = re.match(r"\(?[a-z]\)\s*(.+)$", note.strip(), re.S)
+    if not m:
+        return True
+    names = [re.sub(r"\s*\(.*\)\s*$", "", s).strip().lower() for s in shown]
+    for sentence in re.split(r"(?<=\.)\s+(?=[A-Z])", m.group(1)):
+        v = re.match(r"(.+?)\s+(?:is|are|was|were|measures?|refers?\s+to|includes?|excludes?|equals?)\b", sentence)
+        if not v or any(n and re.search(rf"(?<![\w-]){re.escape(n)}(?![\w-])", v.group(1).lower()) for n in names):
+            return True
+    return False
+
+
+def table_notes(notes: list[str] | None, shown: list[str] | None = None) -> str:
+    """A forecast table's notes, as the publisher wrote them, or a plain line when they could not be read. With the
+    row labels the table shows, a lettered note about an item the table does not show is left out (note_applies)."""
     if not notes:
         return '<p class="tnote">The notes to this table could not be read, so the basis of each figure is not shown here.</p>'
-    return "".join(f'<p class="tnote">{esc(n)}</p>' for n in notes)
+    return "".join(f'<p class="tnote">{esc(n)}</p>' for n in notes if shown is None or note_applies(n, shown))
 
 
 def forecast_phrase(name: str, value: float, notes: list[str] | None) -> str:
@@ -649,7 +738,12 @@ def outlook(d: Data) -> Panel:
         labels = smp.get("labels") or {}
         notes = smp.get("notes")
         issue = story.period(smp["issue"])
-        cpi = [(p, v) for k, p, v in smp["values"] if k == "cpi" and p not in smp["actual_periods"]]
+        # The RBA shades outcomes; a CPI figure is a forecast when its own cell is not shaded, or, without the
+        # shaded cells, when its column is not an outcome column.
+        shaded = smp.get("shaded")
+        outcome = ({(k, p) for k, p in shaded} if shaded is not None else
+                   {("cpi", p) for p in smp.get("actual_periods") or []})
+        cpi = [(p, v) for k, p, v in smp["values"] if k == "cpi" and (k, p) not in outcome]
         if cpi and labels.get("cpi"):
             basis = basis_note(labels["cpi"], notes)
             leads.append(story.sentence(f"the RBA's {issue} forecasts for {story.mid(labels['cpi'])} are "
@@ -657,7 +751,8 @@ def outlook(d: Data) -> Panel:
                                         f"{story.pct(cpi[-1][1])} for {story.period(cpi[-1][0])}"
                                         + f" ({basis or NO_BASIS})"))
         parts.append(f'<h3 class="secsub">RBA forecasts, Statement on Monetary Policy, {esc(issue)}</h3>'
-                     + forecast_table(smp["values"], labels, set(smp["actual_periods"])) + table_notes(notes))
+                     + forecast_table(smp["values"], labels, set(smp.get("actual_periods") or []),
+                                      printed=smp.get("as_printed"), shaded=shaded) + table_notes(notes))
         sources.append((f"RBA, Statement on Monetary Policy, {issue}, forecast table", smp["url"]))
     newest = quotes.newest_treasury(d, "economic")
     sid = None
@@ -681,14 +776,18 @@ def outlook(d: Data) -> Panel:
             what = (f"{a} and {b} for {both[0]}" if both else
                     f"{a} for {min(cpi)} and {b} for {min(ur)}")
             leads.append(story.sentence(f"Treasury's {name}{dated.replace(',', ' of')} forecasts {what}"))
+        printed = doc.get("as_printed")
+        shown = [labels[k] for k in dict.fromkeys(k for k, _, _ in econ) if k in labels]
         parts.append(f'<h3 class="secsub">Treasury forecasts, {esc(name)}{esc(dated)}</h3>'
-                     + forecast_table(econ, labels, actual) + table_notes(notes))
+                     + forecast_table(econ, labels, actual, printed=printed) + table_notes(notes, shown))
         agg = doc.get("aggregates") or []
         if agg:
             unit = {"_bn": " ($ billion)", "_pct_gdp": " (% of GDP)"}
             names = doc.get("labels") or {}
             alabels = {f"{k}{suffix}": f"{names[k]}{text}" for k in names for suffix, text in unit.items()}
-            parts.append(forecast_table(agg, alabels, actual) + (table_notes(anotes) if anotes else ""))
+            ashown = [alabels[k] for k in dict.fromkeys(k for k, _, _ in agg) if k in alabels]
+            parts.append(forecast_table(agg, alabels, actual, printed=printed)
+                         + (table_notes(anotes, ashown) if anotes else ""))
         sources.append((f"Treasury, {name}{dated}", doc.get("pdf_url") or d.url(sid)))
     return Panel("outlook", "Outlook", "Official forecasts", lead(*leads) if leads else "", "".join(parts), sources,
                  ids=["rba_smp"] + [k for k, src in d.registry.items() if src.kind == "treasury_index"])
@@ -766,18 +865,36 @@ def upcoming(d: Data, today: dt.date) -> Panel:
                  ids=["rba_board_schedule"])
 
 
+SIZE_ORDER = {"small": 1, "moderate": 2, "large": 3}
+
+
+def move_rank(s: Series) -> tuple[int, float, float]:
+    """How big the latest move is, by the measure the page's size words use (story.size): first the word itself
+    (no change, small, moderate, large), then the share of the series' own earlier moves, as shown, that were
+    smaller, and last the standardised change, which only breaks ties."""
+    a, b = s.previous, s.latest
+    if story.direction(s, a, b) == 0:
+        return (0, 0.0, 0.0)
+    p = s.periods
+    earlier = [c for c in (story.shown_move(s, x, y) for x, y in zip(p, p[1:]) if y < b) if c]
+    move = story.shown_move(s, a, b)
+    share = sum(c < move for c in earlier) / len(earlier) if earlier else 0.0
+    return (SIZE_ORDER[story.size(s, a, b)], share, abs(story.standardised_change(s)))
+
+
 def summary(d: Data, panels: list[Panel], keys: list[str]) -> Panel:
     movers = [d[k] for k in keys if d[k].previous]
-    top = max(movers, key=lambda s: abs(story.standardised_change(s)))
+    top = max(movers, key=move_rank)
     focus = (f'<div class="qlab">In focus</div><h2 class="q">{esc(story.sentence(phrase(top)).rstrip("."))}</h2>'
              f'<p class="answer">{first_move(d, top)}</p>')
     rows = []
     for s in [d[k] for k in keys]:
         compare = [f"{period_full(p)}{note([s], p)}: {amount(s, s.values[p])}" for p in (s.previous, s.year_ago()) if p]
-        rows.append(f'<tr><th>{esc(label(s))}</th><td>{esc(s.basis[0].upper() + s.basis[1:])}</td>'
+        rows.append(f'<tr><th>{esc(label(s))}</th><td class="sm">{esc(s.basis[0].upper() + s.basis[1:])}</td>'
                     f'<td class="sv">{esc(amount(s, s.last))}</td>'
-                    f'<td>{esc(period_full(s.latest) + note([s], s.latest))}</td><td>{esc(", ".join(compare))}</td>'
-                    f'<td><a href="{esc(d.read_url(s.source))}">{esc(source_line(d, s))}</a></td></tr>')
+                    f'<td class="sper">{esc(period_full(s.latest) + note([s], s.latest))}</td>'
+                    f'<td class="scmp">{esc(", ".join(compare))}</td>'
+                    f'<td class="ssrc"><a href="{esc(d.read_url(s.source))}">{esc(source_line(d, s))}</a></td></tr>')
     board = ('<h2 class="sub">Key indicators</h2><div class="sbwrap"><table class="sb"><thead><tr><th>Indicator</th>'
              '<th>Measure</th><th>Latest</th><th>Period</th><th>Earlier periods</th><th>Source</th></tr></thead>'
              f'<tbody>{"".join(rows)}</tbody></table></div>')

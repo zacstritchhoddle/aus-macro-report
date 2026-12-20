@@ -16,7 +16,25 @@ from . import PROJECT_ROOT
 from .fmt import esc
 
 TERMS_PATH = PROJECT_ROOT / "config" / "terms.toml"
-LIMIT = 600
+# Whole sentences are added while the definition stays within this many characters. The first sentence is always
+# kept whole, however long, and anything left out is marked with an ellipsis, so a cut is never hidden.
+LIMIT = 1200
+CUT = "\u2026"
+# A full stop ends a sentence only where the next sentence starts with a capital, so "e.g. balance" and "2.5" never
+# split. Semicolons are not sentence ends: in a glossary they join the items of one list, which must stay together.
+SENTENCE_END = re.compile(r"(?<=\.)\s+(?=[A-Z\u2018\u201c'\"(])")
+
+# Uses of a term's words that mean something else, so the definition would be the wrong one: the RBA's mandate of
+# "full employment" is not the ABS's count of employed people, Treasury's "underlying cash deficit" is not a balance
+# of payments deficit, the "Monetary Policy Board" is a body and not the policy, and "credit" inside a series' own
+# name in parentheses, such as "Lending rates (housing credit, outstanding, ...)", names a loan type, not the RBA's
+# credit aggregates. A match inside one of these is passed over, and a later use of the term can still be marked.
+OTHER_SENSES: dict[str, str] = {
+    "employed": r"\bfull[- ]employment\b",
+    "surplus_deficit": r"\b(?:cash|budget|fiscal)\s+(?:deficits?|surplus(?:es)?)\b",
+    "monetary_policy": r"\bmonetary policy\s+(?:board|committee)\b",
+    "housing_credit": r"\([^()]*\bcredit\b[^()]*\)",
+}
 
 
 @dataclass(frozen=True)
@@ -27,6 +45,15 @@ class Term:
     source: str
     entry: str
     mentions: str | None = None
+    exclude: re.Pattern | None = None
+
+    def find(self, text: str) -> re.Match | None:
+        """The first use of the term in the text that is not part of a phrase with another meaning."""
+        other = [m.span() for m in self.exclude.finditer(text)] if self.exclude else []
+        for m in self.match.finditer(text):
+            if not any(a <= m.start() and m.end() <= b for a, b in other):
+                return m
+        return None
 
 
 @dataclass(frozen=True)
@@ -40,24 +67,37 @@ class Definition:
 
 def terms(path: Path = TERMS_PATH) -> list[Term]:
     raw = tomllib.loads(path.read_text())
-    return [Term(k, v["term"], re.compile(v["match"], re.I), v["source"], v["entry"], v.get("mentions"))
+    return [Term(k, v["term"], re.compile(v["match"], re.I), v["source"], v["entry"], v.get("mentions"),
+                 re.compile(OTHER_SENSES[k], re.I) if k in OTHER_SENSES else None)
             for k, v in raw.items()]
 
 
 def excerpt(text: str, mentions: str | None = None, limit: int = LIMIT) -> str:
-    """The publisher's own sentences: those that mention a phrase when one is given, then whole sentences up to the
-    limit. A sentence that only introduces a list (ending in a colon) is left out, since its list may not follow."""
-    pieces = [p.strip() for p in re.split(r"(?<=[.;])\s+", text) if p.strip()]
-    if mentions:
-        pieces = [p for p in pieces if mentions.lower() in p.lower()] or pieces
-    pieces = [p for p in pieces if not p.rstrip(" .;").endswith(":")]
-    kept: list[str] = []
-    for p in pieces:
-        if kept and sum(len(k) + 1 for k in kept) + len(p) > limit:
+    """The publisher's own sentences, whole: those that mention a phrase when one is given (or every sentence, when
+    none does), then whole sentences up to the limit. A sentence is split only at a full stop, so a list joined by
+    semicolons stays whole. A sentence that only introduces a list (ending in a colon) is left out, since its list
+    may not follow. Wherever a sentence is left out, an ellipsis shows the cut."""
+    pieces = [p.strip() for p in SENTENCE_END.split(text) if p.strip()]
+    keep = [i for i, p in enumerate(pieces) if mentions and mentions.lower() in p.lower()] or list(range(len(pieces)))
+    keep = [i for i in keep if not pieces[i].rstrip(" .;").endswith(":")] or keep[:1]
+    kept: list[int] = []
+    for i in keep:
+        if kept and sum(len(pieces[k]) + 1 for k in kept) + len(pieces[i]) > limit:
             break
-        kept.append(p)
-    out = " ".join(kept)
-    return out[:-1] + "." if out.endswith((";", ",")) else (out if out.endswith(".") else out + ".")
+        kept.append(i)
+    parts: list[str] = []
+    for n, i in enumerate(kept):
+        p = pieces[i]
+        if p.endswith((";", ",", ":")):
+            p = p[:-1]
+        if not p.endswith((".", "?", "!")):
+            p += "."
+        if (i > kept[n - 1] + 1) if n else i > 0:
+            parts.append(CUT)
+        parts.append(p)
+    if kept and kept[-1] < len(pieces) - 1:
+        parts.append(CUT)
+    return " ".join(parts)
 
 
 def definitions(raw: dict, registry: dict) -> dict[str, Definition]:
@@ -109,7 +149,7 @@ class Glossary:
             tid = d.term.id
             if tid in self.seen:
                 continue
-            m = d.term.match.search(text)
+            m = d.term.find(text)
             if m and not any(a < m.end() and m.start() < b for a, b, _ in spans):
                 spans.append((m.start(), m.end(), tid))
                 self.seen.add(tid)

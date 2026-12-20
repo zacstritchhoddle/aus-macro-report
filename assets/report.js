@@ -88,17 +88,20 @@ more.addEventListener('click',function(){bar.scrollBy({left:bar.clientWidth*0.7,
 function edges(){nav.classList.toggle('scrolled',bar.scrollLeft>2);nav.classList.toggle('atend',bar.scrollLeft+bar.clientWidth>=bar.scrollWidth-2)}
 bar.addEventListener('scroll',edges,{passive:true});addEventListener('resize',edges);
 function panelOf(el){while(el&&!(el.classList&&el.classList.contains('panel')))el=el.parentNode;return el}
+// a link's or the address's fragment as an id; one that is not valid percent-encoding is taken as it is, so a mistyped
+// address still opens the page
+function idOf(h){try{return decodeURIComponent(h)}catch(e){return h}}
 function show(p){panels.forEach(function(x){x.hidden=x!==p});
  links.forEach(function(a){if(a.getAttribute('href')!=='#'+p.id){a.removeAttribute('aria-current');return}
   a.setAttribute('aria-current','page');var l=a.offsetLeft-bar.offsetLeft,r=l+a.offsetWidth;
   if(l<bar.scrollLeft+20||r>bar.scrollLeft+bar.clientWidth-40)bar.scrollLeft=Math.max(0,l-(bar.clientWidth-a.offsetWidth)/2)});edges()}
-function route(moved){var id=decodeURIComponent(location.hash.slice(1)),t=id?d.getElementById(id):null,p=t?panelOf(t):null;
+function route(moved){var id=idOf(location.hash.slice(1)),t=id?d.getElementById(id):null,p=t?panelOf(t):null;
  if(t&&!p)return;p=p||panels[0];show(p);
  if(moved&&!(t&&t!==p)){var h=p.querySelector('h2');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}
  if(t&&t!==p){t.scrollIntoView();return}
  if(moved){var top=p.getBoundingClientRect().top+scrollY-nav.offsetHeight-16;if(scrollY>top)scrollTo(0,top)}}
 d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||e.metaKey||e.ctrlKey||e.shiftKey)return;
- var t=d.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));if(!t||!t.classList.contains('panel'))return;
+ var t=d.getElementById(idOf(a.getAttribute('href').slice(1)));if(!t||!t.classList.contains('panel'))return;
  e.preventDefault();if(location.hash!=='#'+t.id)history.pushState(null,'','#'+t.id);route(true)});
 addEventListener('popstate',function(){route(true)});addEventListener('hashchange',function(){route(true)});
 route(false)})();
@@ -168,7 +171,8 @@ function draw(){
  var first=Math.min.apply(null,picks.map(function(x){return x.s.pts[0].t}));
  var from=years?Math.max(first,last-years+1e-6):first;
  picks.forEach(function(x){x.in=x.s.pts.filter(function(q){return q.t>=from-1e-9})});
- picks=picks.filter(function(x){return x.in.length});
+ // an indicator with no figure in the range shown is not drawn, but stays in the readout and the sources, saying so
+ var all=picks;picks=picks.filter(function(x){return x.in.length});if(!picks.length)return;
  var x0=Math.min.apply(null,picks.map(function(x){return x.in[0].t})),x1=last;if(x1-x0<1/12){x0-=1/24;x1+=1/24}
  var gs=[],gi={};picks.forEach(function(x){if(!(x.s.g in gi)){gi[x.s.g]=gs.length;gs.push({g:x.s.g,u:x.s.u,lines:[]})}gs[gi[x.s.g]].lines.push(x)});
  var ph=phone.matches,H=gs.length>1?(ph?170:190):(ph?230:270),MT=10,MB=24,CW=ph?8:7.2;
@@ -207,18 +211,19 @@ function draw(){
   g.xh=el('line',{class:'xh',x1:0,x2:0,y1:MT,y2:MT+ph2},svg);g.marks=g.lines.map(function(x){return el('circle',{class:'mk s'+x.c,r:4.5,cx:-9,cy:-9},svg)});
   plot.appendChild(wrap)});
  var ts={};picks.forEach(function(x){x.in.forEach(function(q){ts[q.t.toFixed(4)]=q.t})});
- state={picks:picks,gs:gs,X:X,x0:x0,x1:x1,ML:ML,pw:pw,targets:Object.keys(ts).map(function(k){return ts[k]}).sort(function(a,b){return a-b}),at:-1};
+ state={picks:all,gs:gs,X:X,x0:x0,x1:x1,ML:ML,pw:pw,targets:Object.keys(ts).map(function(k){return ts[k]}).sort(function(a,b){return a-b}),at:-1};
  title.textContent=picks.map(function(x){return x.s.n}).join(' vs ');
  range.textContent=short(picks.map(function(x){return x.in[0]}).sort(function(a,b){return a.t-b.t})[0].p)+' to '+
   short(picks.map(function(x){return x.in[x.in.length-1]}).sort(function(a,b){return b.t-a.t})[0].p);
- readout(-1);table(picks);sources(picks)}
+ readout(-1);table(picks);sources(all)}
 // the value of each indicator in the period that contains time T, or its latest value when T is -1
-function at(x,T){if(T<0)return x.in[x.in.length-1];var half=x.s.s.indexOf('-Q')>0?1/8:1/24,best=null;
+function at(x,T){if(!x.in.length)return null;if(T<0)return x.in[x.in.length-1];var half=x.s.s.indexOf('-Q')>0?1/8:1/24,best=null;
  x.in.forEach(function(q){if(Math.abs(q.t-T)<=half+1e-6&&(!best||Math.abs(q.t-T)<Math.abs(best.t-T)))best=q});return best}
 function readout(i){if(!state)return;state.at=i;var T=i<0?-1:state.targets[i];read.textContent='';
  var cap=document.createElement('div');cap.className='cmp-cap';cap.textContent=i<0?'Latest':'At the date marked';read.appendChild(cap);
  state.picks.forEach(function(x){var q=at(x,T),row=document.createElement('div'),k=document.createElement('i'),b=document.createElement('b'),n=document.createElement('span');
-  row.className='cmp-row';k.className='s'+x.c;b.textContent=q?fmt(x.s,q.v):'No figure';n.textContent=x.s.n+(q?', '+fulln(x.s,q.p):'');
+  row.className='cmp-row';k.className='s'+x.c;b.textContent=q?fmt(x.s,q.v):x.in.length?'No figure':'No figure in this range';
+  n.textContent=x.s.n+(q?', '+fulln(x.s,q.p):'');
   row.appendChild(k);row.appendChild(b);row.appendChild(n);read.appendChild(row)});
  state.gs.forEach(function(g){g.xh.style.opacity=i<0?0:1;if(i>=0){var x=state.X(T);g.xh.setAttribute('x1',x);g.xh.setAttribute('x2',x)}
   g.lines.forEach(function(x,j){var q=i<0?null:at(x,T),m=g.marks[j];
