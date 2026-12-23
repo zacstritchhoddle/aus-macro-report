@@ -62,8 +62,9 @@ jobs:
       - run: pip install -r requirements.txt -r requirements-dev.txt
 
       # Each source is read once and checked against the shape it should have. Sources that fail keep their last
-      # good data, and the run is marked failed at the end. New content must also let the page build and the tests
-      # pass (--check-page); a source whose new content breaks either is held back the same way, so the rest of the
+      # good data, and the run is marked failed at the end, unless every failure is a publisher's temporary outage
+      # (HTTP 503, last read within 14 days), which is only a warning. New content must also let the page build and
+      # the tests pass (--check-page); a source whose new content breaks either is held back the same way, so the rest of the
       # page is still published and the page says which source could not be updated. Reading stops after 12
       # minutes, and finding which new content breaks the page has 2 more: every page build and test run is cut off
       # at the end of those 2 minutes, and new content not yet checked by then is held back, so the step ends inside

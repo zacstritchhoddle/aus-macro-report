@@ -85,7 +85,7 @@ The workflow in `.github/workflows/update.yml` runs at 17 minutes past each hour
 4. Runs the full test suite with pytest and unittest. A failing test is named in the run's annotations, and nothing is published.
 5. Builds `index.html`.
 6. Scans the staged changes for credentials and private keys, commits `data/` and `index.html` as `github-actions[bot]`, moves the commit onto the newest `main` (rebuilding the page and rerunning the tests if `main` moved), scans again and pushes to `main`, which GitHub Pages serves from the repository root. If `main` changed the same data files during the run, it stops with an error rather than overwrite either.
-7. Marks the run as failed if any source could not be read, naming each one in the run's annotations, after publishing whatever did change. A source that fails keeps its last good data, so one unavailable publisher never blanks the page, and the page says which read failed.
+7. Marks the run as failed if any source could not be read, naming each one in the run's annotations, after publishing whatever did change. The exception is a publisher's temporary outage: a source that answers HTTP 503 and was last read within 14 days is a warning in the annotations and does not fail the run on its own. A source that fails keeps its last good data, so one unavailable publisher never blanks the page, and the page says which read failed.
 
 Pull requests run the tests only.
 

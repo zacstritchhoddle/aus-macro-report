@@ -41,6 +41,7 @@ import signal
 import subprocess
 import sys
 import time
+import urllib.error
 from pathlib import Path
 from typing import Callable
 from urllib.parse import urljoin
@@ -327,6 +328,18 @@ def short_error(exc: BaseException) -> str:
     return text if len(text) <= MAX_ERROR_CHARS else text[: MAX_ERROR_CHARS - 1].rstrip() + "…"
 
 
+OUTAGE_DAYS = 14  # long enough for the ABS's announced closure from 23 December 2026 to 4 January 2027
+
+
+def is_outage(exc: BaseException, last_ok_at: str | None, moment: dt.datetime) -> bool:
+    """True when the publisher's own server says it is temporarily unavailable (HTTP 503) and the source was last read
+    within OUTAGE_DAYS. Nothing here can fix that, so it need not fail every run; a longer one may be a retired
+    address, and any other error may be a fault here, so those still do."""
+    if not (isinstance(exc, urllib.error.HTTPError) and exc.code == 503 and last_ok_at):
+        return False
+    return moment - dt.datetime.fromisoformat(last_ok_at) <= dt.timedelta(days=OUTAGE_DAYS)
+
+
 def only_check_times_differ(before: dict, after: dict) -> bool:
     """True when two manifests differ at most in when sources were checked, so there is nothing new to publish."""
     def strip(m: dict) -> dict:
@@ -434,7 +447,8 @@ def run(only: list[str] | None = None, root: Path = DATA_ROOT, get: Get | None =
         raw_root: Path | None = None, deadline_seconds: float | None = None, gate: Gate | None = None,
         gate_seconds: float | None = None, clock: Callable[[], float] = time.monotonic,
         started: float | None = None) -> dict:
-    """Fetch, check, parse and save. Returns {"changed": [...], "unchanged": [...], "failed": {source_id: error}}.
+    """Fetch, check, parse and save. Returns {"changed": [...], "unchanged": [...], "failed": {source_id: error},
+    "outages": [...]}, where outages are the failed sources whose publisher is temporarily unavailable (is_outage).
 
     Without get, reads go through one http.Session that stops reading at deadline_seconds after the start.
     With gate, changed content is kept only if gate passes with it (see Gate); gate_seconds after the start, sources
@@ -444,7 +458,7 @@ def run(only: list[str] | None = None, root: Path = DATA_ROOT, get: Get | None =
     root.mkdir(parents=True, exist_ok=True)
     manifest_path = root / "manifest.json"
     manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
-    result = {"changed": [], "unchanged": [], "failed": {}}
+    result = {"changed": [], "unchanged": [], "failed": {}, "outages": []}
     get = _once(get or http.Session(deadline_seconds=deadline_seconds).get)
     changed: list[dict] = []  # what each changed source had before, to put back if it is held back
 
@@ -489,6 +503,8 @@ def run(only: list[str] | None = None, root: Path = DATA_ROOT, get: Get | None =
                                saved_options=saved_query(src, entry), source=src)
             except Exception as exc:  # a failed source keeps its last good data; the run reports it
                 entry["last_error"] = result["failed"][src.id] = short_error(exc)
+                if is_outage(exc, entry["last_ok_at"], moment):
+                    result["outages"].append(src.id)
                 if raw_root is not None and f.raw:
                     save_raw(raw_root, day, src.id, f.raw, failed=True)
                 with _uninterrupted():
@@ -608,7 +624,8 @@ def same_page(old_page: str, new_page: str) -> bool:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Fetch every registry source and save what changed.")
     ap.add_argument("sources", nargs="*", help="source ids to fetch (default: all)")
-    ap.add_argument("--strict", action="store_true", help="exit 1 if any source fails")
+    ap.add_argument("--strict", action="store_true", help="exit 1 if any source fails, other than in a publisher's "
+                                                            "temporary outage")
     ap.add_argument("--raw", type=Path, help="also keep the raw responses of every source that changed, and of every "
                                              "source that failed, in this folder")
     ap.add_argument("--deadline-minutes", type=float,
@@ -647,8 +664,9 @@ def main(argv: list[str] | None = None) -> int:
     for sid, err in result["failed"].items():
         print(f"failed: {sid}: {err}", file=sys.stderr)
         if os.environ.get("GITHUB_ACTIONS"):  # shown on the workflow run's summary page
-            print(f"::error title=Source not read: {sid}::{err.replace('%', '%25').replace(chr(10), '%0A')}")
-    return 1 if args.strict and result["failed"] else 0
+            level = "warning" if sid in result["outages"] else "error"
+            print(f"::{level} title=Source not read: {sid}::{err.replace('%', '%25').replace(chr(10), '%0A')}")
+    return 1 if args.strict and set(result["failed"]) - set(result["outages"]) else 0
 
 
 if __name__ == "__main__":

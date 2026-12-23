@@ -1,9 +1,12 @@
+import contextlib
 import copy
 import datetime as dt
+import io
 import os
 import json
 import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
 from unittest import mock
 
@@ -23,6 +26,10 @@ def abs_rows(*periods, unit="PCT", key="1"):
 
 def rba(**observations):
     return {sid: {"units": "Per cent", "frequency": "Daily", "observations": obs} for sid, obs in observations.items()}
+
+
+def http_error(code):
+    return urllib.error.HTTPError("https://example.org/t", code, "reason", {}, None)
 
 
 class ValidateTests(unittest.TestCase):
@@ -112,6 +119,54 @@ class RunTests(unittest.TestCase):
             self.run_with(root, rba(A={"2026-01-02": 1.0}), hour=9)
             entry = json.loads((root / "manifest.json").read_text())["t"]
             self.assertEqual((entry["last_ok_at"], entry["last_error"]), ("2026-12-18T09:00:00Z", None))
+
+    def outages_after(self, error, days=1):
+        """The sources a run treats as a publisher's outage, when a source read once fails with error days later."""
+        read = dt.datetime(2026, 12, 23, 2, tzinfo=dt.timezone.utc)
+        src = Source(id="t", publisher="P", title="T", kind="rba_table", url="https://example.org/t")
+        answers = [rba(A={"2026-01-02": 1.0}), error]
+
+        def handler(s, get, f):
+            answer = answers.pop(0)
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(fetch.registry, "load", return_value={"t": src}), \
+                mock.patch.object(fetch, "handler_for", return_value=handler):
+            fetch.run(root=Path(tmp), get=lambda url, **kw: b"", now=lambda: read)
+            result = fetch.run(root=Path(tmp), get=lambda url, **kw: b"", now=lambda: read + dt.timedelta(days=days))
+        self.assertIn("t", result["failed"])  # recorded as not read either way, so the page says so
+        return result["outages"]
+
+    def test_a_503_from_a_source_read_recently_is_an_outage(self):
+        self.assertEqual(self.outages_after(http_error(503)), ["t"])
+
+    def test_a_503_that_outlasts_the_time_allowed_is_not_an_outage(self):
+        self.assertEqual(self.outages_after(http_error(503), days=fetch.OUTAGE_DAYS + 1), [])
+
+    def test_any_other_failure_is_not_an_outage(self):
+        for error in (http_error(404), http_error(500), ValueError("no Series ID row in the table")):
+            with self.subTest(str(error)):
+                self.assertEqual(self.outages_after(error), [])
+
+    def strict_run(self, failed, outages):
+        result = {"changed": [], "unchanged": [], "failed": dict.fromkeys(failed, "HTTPError: x"), "outages": outages}
+        out = io.StringIO()
+        with mock.patch.object(fetch, "run", return_value=result), \
+                mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            return fetch.main(["--strict"]), out.getvalue()
+
+    def test_a_strict_run_warns_of_outages_and_fails_only_on_other_failures(self):
+        code, out = self.strict_run(["a"], ["a"])
+        self.assertEqual(code, 0)
+        self.assertIn("::warning title=Source not read: a::", out)
+        code, out = self.strict_run(["a", "b"], ["a"])
+        self.assertEqual(code, 1)
+        self.assertIn("::warning title=Source not read: a::", out)
+        self.assertIn("::error title=Source not read: b::", out)
 
     def test_a_source_that_has_never_been_read_is_recorded_as_failed(self):
         with tempfile.TemporaryDirectory() as tmp:
