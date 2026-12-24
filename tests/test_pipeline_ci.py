@@ -50,7 +50,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("pytest", (ROOT / "requirements-dev.txt").read_text())
 
     def test_the_run_starts_from_main_and_rebases_before_pushing(self):
-        self.assertRegex(self.text, r"actions/checkout@v4\n        with:\n          ref: main")
+        self.assertRegex(self.text, r"actions/checkout@v\d+\n        with:\n          ref: main")
         publish = self.step("Check for secrets and publish")
         order = [publish.index(s) for s in ("git commit", "git fetch -q origin main", "git rebase -q origin/main",
                                             "git push -q origin HEAD:main")]

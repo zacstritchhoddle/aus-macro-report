@@ -930,17 +930,18 @@ def is_offline(d: Data, sid: str) -> bool:
 
 
 def offline_note(d: Data, publisher: str, ids: list[str]) -> str:
-    """One plain line for all of a publisher's sources that its offline service supplies."""
+    """One plain line for all of a publisher's sources that could not be read while its services are offline."""
     status = [d.status(sid) for sid in ids]
     tried = max((day for s in status if (day := sydney_day(s["checked_at"]))), default=None)
     read = sorted({day for sid, s in zip(ids, status) if (day := sydney_day(s["last_ok_at"] or d.retrieved(sid)))})
     who = publisher if publisher == "Treasury" else f"the {publisher}"
     copies = ("the last copies saved" if not read else f"the copies read on {story.day(read[0])}" if len(read) == 1 else
               f"the copies read between {story.day(read[0])} and {story.day(read[-1])}")
-    return (story.sentence(f"{who}'s online data service was unavailable when this page last checked it"
+    return (story.sentence(f"{who}'s online services were unavailable when this page last checked them"
                            + (f", on {story.day(tried)}" if tried else ""))
-            + f" The {publisher} figures that come from it are {copies}, and anything released there since is not shown "
-              "yet. The page checks every hour and will update when the service returns.")
+            + f" The {publisher} figures and text here are {copies}, anything {who} has released since is not shown yet, "
+              "and links to its website may not open. The page checks every hour and will update when the services "
+              "return.")
 
 
 def read_notes(d: Data, ids: list[str], today: dt.date) -> list[str]:

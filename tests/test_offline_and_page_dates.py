@@ -28,9 +28,10 @@ class OfflineNoteTests(unittest.TestCase):
         for sid in ("abs_labour_force", "abs_wpi"):
             d.raw[sid], d.manifest[sid] = {}, dict(OFFLINE)
         self.assertEqual(report.read_notes(d, ["abs_labour_force", "abs_wpi"], TODAY), [
-            "The ABS's online data service was unavailable when this page last checked it, on 24 December 2026. The "
-            "ABS figures that come from it are the copies read on 23 December 2026, and anything released there since "
-            "is not shown yet. The page checks every hour and will update when the service returns."])
+            "The ABS's online services were unavailable when this page last checked them, on 24 December 2026. The ABS "
+            "figures and text here are the copies read on 23 December 2026, anything the ABS has released since is not "
+            "shown yet, and links to its website may not open. The page checks every hour and will update when the "
+            "services return."])
 
     @unittest.skipUnless(HAVE_DATA, "needs fetched data")
     def test_every_section_that_prints_a_figure_from_a_failed_source_says_so(self):
