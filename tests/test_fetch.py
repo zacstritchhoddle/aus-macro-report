@@ -61,6 +61,14 @@ class ValidateTests(unittest.TestCase):
         with self.assertRaisesRegex(validate.SchemaError, "now ends"):
             validate.check("abs_data", {}, abs_rows("2026-Q1"), abs_rows("2026-Q1", "2026-Q2"))
 
+    def test_an_index_given_a_new_base_year_passes(self):
+        def index(units, **obs):
+            return {"A": {"units": units, "frequency": "Monthly", "observations": obs}}
+        old = index("Index, 2024/25=100", **{"2027-03-31": 112.0})
+        validate.check("rba_table", {}, index("Index, 2025/26=100", **{"2027-03-31": 101.0, "2027-04-30": 102.0}), old)
+        with self.assertRaisesRegex(validate.SchemaError, "unit"):
+            validate.check("rba_table", {}, index("Per cent", **{"2027-04-30": 1.0}), old)
+
     def test_revised_values_pass(self):
         old = rba(A={"2026-01-02": 1.0})
         validate.check("rba_table", {}, rba(A={"2026-01-02": 1.1}), old)

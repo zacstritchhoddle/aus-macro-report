@@ -144,6 +144,12 @@ def _name(ident: tuple) -> object:
     return dict(ident) if ident and isinstance(ident[0], tuple) else ident[0]
 
 
+def _unit_kind(unit: str) -> str:
+    """A unit without the base period of an index. The RBA moves the Index of Commodity Prices to a new base year from
+    time to time and restates the whole series on it, which is not a change of measure."""
+    return re.sub(r"\d{4}(?:[/\u2013-]\d{2,4})?\s*=\s*100\b", "=100", unit)
+
+
 def _series_checks(new: dict[tuple, tuple[str, dict]], old: dict[tuple, tuple[str, dict]] | None) -> None:
     if not old:
         return
@@ -151,7 +157,7 @@ def _series_checks(new: dict[tuple, tuple[str, dict]], old: dict[tuple, tuple[st
         if ident not in new:
             raise SchemaError(f"series {_name(ident)} is no longer published")
         new_unit, new_values = new[ident]
-        if new_unit != unit:
+        if _unit_kind(new_unit) != _unit_kind(unit):
             raise SchemaError(f"series {_name(ident)} changed unit from {unit} to {new_unit}")
         if max(new_values) < max(values):
             raise SchemaError(f"series {_name(ident)} now ends at {max(new_values)}, before {max(values)}")

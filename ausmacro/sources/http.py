@@ -58,6 +58,8 @@ def _open(url: str, accept: str, timeout: float, budget: float, clock: Callable[
         while True:
             chunk = resp.read(CHUNK)
             if not chunk:
+                if resp.length:  # the connection closed early, which read() with a size does not report
+                    raise http.client.IncompleteRead(b"".join(chunks), resp.length)
                 return b"".join(chunks)
             chunks.append(chunk)
             if clock() - started > budget:

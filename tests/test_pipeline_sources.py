@@ -3,6 +3,8 @@ responses and pages in the publishers' formats; the expected values are written 
 import http.client
 import io
 import socket
+import threading
+import time
 import unittest
 import urllib.error
 from unittest import mock
@@ -11,6 +13,8 @@ from ausmacro.sources import glossary, http as ahttp, rba_csv
 
 
 class Response(io.BytesIO):
+    length = 0  # as http.client's response has once its whole body has been read
+
     def __enter__(self):
         return self
 
@@ -49,6 +53,20 @@ class ModuleGetTests(unittest.TestCase):
     def test_a_5xx_answer_is_retried(self):
         result, calls = self.read([http_error(503), b"body"])
         self.assertEqual((result, len(calls)), (b"body", 2))
+
+    def test_a_response_that_ends_before_its_stated_length_is_not_accepted(self):
+        """A publisher's server that closes the connection part way, over a real socket."""
+        with socket.create_server(("127.0.0.1", 0)) as server:
+            def answer():
+                conn, _ = server.accept()
+                with conn:
+                    conn.recv(4096)
+                    conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 100\r\n\r\n24-Dec-2026,0.6")
+            thread = threading.Thread(target=answer)
+            thread.start()
+            with self.assertRaises(http.client.IncompleteRead):
+                ahttp._open(f"http://127.0.0.1:{server.getsockname()[1]}/", "*/*", 5, 5, time.monotonic)
+            thread.join()
 
     def test_a_truncated_response_is_retried(self):
         result, calls = self.read([http.client.IncompleteRead(b"part"), b"whole body"])
