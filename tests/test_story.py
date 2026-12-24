@@ -45,6 +45,14 @@ class StoryTests(unittest.TestCase):
             s = quiet("2025-01", moves, last)
             self.assertEqual(story.size(s, s.previous, s.latest), word, last)
 
+    def test_a_move_between_two_ranks_is_measured_against_the_point_between_them(self):
+        # Monthly CPI inflation to October 2026: the 90th percentile of these 16 moves lies midway between the 14th (0.5)
+        # and the 15th (0.9), at 0.7, so a move of 0.6, bigger than 87.5 per cent of them, is not large.
+        moves = [0.1, 0.2, -0.2, 0.2, -0.2, 0.2, -0.3, 0.3, -0.3, 0.4, -0.4, 0.4, -0.4, 0.5, -0.9, 1.1]
+        for last, word in ((0.6, "moderate"), (0.8, "large")):
+            s = quiet("2025-01", moves, last)
+            self.assertEqual(story.size(s, s.previous, s.latest), word, last)
+
     def test_over_year(self):
         s = S("x", monthly("2025-10", [3.8] + [4.0] * 12))
         self.assertEqual(story.over_year(s), "up from 3.8% a year earlier")

@@ -30,7 +30,7 @@ Each section begins with what changed. A short lead states the latest move in pl
 
 Every chart is drawn separately for desktop and phone screens, gives a readout on hover or tap, and carries its data table.
 
-When the latest attempt to read a source failed (from `checked_at`, `last_ok_at` and `last_error` in `data/manifest.json`), or an ABS release's scheduled next release date has passed while its release page still shows the earlier period, the sections built from that source, and the About panel, say so in a plain line.
+When the latest attempt to read a source failed (from `checked_at`, `last_ok_at` and `last_error` in `data/manifest.json`), or an ABS release's scheduled next release date has passed while its release page still shows the earlier period, the sections built from that source, and the About panel, say so in a plain line. When a publisher's own service says it is unavailable, one line for that publisher says so, with the date of the copies used. The Summary and Compare say so too. The first run after the service returns reads whatever was released in the meantime, and the line goes.
 
 ### Official statements, tested against the data
 
@@ -43,7 +43,7 @@ Each section quotes, word for word, sentences from the RBA's latest monetary pol
 | A forecast: not testable yet | The sentence forecasts a period that has not been published |
 | Latest data | The sentence names an indicator but makes no claim the rules can settle, so the latest figure is shown for context |
 
-A claim about the past is tested against the data as they stood when the document was published, and any newer data are reported beside it. A sentence that names a cause is noted as such, because the data show a change but not what caused it. Sentences about the budget are quoted without a verdict.
+A claim about the past is tested against the data as they stood when the document was published, and any newer data are reported beside it. A sentence that names a cause is noted as such, because the data show a change but not what caused it. Sentences about the budget are quoted without a verdict. A claim the data here can't settle is shown beside the latest figures without a verdict: one that covers a longer time than the latest move ("over the past year"), is denied ("has not risen"), or is about the risks to an indicator, a component of it, a state or another economy rather than the indicator itself.
 
 ### Definitions from the source
 

@@ -335,7 +335,7 @@ def inflation(d: Data) -> Panel:
     body = line(d, "c-cpi", ["cpi_m_10001", "cpi_m_999902"], band=True)
     return Panel("inflation", "Inflation", "Inflation", text, body,
                  release_sources(d, "abs_cpi_release") + data_sources(d, "cpi_m_10001", "cpi_m_999902"),
-                 ids=ids_of(d, "cpi_m_10001", "cpi_m_999902"))
+                 ids=ids_of(d, "cpi_m_10001", "cpi_m_999902") + ["rba_statement"])  # which states the target band
 
 
 def labour(d: Data) -> Panel:
@@ -401,8 +401,8 @@ def external(d: Data) -> Panel:
     body = bars(d, "c-goods", "goods_balance", years=3) + line(d, "c-aud", ["aud_usd"], years=3)
     return Panel("external", "External", "Trade, the current account and the dollar", text, body,
                  release_sources(d, "abs_itgs_release", "abs_bop_release")
-                 + data_sources(d, "goods_balance", "current_account", "aud_usd", "aud_usd_daily"),
-                 ids=ids_of(d, "goods_balance", "current_account", "aud_usd"))
+                 + data_sources(d, "goods_balance", "current_account", "tot", "aud_usd", "aud_usd_daily"),
+                 ids=ids_of(d, "goods_balance", "current_account", "tot", "aud_usd"))
 
 
 def _terms(s: Series) -> str:
@@ -571,10 +571,10 @@ def policy(d: Data) -> Panel:
         srcs.append((f"RBA, media release {mr['media_release_number']}", mr["media_release_url"]))
     srcs.append((f"{d.publisher('rba_cash_rate')}, {d.title('rba_cash_rate')}", d.read_url("rba_cash_rate")))
     return Panel("policy", "Policy", "Interest rates and credit", text, body,
-                 srcs + data_sources(d, "cash_rate", "mortgage_rate_outstanding", "credit_housing")
+                 srcs + data_sources(d, "cash_rate", "cpi_m_999902", "mortgage_rate_outstanding", "credit_housing")
                  + release_sources(d, "abs_lending_release"),
                  ids=["rba_cash_rate", "rba_statement", "abs_lending_release"]
-                 + ids_of(d, "cash_rate", "mortgage_rate_outstanding", "credit_housing", "new_loans_q"))
+                 + ids_of(d, "cash_rate", "cpi_m_999902", "mortgage_rate_outstanding", "credit_housing", "new_loans_q"))
 
 
 def target_on(d: Data, day: str) -> float | None:
@@ -900,7 +900,7 @@ def summary(d: Data, panels: list[Panel], keys: list[str]) -> Panel:
              f'<tbody>{"".join(rows)}</tbody></table></div>')
     changes = "".join(f'<li><a href="#{p.id}">{esc(p.title)}</a>: {first_sentence(p.lead)}</li>' for p in panels if p.lead)
     body = f'{focus}<h2 class="sub">What changed</h2><ul class="findings">{changes}</ul>{board}'
-    return Panel("summary", "Summary", "Summary", "", body)
+    return Panel("summary", "Summary", "Summary", "", body, ids=[d[k].source for k in keys])
 
 
 def first_sentence(html: str) -> str:
@@ -924,16 +924,39 @@ def sydney_day(stamp: str | None) -> str | None:
     return t.astimezone(ZONE).date().isoformat()
 
 
+def is_offline(d: Data, sid: str) -> bool:
+    """Whether the publisher answered the latest attempt to read a source by saying its service is unavailable."""
+    return bool(re.match(r"HTTPError: HTTP Error 503\b", str(d.status(sid)["last_error"] or "")))
+
+
+def offline_note(d: Data, publisher: str, ids: list[str]) -> str:
+    """One plain line for all of a publisher's sources that its offline service supplies."""
+    status = [d.status(sid) for sid in ids]
+    tried = max((day for s in status if (day := sydney_day(s["checked_at"]))), default=None)
+    read = sorted({day for sid, s in zip(ids, status) if (day := sydney_day(s["last_ok_at"] or d.retrieved(sid)))})
+    who = publisher if publisher == "Treasury" else f"the {publisher}"
+    copies = ("the last copies saved" if not read else f"the copies read on {story.day(read[0])}" if len(read) == 1 else
+              f"the copies read between {story.day(read[0])} and {story.day(read[-1])}")
+    return (story.sentence(f"{who}'s online data service was unavailable when this page last checked it"
+                           + (f", on {story.day(tried)}" if tried else ""))
+            + f" The {publisher} figures that come from it are {copies}, and anything released there since is not shown "
+              "yet. The page checks every hour and will update when the service returns.")
+
+
 def read_notes(d: Data, ids: list[str], today: dt.date) -> list[str]:
-    """Plain lines on sources whose latest read failed, from the manifest, and on ABS releases whose scheduled next
-    release date has passed while the release page read still shows the earlier period."""
-    out = []
-    for sid in dict.fromkeys(ids):
-        if sid not in d.registry or (sid not in d.raw and sid not in d.releases):
-            continue
+    """Plain lines on publishers that are offline and on other sources whose latest read failed, from the manifest, and
+    on ABS releases whose scheduled next release date has passed while the release page read still shows the earlier
+    period."""
+    known = [sid for sid in dict.fromkeys(ids) if sid in d.registry and (sid in d.raw or sid in d.releases)]
+    offline: dict[str, list[str]] = {}
+    for sid in known:
+        if is_offline(d, sid):
+            offline.setdefault(d.publisher(sid), []).append(sid)
+    out = [offline_note(d, publisher, sids) for publisher, sids in offline.items()]
+    for sid in known:
         name = f"{d.publisher(sid)}, {d.title(sid)}"
         status = d.status(sid)
-        if status["last_error"]:
+        if status["last_error"] and not is_offline(d, sid):
             tried = sydney_day(status["checked_at"])
             ok = sydney_day(status["last_ok_at"] or d.retrieved(sid))
             when = f", on {story.day(tried)}" if tried else ""
@@ -956,6 +979,27 @@ def read_notes(d: Data, ids: list[str], today: dt.date) -> list[str]:
                                       f"for {story.day(r.next_release_date)}, but the release page read for this page "
                                       f"still shows {r.reference_period}"))
     return out
+
+
+def latest_release(d: Data) -> str:
+    """The latest date on which a publisher released data or a document this page uses. An ABS release counts only once
+    the figures read reach the period it reports, since its page can be read while the ABS's data service is offline."""
+    def reached(sid: str, period: str) -> bool:
+        fed = [s for s in d.series.values() if s.source in d.registry and d.registry[s.source].get("release") == sid
+               and freq(s.latest) == freq(period)]
+        return not fed or any(s.latest >= period for s in fed)
+
+    dates = [r.release_date for sid, r in d.releases.items() if r.release_date and reached(sid, r.period)]
+    for sid, content in d.raw.items():
+        if sid not in d.registry or sid in CROSS_CHECKS or not isinstance(content, dict):
+            continue
+        if d.registry[sid].kind == "rba_table":
+            dates += [s["publication_date"] for s in content.values() if isinstance(s, dict) and s.get("publication_date")]
+        elif d.registry[sid].kind == "treasury_index":
+            dates.append(content.get("release_date"))
+        elif sid in ("rba_statement", "rba_icp_release"):
+            dates.append(content.get("date"))
+    return max(filter(None, dates))
 
 
 def published(d: Data, sid: str) -> str | None:
@@ -1009,7 +1053,7 @@ def comparison(d: Data) -> Panel:
     text = (f'<p class="lede">Choose up to three of the {n} monthly and quarterly indicators in this report and see '
             f'them over time. Indicators measured in different units are drawn on separate charts that share the same '
             f'dates, so each keeps its own scale.</p>')
-    return Panel("compare", "Compare", "Compare indicators", text, html)
+    return Panel("compare", "Compare", "Compare indicators", text, html, ids=list(compare.payload(d, label)["sources"]))
 
 
 # ------------------------------------------------------------------ the page
@@ -1059,8 +1103,7 @@ def build(d: Data | None = None, now: dt.datetime | None = None) -> str:
     tabs = ('<nav class="tabs" aria-label="Report sections"><div class="tabsin">'
             + "".join(f'<a href="#{p.id}"{" aria-current=\"page\"" if i == 0 else ""}>{esc(p.tab)}</a>'
                       for i, (p, _) in enumerate(panels)) + "</div></nav>")
-    released = max([r.release_date for r in d.releases.values() if r.release_date]
-                   + [d.raw.get(s, {}).get("date") or "" for s in ("rba_statement", "rba_icp_release")])
+    released = latest_release(d)
     publishers = ", ".join(sorted({s.publisher for sid, s in d.registry.items() if sid in d.raw}))
     description = (f"Australian macroeconomic report built live from official {publishers} data, updated "
                    f"{story.day(now.date().isoformat())}.")

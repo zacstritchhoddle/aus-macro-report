@@ -175,6 +175,14 @@ def shown_move(s: Series, a: str, b: str) -> float:
     return round(abs(y - x), s.decimals)
 
 
+def percentile(ordered: list[float], share: float) -> float:
+    """The value a share of the way through sorted values, between the two nearest when it falls between them."""
+    at = share * (len(ordered) - 1)
+    low = int(at)
+    high = min(low + 1, len(ordered) - 1)
+    return ordered[low] + (at - low) * (ordered[high] - ordered[low])
+
+
 def size(s: Series, a: str, b: str) -> str:
     """'small', 'moderate' or 'large': where this move ranks among every earlier move in the same series, each
     measured between the values as the report shows them, so the word fits the figures printed beside it. Moves of
@@ -186,7 +194,8 @@ def size(s: Series, a: str, b: str) -> str:
     if len(earlier) < 8:
         return "moderate"
     earlier.sort()
-    small, large = (earlier[int(share * (len(earlier) - 1))] for share in (SMALL_SHARE, LARGE_SHARE))
+    tiny = 1e-9  # the cut points are calculated in floating point
+    small, large = percentile(earlier, SMALL_SHARE) + tiny, percentile(earlier, LARGE_SHARE) + tiny
     move = shown_move(s, a, b)
     return "small" if move <= small else ("large" if move > large else "moderate")
 

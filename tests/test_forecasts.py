@@ -237,6 +237,13 @@ class SmpFootnoteSplitTests(unittest.TestCase):
         self.assertIn("(a) Forecasts finalised on 28 October.", notes)
         self.assertIn("(b) Forecasts are rounded to the first decimal point. Shading indicates historical data.", notes)
 
+    def test_a_footnote_wrapped_over_source_lines_is_one_note(self):
+        parser = forecasts._TableCollector()
+        parser.feed("<table><tfoot><tr><td><p>(a) Forecasts finalised on\n   28 October.<br>(b) Forecasts are rounded to"
+                    "\n   the first decimal point.</p></td></tr></tfoot></table>")
+        self.assertEqual(parser.tables[0]["notes"], ["(a) Forecasts finalised on 28 October.",
+                                                     "(b) Forecasts are rounded to the first decimal point."])
+
     def test_notes_run_together_after_a_full_stop_are_split_at_their_markers(self):
         self.assertEqual(forecasts._split_notes("(a) Forecasts finalised on 28 October.(b) Forecasts are rounded."),
                          ["(a) Forecasts finalised on 28 October.", "(b) Forecasts are rounded."])

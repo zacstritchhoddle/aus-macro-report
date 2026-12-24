@@ -1034,7 +1034,7 @@ class _TableCollector(HTMLParser):
         if self._sub is not None and not self._sup:
             self._sub.append(data)
         if self._note is not None:
-            self._note.append(data)
+            self._note.append(re.sub(r"\s+", " ", data))  # only a <br> starts a new line, not the page's source
         if self._cell is not None and not self._sup:
             self._cell[1].append(data)
 

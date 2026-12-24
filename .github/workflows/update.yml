@@ -177,9 +177,10 @@ jobs:
           echo "::error title=Not published::the update could not be pushed after 3 tries"
           exit 1
 
+      # The fetch step has already named each source in the annotations, as a warning when its publisher is offline and
+      # as an error otherwise.
       - name: Report failed sources
         if: steps.fetch.outcome == 'failure'
         run: |
           echo "One or more sources could not be read. Their last good data was kept, and the manifest says why."
-          python -c "import json; m = json.load(open('data/manifest.json')); [print(f'::error title=Source not read::{k}: {v[\"last_error\"]}') for k, v in sorted(m.items()) if v.get('last_error')]"
           exit 1
