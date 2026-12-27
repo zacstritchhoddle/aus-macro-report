@@ -508,7 +508,11 @@ def forecast_table(rows: list, labels: dict[str, str], actual: set[str], fmt=sho
             return f'<td class="out" data-p="{period(p, True)}">{shown}<span class="vh"> (outcome)</span></td>'
         return f'<td data-p="{period(p, p in whole)}">{shown}</td>'
 
-    head = "".join(f"<th>{esc(period_full(p) if '-Q' in p else p)}{' (outcome)' if p in whole else ''}</th>" for p in periods)
+    def heading(p: str) -> str:  # the year, or the month and year, is kept on one line
+        when, quarter = (period_full(p).removesuffix(" quarter"), " quarter") if "-Q" in p else (p, "")
+        return f'<th><span class="nb">{esc(when)}</span>{quarter}{" (outcome)" if p in whole else ""}</th>'
+
+    head = "".join(map(heading, periods))
     body = "".join(f"<tr><th>{esc(labels[k])}</th>" + "".join(cell(k, p) for p in periods) + "</tr>" for k in keys)
     return f'<div class="sbwrap"><table class="fc"><thead><tr><th></th>{head}</tr></thead><tbody>{body}</tbody></table></div>'
 

@@ -21,9 +21,14 @@ def tw(s: str, size: float, per: float = CH_NUM) -> float:
     return len(s) * size * per
 
 
-def tick(v: float) -> str:
-    s = f"{round(v, 6):g}"
-    return s.replace("-", MINUS)
+def decimals(v: float) -> int:
+    return len(f"{round(v, 6):f}".rstrip("0").split(".")[1])
+
+
+def tick_labels(values: list[float]) -> list[str]:
+    """The figures on a scale, all with the decimals its finest one needs, and with thousands marked."""
+    dp = max(map(decimals, values))
+    return [f"{round(v, 6) + 0:,.{dp}f}".replace("-", MINUS) for v in values]
 
 
 def spread(ys: list[float], gap: float, lo: float = -math.inf, hi: float = math.inf) -> list[float]:
@@ -51,16 +56,12 @@ def spread(ys: list[float], gap: float, lo: float = -math.inf, hi: float = math.
 
 
 def ticks(lo: float, hi: float, step: float, cap: int = 6) -> list[float]:
-    """Desktop ticks, or every second one (on multiples of 2*step) when there would be more than cap."""
-    n = int(round((hi - lo) / step)) + 1
-    if n <= cap:
-        return [round(lo + i * step, 6) for i in range(n)]
-    s2 = step * 2
-    first = math.ceil(lo / s2 - 1e-9) * s2
-    out, v = [], first
-    while v <= hi + 1e-9:
-        out.append(round(v, 6)); v += s2
-    return out
+    """The scale's gridlines from lo to hi. With more than cap of them the step is doubled and the scale widened to
+    whole steps, so a chart always starts and ends on a labelled line."""
+    if int(round((hi - lo) / step)) + 1 > cap:
+        step *= 2
+        lo, hi = math.floor(lo / step + 1e-9) * step, math.ceil(hi / step - 1e-9) * step
+    return [round(lo + i * step, 6) for i in range(int(round((hi - lo) / step)) + 1)]
 
 
 def pick_x(positions: list[tuple[float, str]], left: float, right: float, size: float = FT, gap: float = 14) -> list[tuple[float, str, str]]:
@@ -90,7 +91,8 @@ def line_chart_m(cid, series, ylo, yhi, ystep, xlabels_at, band=None, fmt=lambda
     h = 154 if small else 222
     mt, mb = 12, 32
     tv = ticks(ylo, yhi, ystep, cap=4 if small else 6)
-    ml = math.ceil(8 + max(tw(tick(v), FT) for v in tv))
+    ylo, yhi = tv[0], tv[-1]
+    ml = math.ceil(8 + max(tw(t, FT) for t in tick_labels(tv)))
     keys = list(series[0]["data"].keys()); n = len(keys)
     ends = [s.get("end", fmt(s["data"][keys[-1]])) for s in series]
     mr = math.ceil(7 + 4 + max(tw(e, FV) for e in ends)) if endlabels else 12
@@ -101,9 +103,9 @@ def line_chart_m(cid, series, ylo, yhi, ystep, xlabels_at, band=None, fmt=lambda
     if band:
         lo, hi, lab = band
         o.append(f'<rect class="band" x="{ml}" y="{Y(hi):.1f}" width="{pw}" height="{Y(lo)-Y(hi):.1f}"/>')
-    for v in tv:
+    for v, lab in zip(tv, tick_labels(tv)):
         o.append(f'<line class="grid" x1="{ml}" x2="{ml+pw}" y1="{Y(v):.1f}" y2="{Y(v):.1f}"/>')
-        o.append(f'<text class="ytick" x="{ml-6}" y="{Y(v)+4.5:.1f}">{tick(v)}</text>')
+        o.append(f'<text class="ytick" x="{ml-6}" y="{Y(v)+4.5:.1f}">{lab}</text>')
     if ylo < 0 < yhi:
         o.append(f'<line class="axis" x1="{ml}" x2="{ml+pw}" y1="{Y(0):.1f}" y2="{Y(0):.1f}"/>')
     # no band label inside a phone line chart: the band is keyed in the legend row above the chart (band_key)
@@ -143,16 +145,17 @@ def vbar_chart_m(cid, data, ylo, yhi, ystep, col, xlabels_at, labelled, fmt=lamb
     mt, mb = 14, 30
     keys = list(data.keys()); n = len(keys)
     tv = ticks(ylo, yhi, ystep, cap=6)
-    ml = math.ceil(8 + max(tw(tick(v), FT) for v in tv))
+    ylo, yhi = tv[0], tv[-1]
+    ml = math.ceil(8 + max(tw(t, FT) for t in tick_labels(tv)))
     last_lab = keys[-1] in labelled
     mr = math.ceil(tw(fmt(data[keys[-1]]), FV) + 4) if last_lab else 6
     pw, ph = w - ml - mr, h - mt - mb
     slot = pw / n; bw = min(18, slot * 0.62); rx = min(3, bw * 0.25)
     Y = lambda v: mt + ph * (yhi - v) / (yhi - ylo)
     o = [f'<svg class="chart chart-m" viewBox="0 0 {w} {h}" role="img" aria-labelledby="{cid}-t">']
-    for v in tv:
+    for v, lab in zip(tv, tick_labels(tv)):
         o.append(f'<line class="grid" x1="{ml}" x2="{ml+pw}" y1="{Y(v):.1f}" y2="{Y(v):.1f}"/>')
-        o.append(f'<text class="ytick" x="{ml-6}" y="{Y(v)+4.5:.1f}">{tick(v)}</text>')
+        o.append(f'<text class="ytick" x="{ml-6}" y="{Y(v)+4.5:.1f}">{lab}</text>')
     for i, k in enumerate(keys):
         val = data[k]; cx = ml + slot * (i + 0.5)
         y0, y1 = Y(max(0, val)), Y(min(0, val))

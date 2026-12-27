@@ -26,7 +26,7 @@ class TickTests(unittest.TestCase):
             for t in ticks:
                 self.assertNotIn("e-", t)
                 self.assertNotIn("-", t)  # a hyphen; negatives take the minus sign, as on the phone chart
-            self.assertIn("0", ticks)
+            self.assertIn("0.0", ticks)
 
 
 class TimeLabelTests(unittest.TestCase):

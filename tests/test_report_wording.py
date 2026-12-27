@@ -29,7 +29,7 @@ class ReportWordingTests(unittest.TestCase):
     def test_forecast_table_columns_line_up_with_headings(self):
         rows = [["cpi", "2028-Q4", 2.4], ["cpi", "2026-Q4", 4.5], ["cpi", "2027-Q4", 2.7], ["gdp", "2026-Q4", 1.6]]
         html = report.forecast_table(rows, {"cpi": "CPI", "gdp": "GDP"}, {"2026-Q4"})
-        heads = re.findall(r"<th>([^<]*)</th>", html.split("<tbody>")[0])
+        heads = [re.sub(r"<[^>]+>", "", h) for h in re.findall(r"<th>(.*?)</th>", html.split("<tbody>")[0])]
         self.assertEqual(heads, ["", "Dec 2026 quarter (outcome)", "Dec 2027 quarter", "Dec 2028 quarter"])
         cells = re.findall(r"<tr><th>CPI</th>(.*?)</tr>", html)[0]
         self.assertEqual(re.findall(r"<td[^>]*>([^<]*)</td>", cells), ["4.5", "2.7", "2.4"])

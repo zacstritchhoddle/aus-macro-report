@@ -17,12 +17,12 @@ a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
 .mast{max-width:920px;margin:0 auto;padding:36px 0 18px;border-bottom:1px solid var(--ink);text-align:center}
 .kicker{font-family:var(--sans);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
 h1{font-family:var(--serif);font-weight:600;font-size:44px;margin:6px 0 4px;line-height:1.1}
-.dateline{font-family:var(--sans);font-size:13px;color:var(--ink2)}
+.dateline{text-wrap:balance;font-family:var(--sans);font-size:13px;color:var(--ink2)}
 .row{display:grid;grid-template-columns:minmax(0,1fr);max-width:720px;margin:0 auto}
 .main{min-width:0}
 .cite{font-family:var(--sans);font-size:13px;line-height:1.45;color:var(--ink2);padding-top:6px}
 .srcs{margin-top:28px;padding-top:14px;border-top:1px solid var(--rule)}
-.srclist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));column-gap:28px}
+.srclist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));column-gap:28px}
 .cite p{margin:0 0 8px}
 
 .qlab{font-family:var(--sans);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
@@ -79,10 +79,12 @@ ol.watch{list-style:none;padding:0;margin:10px 0 0}
 .tnote{font-family:var(--sans);font-size:13px;color:var(--ink2);margin:6px 0 0}
 @media (min-width:640px){.qpair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 ol.watch li{display:grid;grid-template-columns:190px 1fr;column-gap:16px;padding:12px 0;border-bottom:1px solid var(--rule)}
+ol.watch li:last-child{border-bottom:0}
 .wdate{font-family:var(--sans);font-size:14px;font-weight:700;grid-row:span 2}
 .wwhat{font-family:var(--sans);font-weight:600;font-size:16px}
 .wwhy{font-size:16px;color:var(--ink2)}
 .wwhy a{padding-block:4px}
+footer a{white-space:nowrap}
 footer{max-width:920px;margin:48px auto 0;padding-top:12px;border-top:1px solid var(--rule);font-family:var(--sans);font-size:12px;color:var(--ink2)}
 .seg{display:inline-flex;border:1px solid var(--axis);border-radius:6px;overflow:hidden;margin:8px 0 2px}
 .seg button{font-family:var(--sans);font-size:13px;background:none;color:var(--ink2);border:0;padding:5px 12px;cursor:pointer}
@@ -91,7 +93,7 @@ footer{max-width:920px;margin:48px auto 0;padding-top:12px;border-top:1px solid 
 .seg button:focus-visible{outline-offset:-3px}
 .view .fsub{margin-top:8px}
 .srchead{font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:11px;margin-bottom:6px;color:var(--ink)}
-details.src{margin:0 0 2px}details.src summary{cursor:pointer;color:var(--ink2);list-style:none;padding:3px 0;min-height:24px}
+details.src{margin:0 0 2px}details.src summary{font-family:var(--sans);font-size:14px;cursor:pointer;color:var(--ink2);list-style:none;padding:3px 0;min-height:24px}
 details.src summary::-webkit-details-marker{display:none}
 details.src summary::before{content:"+ ";font-weight:700;color:var(--link)}
 details.src[open] summary::before{content:"− "}
@@ -113,6 +115,7 @@ table.fc{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:1
 .fc th,.fc td{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid var(--rule);vertical-align:top}
 .fc thead th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2)}
 .fc td.out{background:var(--rule)}
+.nb{white-space:nowrap}
 /* the widest table scrolls in its own box, not the page */
 .sbwrap:has(table.fc){overflow-x:auto}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -156,7 +159,7 @@ button.term:focus-visible{outline:2px solid var(--link);outline-offset:2px;borde
  .sb tbody th{grid-area:name;font-size:18px;line-height:1.3;font-weight:600}
  .sb .per{font-size:14px}
  /* each cell is placed by its class, so adding a column never moves the others */
- .sb td.sv{grid-area:val;font-size:26px;line-height:1.25;margin-top:4px}
+ .sb td.sv{grid-area:val;font-size:26px;line-height:1.25;margin-top:4px;white-space:normal}
  .sb td.sper{grid-area:per;font-size:14px;color:var(--ink2);margin:2px 0 4px}
  .sb td.sprev{grid-area:prev}.sb td.sago{grid-area:ago}
  .sb td[data-l]{font-size:15px;line-height:1.5}.sb td[data-l] .per{display:inline}
@@ -166,6 +169,22 @@ button.term:focus-visible{outline:2px solid var(--link);outline-offset:2px;borde
 }
 @media (min-width:520px) and (max-width:819.98px){
  .sb tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+}
+
+/* ---------- forecast tables: stacked wherever the widest one would not fit */
+@media (max-width:639.98px){
+ /* Forecasts: the row's name, then three figures to a line, each under its own period */
+ table.fc,.fc tbody{display:block}
+ .fc thead{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .fc td[data-p]::before{content:attr(data-p);display:block;font-size:12px;line-height:1.35;color:var(--ink2)}
+ .fc td.out .vh{display:none} /* the period above the figure says it here */
+ .fc tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px 12px;padding:10px 0;border-bottom:1px solid var(--rule)}
+ .fc th,.fc td{padding:0;border:0}
+ .fc tbody th{grid-column:1/-1;font-size:15px;font-weight:600;line-height:1.35}
+ .fnow{font-size:20px}.fwas{display:block;font-size:14px;line-height:1.35}
+}
+@media (min-width:520px) and (max-width:639.98px){
+ .fc tr{grid-template-columns:repeat(6,minmax(0,1fr))}
 }
 
 /* ---------- phones: below 520 */
@@ -227,15 +246,6 @@ button.term:focus-visible{outline:2px solid var(--link);outline-offset:2px;borde
  .wdate{font-size:14px}
  .wwhat{font-size:17px;line-height:1.3}
  .wwhy{font-size:16px;line-height:1.5}
- /* Forecasts: the row's name, then three figures to a line, each under its own period */
- table.fc,.fc tbody{display:block}
- .fc thead{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
- .fc td[data-p]::before{content:attr(data-p);display:block;font-size:12px;line-height:1.35;color:var(--ink2)}
- .fc td.out .vh{display:none} /* the period above the figure says it here */
- .fc tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px 12px;padding:10px 0;border-bottom:1px solid var(--rule)}
- .fc th,.fc td{padding:0;border:0}
- .fc tbody th{grid-column:1/-1;font-size:15px;font-weight:600;line-height:1.35}
- .fnow{font-size:20px}.fwas{display:block;font-size:14px;line-height:1.35}
  ul.working{font-size:16px;line-height:1.55}
  footer{font-size:13px}
  .gpop{font-size:16px;line-height:1.5;padding:14px 48px 14px 16px}
@@ -322,6 +332,8 @@ section.panel h2[tabindex]:focus:not(:focus-visible){outline:none}
 .cmpsvg .xt{stroke:var(--axis)}
 .cmp-help{font-family:var(--sans);font-size:12px;color:var(--ink2);margin:6px 0 0}
 .cmp-src p{margin:6px 0 0}
+/* 16px text in the pickers: Safari on an iPhone zooms the page in on anything smaller */
+@media (max-width:519.98px){.cmp-slot select{font-size:16px;min-height:44px}.cmp-range{width:100%}.cmp-range button{flex:1 1 auto;min-height:44px;padding:7px 6px}}
 p.readnote{font-family:var(--sans);font-size:14px;color:var(--ink2);border-left:3px solid var(--c-ink2);padding-left:10px;margin:8px 0 20px}
 /* Compare on paper: only a chart the reader has drawn, without its controls. After the rules above, which it overrides */
 @media print{.cmp-pick,.cmp-range,.cmp-help,#compare:not(:has(.cmpsvg)){display:none}}

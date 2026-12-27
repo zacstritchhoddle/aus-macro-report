@@ -54,7 +54,7 @@ class ForecastTableTests(unittest.TestCase):
         self.assertIn('<td data-p="2026-27">3.5</td>', years)
 
     def test_phones_print_the_period_above_each_figure(self):
-        phone = media("(max-width:519.98px)")
+        phone = media("(max-width:639.98px)")
         self.assertEqual(declared(phone, ".fc td[data-p]::before")["content"], "attr(data-p)")
         # a shaded cell's hidden "(outcome)" would then be read out twice
         self.assertEqual(declared(phone, ".fc td.out .vh")["display"], "none")

@@ -222,6 +222,8 @@ function draw(){
    var q=x.in[x.in.length-1];el('circle',{class:'dot s'+x.c,cx:X(q.t),cy:Y(q.v),r:3.5},svg);
    ends.push({y:Y(q.v),x:X(q.t),t:endLab(x.s,q.v)})});
   ends.sort(function(a,b){return a.y-b.y});for(var i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<14)ends[i].y=ends[i-1].y+14;
+  // pushed below the scale, a label would run into the dates under it, so the lowest stays on the last gridline
+  for(var low=MT+ph2-4,j=ends.length-1;j>=0&&ends[j].y>low;j--,low-=14)ends[j].y=low;
   ends.forEach(function(e){el('text',{class:'endlab',x:ML+pw+8,y:e.y+4},svg).textContent=e.t});
   g.xh=el('line',{class:'xh',x1:0,x2:0,y1:MT,y2:MT+ph2},svg);g.marks=g.lines.map(function(x){return el('circle',{class:'mk s'+x.c,r:4.5,cx:-9,cy:-9},svg)});
   plot.appendChild(wrap)});

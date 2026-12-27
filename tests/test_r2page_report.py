@@ -90,7 +90,7 @@ class ForecastTableTests(unittest.TestCase):
 
     def test_a_wholly_shaded_column_is_headed_as_an_outcome(self):
         panel = report.outlook(blank(rba_smp=smp(shaded=[["cpi", "2026-Q2"], ["wpi", "2026-Q2"]])))
-        self.assertIn("<th>Jun 2026 quarter (outcome)</th>", panel.body)
+        self.assertIn('<th><span class="nb">Jun 2026</span> quarter (outcome)</th>', panel.body)
         self.assertNotIn('class="out"', panel.body)
 
     def test_a_note_on_an_item_the_table_does_not_show_is_left_out(self):

@@ -104,7 +104,7 @@ def body(d: Data, label) -> tuple[str, int]:
             f'<div class="cmp-read" aria-live="polite"></div>'
             f'<div class="cmp-plot" tabindex="0" role="group" aria-labelledby="cmp-t" '
             f'aria-describedby="cmp-help"></div>'
-            f'<p class="cmp-help" id="cmp-help">Move along the chart, or use the arrow keys, to read the values at any date.</p>'
+            f'<p class="cmp-help" id="cmp-help">Tap or move along the chart, or use the arrow keys, to read the values at any date.</p>'
             f'<details class="tbl cmp-tbl"><summary>Data table</summary><div></div></details>'
             f'<div class="cite cmp-src"></div></figure>'
             f'<noscript><p>The comparison chart needs JavaScript. The main indicators are charted, with data '

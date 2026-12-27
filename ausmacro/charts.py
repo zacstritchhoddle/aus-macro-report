@@ -14,6 +14,10 @@ def line_chart_d(cid, series, ylo, yhi, ystep, xlabels_at, band=None, fmt=lambda
                w=W, h=H, ml=ML, mr=MR, step=False, endlabels=True):
     keys = list(series[0]["data"].keys())
     n = len(keys)
+    grid = ticks(ylo, yhi, ystep, cap=math.inf)
+    marks = tick_labels(grid)
+    # the margin grows for long figures on the scale, such as 15,000
+    ml = max(ml, math.ceil(8 + max(tw(t, 11) for t in marks)))
     pw, ph = w - ml - mr, h - MT - MB
     X = lambda i: ml + (pw * i / (n - 1) if n > 1 else 0)
     Y = lambda v: MT + ph * (yhi - v) / (yhi - ylo)
@@ -21,11 +25,9 @@ def line_chart_d(cid, series, ylo, yhi, ystep, xlabels_at, band=None, fmt=lambda
     if band:
         lo, hi, lab = band
         out.append(f'<rect class="band" x="{ml}" y="{Y(hi):.1f}" width="{pw}" height="{Y(lo)-Y(hi):.1f}"/>')
-    v = ylo
-    while v <= yhi + 1e-9:
+    for v, lab in zip(grid, marks):
         out.append(f'<line class="grid" x1="{ml}" x2="{ml+pw}" y1="{Y(v):.1f}" y2="{Y(v):.1f}"/>')
-        out.append(f'<text class="ytick" x="{ml-6}" y="{Y(v)+4:.1f}">{tick(v)}</text>')
-        v = round(v + ystep, 9)  # adding steps in floating point drifts, so 0 would print as 5.55e-17
+        out.append(f'<text class="ytick" x="{ml-6}" y="{Y(v)+4:.1f}">{lab}</text>')
     if ylo < 0 < yhi:
         out.append(f'<line class="axis" x1="{ml}" x2="{ml+pw}" y1="{Y(0):.1f}" y2="{Y(0):.1f}"/>')
     for i, k in enumerate(keys):
@@ -65,17 +67,18 @@ def vbar_chart_d(cid, data, ylo, yhi, ystep, col, xlabels_at, labelled, fmt=lamb
     label is wider than the bar's slot and its halo would cut into the bar before."""
     keys = list(data.keys()); n = len(keys)
     mr = max(20, math.ceil(tw(fmt(data[keys[-1]]), FE) + 6)) if keys[-1] in labelled else 20
-    pw, ph = w - ML - mr, h - MT - MB
+    grid = ticks(ylo, yhi, ystep, cap=math.inf)
+    marks = tick_labels(grid)
+    ml = max(ML, math.ceil(8 + max(tw(t, 11) for t in marks)))
+    pw, ph = w - ml - mr, h - MT - MB
     slot = pw / n; bw = min(24, slot * 0.62)
     Y = lambda v: MT + ph * (yhi - v) / (yhi - ylo)
     out = [f'<svg class="chart" viewBox="0 0 {w} {h}" role="img" aria-labelledby="{cid}-t">']
-    v = ylo
-    while v <= yhi + 1e-9:
-        out.append(f'<line class="grid" x1="{ML}" x2="{ML+pw}" y1="{Y(v):.1f}" y2="{Y(v):.1f}"/>')
-        out.append(f'<text class="ytick" x="{ML-6}" y="{Y(v)+4:.1f}">{tick(v)}</text>')
-        v = round(v + ystep, 9)
+    for v, lab in zip(grid, marks):
+        out.append(f'<line class="grid" x1="{ml}" x2="{ml+pw}" y1="{Y(v):.1f}" y2="{Y(v):.1f}"/>')
+        out.append(f'<text class="ytick" x="{ml-6}" y="{Y(v)+4:.1f}">{lab}</text>')
     for i, k in enumerate(keys):
-        val = data[k]; cx = ML + slot * (i + 0.5)
+        val = data[k]; cx = ml + slot * (i + 0.5)
         y0, y1 = Y(max(0, val)), Y(min(0, val))
         out.append(f'<rect class="bar" data-i="{i}" x="{cx-bw/2:.1f}" y="{y0:.1f}" width="{bw:.1f}" height="{max(y1-y0,1):.1f}" rx="4" style="fill:var({col})" data-tip="{esc(period_full(k) + ": " + fmt(val))}"/>')
         if k in labelled and i == n - 1:
@@ -87,7 +90,7 @@ def vbar_chart_d(cid, data, ylo, yhi, ystep, col, xlabels_at, labelled, fmt=lamb
         out.append(f'<rect class="hit" data-i="{i}" x="{cx-slot/2:.1f}" y="{MT}" width="{slot:.1f}" height="{ph}" data-tip="{esc(period_full(k) + ": " + fmt(val))}"/>')
         if k in xlabels_at:
             out.append(f'<text class="xtick" x="{cx:.1f}" y="{h-8}" text-anchor="middle">{esc(xlabels_at[k])}</text>')
-    out.append(f'<line class="axis" x1="{ML}" x2="{ML+pw}" y1="{Y(0):.1f}" y2="{Y(0):.1f}"/>')
+    out.append(f'<line class="axis" x1="{ml}" x2="{ml+pw}" y1="{Y(0):.1f}" y2="{Y(0):.1f}"/>')
     out.append("</svg>")
     return "".join(out)
 
@@ -103,7 +106,7 @@ def table(head, rows):
 
 # Each chart is drawn twice: the desktop SVG (class chart-d) and the phone SVG (class chart-m).
 # CSS shows one or the other at the 520 px breakpoint.
-from .charts_m import band_key, line_chart_m, spread, tick, tw, vbar_chart_m  # noqa: E402
+from .charts_m import band_key, line_chart_m, spread, tick_labels, ticks, tw, vbar_chart_m  # noqa: E402
 
 
 def _d(svg: str) -> str:
