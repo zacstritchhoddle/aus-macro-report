@@ -59,8 +59,8 @@ class SmallScreenTests(unittest.TestCase):
 
     def test_compare_controls_suit_a_thumb(self):
         # Safari on an iPhone zooms the whole page in when a control with text under 16px is tapped
-        self.assertEqual(last(390, ".cmp-slot select", "font-size"), "16px")
-        for control in (".cmp-slot select", ".cmp-range button"):
+        self.assertEqual(last(390, ".cmp-search", "font-size"), "16px")
+        for control in (".cmp-choose", ".cmp-drop", ".cmp-search", ".cmp-topics button", ".cmp-opt", ".cmp-range button"):
             self.assertEqual(last(390, control, "min-height"), "44px", control)
 
 

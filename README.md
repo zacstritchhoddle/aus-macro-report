@@ -17,7 +17,7 @@ Each section opens with one or two plain sentences on the latest move, against t
 | Section | Contents |
 |---|---|
 | Summary | The section whose main figure moved most for its own history (a change in unemployment that the ABS's survey cannot tell from none does not lead), one line on each other section, a table of key indicators beside the previous period and a year earlier, and the Australian dollar against the five currencies in the SDR, the IMF's basket of major currencies |
-| Compare | Up to three of the report's monthly and quarterly indicators, chosen by the reader, over one, three, five or ten years or their full history, with a readout of each value on hover, tap or the arrow keys, and a data table. Indicators in different units are drawn on separate charts that share the time axis, so no chart has two scales |
+| Compare | Up to three of the report's monthly and quarterly indicators, chosen by the reader from a list sorted by topic or a search, over one, three, five or ten years or their full history, with a readout of each value on hover, tap or the arrow keys, and a data table. Indicators in different units are drawn on separate charts that share the time axis, so no chart has two scales |
 | Inflation | Monthly and underlying (trimmed mean) inflation against the RBA's target band, with goods and services prices |
 | Jobs and wages | Unemployment, employment, participation, and wages against prices. A change that the ABS's confidence interval cannot tell from none is called little changed |
 | Economic growth | GDP, GDP per person, business investment and the household saving ratio |

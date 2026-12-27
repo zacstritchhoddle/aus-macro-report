@@ -153,16 +153,21 @@ class ScriptTests(unittest.TestCase):
         self.assertIsNone(json.loads(result)["error"])
         return json.loads(probed)
 
-    def time_labels(self, periods: dict) -> list[str]:
+    def time_labels(self, periods: dict, setup: str = "") -> list[str]:
         s = Series("s", "S", periods, "%", "monthly", "abs_labour_force", "pp", 1)
         data = compare.payload(Data(raw={}, manifest={}, registry=registry.load(), series={"s": s}), report.label)
-        return self.run_page(compare=data, probe="""document.getElementById('cmp').querySelector('.cmp-plot')
+        return self.run_page(setup, compare=data, probe="""document.getElementById('cmp').querySelector('.cmp-plot')
             .children[0].children[1].children.filter(x=>x.className==='xtick'||x.attrs.class==='xtick')
             .map(x=>x.textContent)""")
 
     def test_a_short_time_axis_is_labelled_with_months(self):
         year = {f"2026-{m:02d}": 4.0 + m / 10 for m in range(1, 13)}
         self.assertEqual(self.time_labels(year), ["Mar 2026", "Jun 2026", "Sep 2026", "Dec 2026"])
+
+    def test_dates_on_a_narrow_chart_are_thinned_until_they_fit(self):
+        narrow = """Object.defineProperty(document.getElementById('cmp').querySelector('.cmp-plot'),'clientWidth',{value:248});"""
+        year = {f"2026-{m:02d}": 4.0 + m / 10 for m in range(1, 13)}
+        self.assertEqual(self.time_labels(year, narrow), ["Jun 2026", "Dec 2026"])
 
     def test_a_long_time_axis_is_labelled_with_years(self):
         years = {f"{y}-{m:02d}": 4.0 + m / 10 for y in (2024, 2025, 2026) for m in range(1, 13)}

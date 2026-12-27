@@ -59,6 +59,31 @@ class ScriptTests(unittest.TestCase):
                          [["5.1%", "Recent, Oct 2026"], ["No figure in this range", "Old"]])
         self.assertEqual(len(out["sources"]), 2)
 
+    def picker(self, **scenario):
+        rate, pay = monthly("unemployment_rate", "2026-01", [4.0, 4.1]), monthly("wpi", "2026-01", [3.0, 3.1], source="abs_wpi")
+        fuel = monthly("cpi_m_40081", "2026-01", [9.0, 9.1], source="abs_cpi_monthly")
+        out = run({"compare": payload(rate, pay, fuel), **scenario})
+        self.assertIsNone(out["error"])
+        return out
+
+    def test_a_search_finds_an_indicator_by_an_everyday_word(self):
+        self.assertEqual(self.picker(search="Petrol")["options"], ["Automotive fuel prices"])
+
+    def test_a_search_with_no_match_says_so(self):
+        out = self.picker(search="zebra")
+        self.assertEqual(out["options"], [])
+        self.assertIn("Nothing matches", out["list"])
+
+    def test_the_picker_opens_on_the_topic_of_the_indicator_shown(self):
+        self.assertEqual(self.picker(open=0)["options"], ["Unemployment_Rate", "Wage growth"])
+
+    def test_an_indicator_already_on_the_chart_cannot_be_picked_twice(self):
+        self.assertEqual(self.picker(picks=["wpi", "unemployment_rate"], open=0)["taken"], ["Unemployment_Rate"])
+
+    def test_removing_an_indicator_takes_it_off_the_chart(self):
+        out = self.picker(picks=["wpi", "unemployment_rate"], remove=0)
+        self.assertEqual([r[2] for r in out["readout"]], ["Unemployment_Rate, Feb 2026"])
+
     def test_the_panel_prints_money_as_the_page_does(self):
         trade = monthly("goods", "2026-01", [1500.0, 999.7], unit="$m", source="abs_goods_trade", decimals=0)
         out = run({"compare": payload(trade), "picks": ["goods"]})

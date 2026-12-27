@@ -33,22 +33,65 @@ def rounded(s: Series, v: float) -> float | int:
     return float(f"{v:.{2 if s.unit == 'rate' else s.decimals}f}")
 
 
-def names(series: list[Series], label) -> dict[str, str]:
-    """Each series' name in the picker. Names that several series share take clauses of their basis, one at a time,
-    until each is unique."""
-    out = {s.key: label(s) for s in series}
-    extra = {s.key: [c for c in s.basis.split(", ") if c.lower() not in label(s).lower()] for s in series}
-    for i in range(max((len(c) for c in extra.values()), default=0)):
-        counts: dict[str, int] = {}
-        for n in out.values():
-            counts[n] = counts.get(n, 0) + 1
-        dup = [k for k, n in out.items() if counts[n] > 1]
-        if not dup:
-            break
-        for k in dup:
-            if i < len(extra[k]):
-                out[k] += ", " + extra[k][i]
-    return out
+# The report's own topics, in the order of its sections, and the sources filed under each.
+TOPICS = {
+    "Inflation": ("abs_cpi_monthly", "abs_cpi_monthly_sa", "abs_cpi_quarterly"),
+    "Jobs": ("abs_labour_force", "abs_wpi"),
+    "Growth": ("abs_national_accounts", "abs_business_investment"),
+    "Trade": ("abs_goods_trade", "abs_current_account", "rba_exchange_rates"),
+    "Commodities": ("rba_commodity_prices", "abs_commodity_exports"),
+    "Rates": ("rba_cash_rate_target", "rba_housing_rates", "rba_credit", "abs_housing_lending"),
+}
+
+# Everyday words a reader may search for that an indicator's own name does not use, by the start of its key.
+ALSO = {
+    "cpi_": "CPI prices cost of living", "cpi_m_40081": "petrol diesel", "cpi_m_40055": "power energy bills",
+    "wpi": "wages pay salary WPI", "real_wpi": "wages pay salary real WPI", "unemploy": "jobless jobs", "employ": "jobs work",
+    "gdp": "GDP economy", "rnndipc": "living standards", "saving_ratio": "savings", "tot": "export import prices",
+    "goods_balance": "exports imports surplus deficit", "current_account": "surplus deficit",
+    "aud_usd": "exchange rate currency AUD USD dollar", "cash_rate": "interest rates RBA", "mortgage": "mortgage variable fixed",
+    "credit_": "credit loans lending", "new_loans": "mortgage lending", "exports_": "exports",
+    "exports_1400": "iron ore", "exports_y_1400": "iron ore",
+}
+
+
+def version(s: Series) -> str:
+    """Which version of a measure a series is, as the reader chooses it beside the others in the same row."""
+    basis = s.basis.lower()
+    if s.key.startswith("cpi_"):
+        return "Quarterly" if s.key.startswith("cpi_q_") else "Monthly"
+    if s.unit == "$m":
+        return "$ million"
+    if s.unit == "index":
+        return "Index"
+    if basis.startswith("monthly % change"):
+        return "Over the month"
+    if basis.startswith("quarterly % change"):
+        return "Over the quarter"
+    return "Over the year" if basis.startswith("year-ended") else ""
+
+
+def place(s: Series, label) -> tuple[str, str]:
+    """The row a series is listed in and the version of that row it is. Versions of one measure share a row."""
+    if s.key.startswith("cpi_region_"):
+        return "Inflation by city", s.name
+    if s.key.startswith("icp_"):
+        measure, currency = s.name.rsplit(", ", 1)
+        return measure, f"{currency}, {version(s)[0].lower()}{version(s)[1:]}"
+    if s.key.startswith("exports_"):
+        return f"{s.name} exports", version(s)
+    return label(s).removesuffix(", quarterly"), version(s)
+
+
+def full_name(s: Series, label, row: str, option: str, alone: bool) -> str:
+    """A series' name on the chart, where the row it was chosen from is no longer in view."""
+    if label(s) != s.name:
+        return label(s)
+    if alone:
+        return row
+    if s.key.startswith("cpi_region_"):
+        return f"Inflation, {option}"
+    return f"{row}, {option}" if s.key.startswith("icp_") else f"{row}, {option[0].lower()}{option[1:]}"
 
 
 def group(s: Series) -> str:
@@ -61,14 +104,11 @@ def group(s: Series) -> str:
 
 def payload(d: Data, label) -> dict:
     series = [s for s in d.series.values() if freq(s.latest) in ("M", "Q")]
-    order = list(d.registry)
+    order = [sid for ids in TOPICS.values() for sid in ids]
+    topic = {sid: t for t, ids in TOPICS.items() for sid in ids}
     series.sort(key=lambda s: order.index(s.source) if s.source in order else len(order))
-    total = d.series.get("cpi_m_10001")
-
-    def lab(s: Series) -> str:  # a city's CPI is named for what it measures as well as the city
-        return f"{total.name}, {s.name}" if total and s.key.startswith("cpi_region_") else label(s)
-
-    shown = names(series, lab)
+    placed = {s.key: place(s, label) for s in series}
+    rows = [row for row, _ in placed.values()]
     sources, out = {}, []
     for s in series:
         if s.source not in sources:
@@ -78,7 +118,10 @@ def payload(d: Data, label) -> dict:
         while p <= s.latest:  # every period from the first to the latest, null where the series has none
             values.append(rounded(s, s.values[p]) if p in s.values else None)
             p = shift(p, 1)
-        row = {"k": s.key, "n": shown[s.key], "b": s.basis[0].upper() + s.basis[1:], "u": s.unit,
+        listed, option = placed[s.key]
+        row = {"k": s.key, "n": full_name(s, label, listed, option, rows.count(listed) == 1),
+               "t": topic.get(s.source, ""), "f": listed, "o": option,
+               "x": " ".join(words for start, words in ALSO.items() if s.key.startswith(start)), "b": s.basis[0].upper() + s.basis[1:], "u": s.unit,
                "g": group(s), "d": 2 if s.unit == "rate" else s.decimals, "src": s.source,
                "s": s.periods[0], "v": values}
         if s.notes:  # a period the publisher calls preliminary, or a month not over yet, as the rest of the page notes it
@@ -86,7 +129,7 @@ def payload(d: Data, label) -> dict:
         out.append(row)
     carried = {r["k"] for r in out}
     default = [k for k in DEFAULT if k in carried] or [out[0]["k"]]
-    return {"series": out, "sources": sources, "default": default, "limit": LIMIT}
+    return {"series": out, "sources": sources, "default": default, "limit": LIMIT, "topics": list(TOPICS)}
 
 
 def body(d: Data, label) -> tuple[str, int]:
@@ -94,11 +137,17 @@ def body(d: Data, label) -> tuple[str, int]:
     data = payload(d, label)
     blob = json.dumps(data, separators=(",", ":"), ensure_ascii=False).replace("<", "\\u003c")
     picks = "".join(
-        f'<label class="cmp-slot"><span class="cmp-key"><i class="s{i}"></i>Indicator {i + 1}</span>'
-        f'<select data-slot="{i}"></select></label>' for i in range(LIMIT))
+        f'<div class="cmp-slot"><button type="button" class="cmp-choose" aria-haspopup="dialog"></button>'
+        f'<button type="button" class="cmp-drop">×</button></div>' for _ in range(LIMIT))
+    picker = ('<dialog class="cmp-dlg" aria-labelledby="cmp-dh"><div class="cmp-box"><div class="cmp-top">'
+              '<h3 class="cmp-dh" id="cmp-dh" tabindex="-1"></h3>'
+              '<button type="button" class="cmp-close" aria-label="Close">×</button></div>'
+              '<input class="cmp-search" type="search" aria-label="Search indicators" placeholder="Search, such as petrol or wages" '
+              'autocomplete="off" spellcheck="false"><div class="cmp-topics" role="group" aria-label="Topic"></div>'
+              '<p class="vh cmp-count" role="status"></p><div class="cmp-list"></div></div></dialog>')
     ranges = "".join(f'<button type="button" data-years="{y}" aria-pressed="{"true" if y == 5 else "false"}">{t}</button>'
                      for y, t in ((1, "1 year"), (3, "3 years"), (5, "5 years"), (10, "10 years"), (0, "All")))
-    html = (f'<div class="cmp" id="cmp"><div class="cmp-pick">{picks}</div>'
+    html = (f'<div class="cmp" id="cmp"><div class="cmp-pick">{picks}</div>{picker}'
             f'<div class="cmp-range" role="group" aria-label="Time shown">{ranges}</div>'
             f'<figure class="cmp-fig"><figcaption><div class="ftitle" id="cmp-t"></div><div class="fsub" id="cmp-r"></div></figcaption>'
             f'<div class="cmp-read" aria-live="polite"></div>'

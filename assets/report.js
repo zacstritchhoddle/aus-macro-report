@@ -121,7 +121,7 @@ var root=document.getElementById('cmp'),blob=document.getElementById('cmp-data')
 var D=JSON.parse(blob.textContent),S={},SRC=D.sources,NS='http://www.w3.org/2000/svg',MINUS='\u2212';
 var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 var plot=root.querySelector('.cmp-plot'),read=root.querySelector('.cmp-read'),title=document.getElementById('cmp-t'),range=document.getElementById('cmp-r');
-var sels=[].slice.call(root.querySelectorAll('select')),years=5,width=0,state=null;
+var places=[].slice.call(root.querySelectorAll('.cmp-choose')),drops=[].slice.call(root.querySelectorAll('.cmp-drop')),picked=[],years=5,width=0,state=null;
 var phone=typeof matchMedia==='function'?matchMedia('(max-width:519.98px)'):{matches:false};
 function next(p){if(p.indexOf('-Q')>0){var y=+p.slice(0,4),q=+p.slice(-1);return q===4?(y+1)+'-Q1':y+'-Q'+(q+1)}
  var y2=+p.slice(0,4),m=+p.slice(5);return m===12?(y2+1)+'-01':y2+'-'+(m<9?'0':'')+(m+1)}
@@ -154,18 +154,55 @@ function endLab(s,v){var a=Math.abs(v);
  return sign(v,s.d)+grp(v,s.d)+(s.u==='%'?'%':'')}
 D.series.forEach(function(s){var p=s.s;s.pts=[];
  s.v.forEach(function(v){if(v!==null)s.pts.push({p:p,t:tOf(p),v:v});p=next(p)});S[s.k]=s});
-// the picker: indicators grouped by the publication they come from
-var groups=[],byHead={};
-D.series.forEach(function(s){var h=SRC[s.src].p+', '+SRC[s.src].h;if(!byHead[h]){byHead[h]=[];groups.push(h)}byHead[h].push(s)});
-sels.forEach(function(sel,i){
- if(i){var o=document.createElement('option');o.value='';o.textContent='None';sel.appendChild(o)}
- groups.forEach(function(h){var g=document.createElement('optgroup');g.label=h;
-  byHead[h].forEach(function(s){var o=document.createElement('option');o.value=s.k;o.textContent=s.n;g.appendChild(o)});sel.appendChild(g)});
- sel.value=D['default'][i]||'';
- sel.addEventListener('change',draw)});
+// the picker: one topic at a time, or a search across all of them. picked[i] is the key of the indicator in place i,
+// whose colour stays the same when another is taken off
+var dlg=root.querySelector('.cmp-dlg'),list=root.querySelector('.cmp-list'),search=root.querySelector('.cmp-search'),
+ topics=root.querySelector('.cmp-topics'),heading=root.querySelector('.cmp-dh'),count=root.querySelector('.cmp-count');
+var coarse=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches,topic=null,place=0,tabs=[];
+function make(tag,cls,text,parent){var e=document.createElement(tag);e.className=cls;if(text)e.textContent=text;if(tag==='button')e.type='button';if(parent)parent.appendChild(e);return e}
+function words(t){return t.toLowerCase().replace(/[^a-z0-9$%]+/g,' ').trim().split(' ').filter(Boolean)}
+D.series.forEach(function(s){s.words=words([s.n,s.f,s.o,s.t,s.x,s.b,SRC[s.src].p,SRC[s.src].t,SRC[s.src].h].join(' '))});
+// every word typed must start a word that describes the indicator
+function found(q){return D.series.filter(function(s){return q.every(function(w){return s.words.some(function(x){return x.indexOf(w)===0})})})}
+function shut(){if(!dlg.open)return;if(dlg.close)dlg.close();else dlg.removeAttribute('open')}
+function choose(k){picked[place]=k;shut();slots();draw()}
+function option(s,text,parent){var b=make('button','cmp-opt',text,parent),at=picked.indexOf(s.k);b.dataset.k=s.k;
+ if(at>=0){b.classList.add('s'+at);b.setAttribute('aria-pressed','true');if(at!==place){b.disabled=true;b.title='Already on the chart'}}
+ b.addEventListener('click',function(){choose(s.k)})}
+function fill(){var q=words(search.value),hits=q.length?found(q):D.series.filter(function(s){return s.t===topic});
+ tabs.forEach(function(b){b.setAttribute('aria-pressed',!q.length&&b.textContent===topic?'true':'false')});
+ list.textContent='';list.scrollTop=0;var last=null,rows=[],by={};
+ hits.forEach(function(s){var id=s.t+'|'+s.f;if(!by[id]){by[id]=[];rows.push(by[id])}by[id].push(s)});
+ rows.forEach(function(r){var s=r[0];if(q.length&&s.t!==last){make('div','cmp-sub',s.t,list);last=s.t}
+  // a row with one version is one button; a search that narrows a row to one still says which it is
+  if(D.series.filter(function(x){return x.t===s.t&&x.f===s.f}).length===1){option(s,s.f,list);return}
+  var g=make('div','cmp-row2','',list);g.setAttribute('role','group');g.setAttribute('aria-label',s.f);
+  if(r[0].o.indexOf('Over the')===0)r.sort(function(a,b){return a.o<b.o?1:-1}); // the year before the quarter, as in the report
+  make('div','cmp-fam',s.f,g);var v=make('div','cmp-vers','',g);r.forEach(function(x){option(x,x.o,v)})});
+ if(!hits.length)make('p','cmp-none','Nothing matches \u201c'+search.value.trim()+'\u201d. Try another word, or pick a topic.',list);
+ count.textContent=q.length?hits.length+(hits.length===1?' indicator':' indicators'):''}
+function open(i){place=i;var s=S[picked[i]];topic=s?s.t:topic||(S[picked.filter(Boolean)[0]]||{}).t;
+ heading.textContent=s?'Change '+s.n:'Add an indicator';search.value='';fill();
+ if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
+ (coarse?heading:search).focus()} // on a touch screen, focusing the search would bring up the keyboard over the list
+function slots(){var free=[0,1,2].filter(function(i){return !picked[i]})[0],n=picked.filter(Boolean).length;
+ places.forEach(function(b,i){var s=S[picked[i]],box=b.parentNode;b.textContent='';if(box)box.hidden=!s&&i!==free;
+  b.classList.toggle('add',!s);
+  if(s){make('i','s'+i,'',b);make('span','',s.n,b);b.setAttribute('aria-label','Change '+s.n)}
+  else{make('span','','+ Add an indicator',b);b.removeAttribute('aria-label')}
+  drops[i].hidden=!s||n<2;if(s)drops[i].setAttribute('aria-label','Remove '+s.n)})}
+D.topics.filter(function(t){return D.series.some(function(s){return s.t===t})}).forEach(function(t){var b=make('button','',t,topics);tabs.push(b);
+ b.addEventListener('click',function(){topic=t;search.value='';fill()})});
+places.forEach(function(b,i){picked[i]=D['default'][i]||null;b.addEventListener('click',function(){open(i)})});
+drops.forEach(function(b,i){b.addEventListener('click',function(){picked[i]=null;slots();draw();places[picked.indexOf(null)].focus()})});
+search.addEventListener('input',fill);
+root.querySelector('.cmp-close').addEventListener('click',shut);
+dlg.addEventListener('click',function(e){if(e.target===dlg)shut()});
+addEventListener('popstate',shut);addEventListener('hashchange',shut); // or the back button leaves it over another section
+slots();
 [].forEach.call(root.querySelectorAll('.cmp-range button'),function(b){b.addEventListener('click',function(){
  years=+b.dataset.years;[].forEach.call(root.querySelectorAll('.cmp-range button'),function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});draw()})});
-function chosen(){var seen={},out=[];sels.forEach(function(sel,i){var k=sel.value;if(k&&S[k]&&!seen[k]){seen[k]=1;out.push({s:S[k],c:i})}});return out}
+function chosen(){var out=[];picked.forEach(function(k,i){if(S[k])out.push({s:S[k],c:i})});return out}
 function nice(lo,hi){if(lo>hi){var x=lo;lo=hi;hi=x}var span=(hi-lo)||Math.abs(hi)||1,best=null;
  for(var e=-3;e<9;e++)[1,2,2.5,5].forEach(function(b){var st=b*Math.pow(10,e);if(span/st<=5&&(best===null||st<best))best=st});
  var a=[Math.floor(lo/best+1e-9)*best,Math.ceil(hi/best-1e-9)*best,best];if(a[0]===a[1]){a[0]-=best;a[1]+=best}return a}
@@ -175,11 +212,14 @@ function unitName(g,u,step){if(u==='%')return 'Per cent';if(u==='$m')return step
  return 'Index'+(g.indexOf('=100')>0?', '+g.slice(6):'')}
 // where the time axis is labelled, counting back from the latest: each 1 January, or on a span under two years, which may
 // hold no 1 January, the periods of the indicator with the most figures
-function timeMarks(picks,x0,x1,ph){var marks=[],most;
+function timeMarks(picks,x0,x1,ph,pw,CW){var marks=[],most;
  if(x1-x0<2){picks.forEach(function(x){if(x.in.length>marks.length)marks=x.in});
   marks=marks.map(function(q){return {t:q.t,s:short(q.p)}});most=ph?3:5}
  else{for(var y=Math.ceil(x0);y<=Math.floor(x1);y++)marks.push({t:y,s:y});most=ph?4:6}
  var every=Math.max(1,x1-x0<2?Math.ceil((marks.length-1)/(most-1)):Math.ceil(marks.length/most));
+ // further apart still where the chart is too narrow for that many
+ if(marks.length>1){var gap=pw*(marks[marks.length-1].t-marks[0].t)/(marks.length-1)/(x1-x0),need=CW*String(marks[0].s).length+4;
+  while(gap*every<need)every*=2}
  return marks.filter(function(m,i){return (marks.length-1-i)%every===0})}
 function draw(){
  var picks=chosen();width=plot.clientWidth;if(!width||!picks.length)return;
@@ -191,7 +231,7 @@ function draw(){
  var all=picks;picks=picks.filter(function(x){return x.in.length});if(!picks.length)return;
  var x0=Math.min.apply(null,picks.map(function(x){return x.in[0].t})),x1=last;if(x1-x0<1/12){x0-=1/24;x1+=1/24}
  var gs=[],gi={};picks.forEach(function(x){if(!(x.s.g in gi)){gi[x.s.g]=gs.length;gs.push({g:x.s.g,u:x.s.u,lines:[]})}gs[gi[x.s.g]].lines.push(x)});
- var ph=phone.matches,H=gs.length>1?(ph?170:190):(ph?230:270),MT=10,MB=24,CW=ph?8:7.2;
+ var ph=phone.matches,H=gs.length>1?(ph?170:190):(ph?230:270),MT=10,MB=24,CW=8.8;
  var MR=14+CW*Math.max.apply(null,picks.map(function(x){return endLab(x.s,x.in[x.in.length-1].v).length}));
  gs.forEach(function(g){var vs=[];g.lines.forEach(function(x){x.in.forEach(function(q){vs.push(q.v)})});
   g.ax=nice(Math.min.apply(null,vs),Math.max.apply(null,vs));g.ticks=[];
@@ -199,7 +239,7 @@ function draw(){
   g.tl=g.ticks.map(function(v){return brief(g.u,v,g.ax[2])})});
  var ML=8+CW*Math.max.apply(null,gs.map(function(g){return Math.max.apply(null,g.tl.map(function(s){return s.length}))}));
  var pw=width-ML-MR,X=function(t){return ML+pw*(t-x0)/(x1-x0)};
- var marks=timeMarks(picks,x0,x1,ph);
+ var marks=timeMarks(picks,x0,x1,ph,pw,CW);
  plot.textContent='';
  gs.forEach(function(g){
   var ph2=H-MT-MB,Y=function(v){return MT+ph2*(g.ax[1]-v)/(g.ax[1]-g.ax[0])};g.Y=Y;

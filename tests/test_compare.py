@@ -69,6 +69,25 @@ class CompareTest(unittest.TestCase):
         names = [s["n"] for s in self.p["series"]]
         self.assertEqual(len(names), len(set(names)))
 
+    def test_every_indicator_is_filed_under_one_of_the_reports_topics(self):
+        self.assertEqual({s["t"] for s in self.p["series"]} - set(compare.TOPICS), set())
+
+    def test_a_chosen_version_is_named_in_full_on_the_chart(self):
+        names = {s["k"]: s["n"] for s in self.p["series"]}
+        for key, name in (("cpi_region_1", "Inflation, Sydney"), ("icp_y_AI_SDR", "Commodity prices, SDR, over the year"),
+                          ("exports_y_1100", "Rural goods exports, over the year")):
+            self.assertEqual(names[key], name)
+
+    def test_no_topic_is_a_long_list(self):
+        # versions of one measure, such as its index and its yearly change, share a row
+        for topic in compare.TOPICS:
+            rows = {s["f"] for s in self.p["series"] if s["t"] == topic}
+            self.assertLessEqual(len(rows), 14, (topic, rows))
+
+    def test_versions_that_share_a_row_have_different_names(self):
+        seen = [(s["t"], s["f"], s["o"]) for s in self.p["series"]]
+        self.assertEqual(len(seen), len(set(seen)))
+
     def test_values_print_as_the_report_prints_them(self):
         for s in self.d.series.values():
             for p, v in s.values.items():

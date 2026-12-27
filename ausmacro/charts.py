@@ -23,7 +23,7 @@ def line_chart_d(cid, series, ylo, yhi, ystep, xlabels_at, band=None, fmt=lambda
     Y = lambda v: MT + ph * (yhi - v) / (yhi - ylo)
     out = [f'<svg class="chart" viewBox="0 0 {w} {h}" role="img" aria-labelledby="{cid}-t">']
     if band:
-        lo, hi, lab = band
+        lo, hi, band_name = band
         out.append(f'<rect class="band" x="{ml}" y="{Y(hi):.1f}" width="{pw}" height="{Y(lo)-Y(hi):.1f}"/>')
     for v, lab in zip(grid, marks):
         out.append(f'<line class="grid" x1="{ml}" x2="{ml+pw}" y1="{Y(v):.1f}" y2="{Y(v):.1f}"/>')
@@ -50,7 +50,7 @@ def line_chart_d(cid, series, ylo, yhi, ystep, xlabels_at, band=None, fmt=lambda
             out.append(f'<circle class="dot" cx="{x:.1f}" cy="{y:.1f}" r="3.5" style="fill:var({s["col"]})"/>')
             out.append(f'<text class="endlab" x="{x+7:.1f}" y="{lab_y[j]:.1f}">{esc(s.get("end", fmt(s["data"][keys[-1]])))}</text>')
     if band:  # inside the band's bottom right, clear of the lines, drawn last so its halo masks any crossing
-        out.append(f'<text class="bandlab" x="{ml+pw-4}" y="{Y(lo)-5:.1f}" text-anchor="end">{esc(lab)}</text>')
+        out.append(f'<text class="bandlab" x="{ml+pw-4}" y="{Y(lo)-5:.1f}" text-anchor="end">{esc(band_name)}</text>')
     # hover columns
     out.append(f'<line class="xh" x1="0" x2="0" y1="{MT}" y2="{MT+ph}" />')
     colw = pw / (n - 1) if n > 1 else pw

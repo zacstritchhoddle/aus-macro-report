@@ -111,6 +111,13 @@ class SummaryTests(unittest.TestCase):
                          ["Indicator", "Latest", "Previous", "A year earlier", "Source"])
 
 
+class BandLabelTests(unittest.TestCase):
+    def test_the_shaded_band_is_labelled_with_its_own_name(self):
+        lines = [{"name": "x", "col": "--c-infl", "data": {"2026-01": 2.0, "2026-02": 4.0}}]
+        svg = charts.line_chart_d("c", lines, 1, 5, 1, {}, band=(2, 3, "Target 2 to 3%"))
+        self.assertEqual(re.findall(r'class="bandlab"[^>]*>([^<]*)<', svg), ["Target 2 to 3%"])
+
+
 class LabelTests(unittest.TestCase):
     def test_no_two_series_share_a_name(self):
         self.assertEqual(len(set(report.NAMES.values())), len(report.NAMES))
