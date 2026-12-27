@@ -1,12 +1,17 @@
 """Behaviour the December 2026 audit found missing from the fetch step, its shape checks, the publishers' parsers and
 the national accounts builder. Inputs are small synthetic responses, or saved excerpts with one thing changed."""
+import contextlib
 import datetime as dt
 import json
+import socket
 import tempfile
+import threading
+import time
 import unittest
 from pathlib import Path
 
 from ausmacro import data, fetch, registry, validate
+from ausmacro.sources import forecasts, glossary, http
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -143,6 +148,38 @@ class MyefoTakenDownTests(unittest.TestCase):
                 result, entry = self.failures_after(source, "2026-12-11", budget)
                 self.assertIn("NotPublished", result["failed"].get(source, ""))
                 self.assertIn("NotPublished", entry["last_error"])
+
+
+class SlowResponseTests(unittest.TestCase):
+    """http._open against a server on this machine that sends its body in the pieces given, waiting between them."""
+
+    def read(self, pieces, wait, budget):
+        length = sum(len(p) for p in pieces)
+        with socket.create_server(("127.0.0.1", 0)) as server:
+            def answer():
+                conn, _ = server.accept()
+                with conn, contextlib.suppress(OSError):  # the reader may hang up first
+                    conn.recv(4096)
+                    conn.sendall(f"HTTP/1.1 200 OK\r\nContent-Length: {length}\r\n\r\n".encode())
+                    for piece in pieces:
+                        conn.sendall(piece)
+                        time.sleep(wait)
+            thread = threading.Thread(target=answer)
+            thread.start()
+            try:
+                return http._open(f"http://127.0.0.1:{server.getsockname()[1]}/", "*/*", 1, budget, time.monotonic)
+            finally:
+                thread.join()
+
+    def test_a_dripping_response_is_given_up_at_the_time_allowed(self):
+        started = time.monotonic()
+        with self.assertRaises(http.ReadTimeout):
+            self.read([b"x"] * 40, wait=0.03, budget=0.2)
+        self.assertLess(time.monotonic() - started, 0.8)  # the whole body takes 1.2 s
+
+    def test_a_long_response_in_uneven_pieces_is_read_whole(self):
+        pieces = [b"a" * 100_000, b"b" * 7, b"c" * 100_000]
+        self.assertEqual(self.read(pieces, wait=0, budget=5), b"".join(pieces))
 
 
 if __name__ == "__main__":
