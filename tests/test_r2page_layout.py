@@ -78,7 +78,7 @@ class KeyIndicatorCardTests(unittest.TestCase):
                                     "year-ended % change, seasonally adjusted, quarterly", "abs_wpi")
         row = re.search(r"<tbody><tr>(.*?)</tr>", report.summary(d, [], ["w"]).body).group(1)
         cells = [(m.group(1) or "") for m in re.finditer(r'<td(?: class="([^"]*)")?[^>]*>', row)]
-        self.assertEqual(len(cells), 5)
+        self.assertEqual(len(cells), 4)
         css = (ASSETS / "report.css").read_text()
         areas = re.search(r'\.sb tr\{[^}]*grid-template-areas:([^;}]*)', css).group(1)
         allowed = re.findall(r'"(\w+)"', areas)

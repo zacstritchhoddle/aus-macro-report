@@ -252,7 +252,7 @@ function table(picks){var box=root.querySelector('.cmp-tbl div'),rows={},keys=[]
  picks.forEach(function(x,c){x.in.forEach(function(q){if(!rows[q.p]){rows[q.p]={t:q.t,v:{}};keys.push(q.p)}rows[q.p].v[c]=fmt(x.s,q.v)+(x.s.nt&&x.s.nt[q.p]?' ('+x.s.nt[q.p]+')':'')})});
  keys.sort(function(a,b){return rows[b].t-rows[a].t});
  var t=document.createElement('table'),hr=t.createTHead().insertRow(),tb=t.createTBody();
- ['Period'].concat(picks.map(function(x){return x.s.n})).forEach(function(h){var th=document.createElement('th');th.textContent=h;hr.appendChild(th)});
+ ['Date'].concat(picks.map(function(x){return x.s.n})).forEach(function(h){var th=document.createElement('th');th.textContent=h;hr.appendChild(th)});
  keys.forEach(function(p){var tr=tb.insertRow();tr.insertCell().textContent=full(p);picks.forEach(function(x,c){tr.insertCell().textContent=rows[p].v[c]||''})});
  box.appendChild(t)}
 function sources(picks){var box=root.querySelector('.cmp-src'),seen={};box.textContent='';

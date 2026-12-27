@@ -104,7 +104,11 @@ class SummaryTests(unittest.TestCase):
         d = blank()
         d.series["c"] = data.Series("c", "Cash Rate Target", {f"2026-{m:02d}": 4.6 for m in range(1, 13)}, "%",
                                     "per cent, end of month", "rba_cash_rate_target", "pp", 2, {"2026-12": "to 17 December"})
-        self.assertIn('<td class="sper">Dec 2026 (to 17 December)</td>', report.summary(d, [], ["c"]).body)
+        board = report.summary(d, [], ["c"]).body
+        # the date sits under the figure, as it does in the two columns beside it
+        self.assertRegex(board, r'<td class="sv">[^<]+ <span class="per">Dec 2026 \(to 17 December\)</span></td>')
+        self.assertEqual(re.findall(r"<th>([^<]+)</th>", board.split("</thead>")[0]),
+                         ["Indicator", "Latest", "Previous", "A year earlier", "Source"])
 
 
 class LabelTests(unittest.TestCase):

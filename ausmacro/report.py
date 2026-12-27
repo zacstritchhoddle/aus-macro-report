@@ -135,7 +135,7 @@ def year_labels(keys: list[str]) -> dict[str, str]:
 
 def data_table(keys: list[str], series: list[Series], fmt, names: list[str]) -> str:
     rows = [[period_full(k) + note(series, k)] + [fmt(s, s.values[k]) for s in series] for k in reversed(keys)]
-    return charts.table(["Period"] + names, rows)
+    return charts.table(["Date"] + names, rows)
 
 
 def legend(names: list[str]) -> str:
@@ -776,14 +776,15 @@ def currencies(d: Data) -> str:
     def shown(v: float | None) -> str:
         return "" if v is None else ("+" if round(v, 1) > 0 else "") + story.pct(v)
 
-    rows = "".join(f"<tr><th>{name}</th><td>{table[sid][latest]:.2f}</td><td>{shown(change(table[sid], 1))}</td>"
+    rows = "".join(f'<tr><th>{name} <span class="code">{esc(d.raw["rba_exchange_rates"][sid]["units"])}</span></th>'
+                   f"<td>{table[sid][latest]:.2f}</td><td>{shown(change(table[sid], 1))}</td>"
                    f"<td>{shown(change(table[sid], 12))}</td></tr>"
                    for sid, name in MAJOR.items() if latest in table.get(sid, {}))
     if not rows:
         return ""
     overall = change(table["FXRTWI"], 12) if latest in table.get("FXRTWI", {}) else None
     lead_in = f"<p>{esc(say.dollar_overall(overall, latest))}</p>" if overall is not None else ""
-    return (f'<h2 class="sub">The Australian dollar</h2>{lead_in}<table class="fx"><thead><tr><th>Currency</th><th>A$1 buys</th>'
+    return (f'<h2 class="sub">The Australian dollar</h2>{lead_in}<table class="fx"><thead><tr><th>Currency</th><th>1 AUD buys</th>'
             f'<th>Past month</th><th>Past year</th></tr></thead><tbody>{rows}</tbody></table>'
             f'<p class="tnote">{esc(story.day(latest))}. A plus sign means the Australian dollar rose. '
             f'<a href="{esc(d.read_url("rba_exchange_rates"))}">RBA, {esc(d.short("rba_exchange_rates"))}</a></p>')
@@ -805,7 +806,7 @@ def indicator(d: Data, s: Series) -> str:
     name = "Australian dollar" if s.key == "aud_usd_daily" else label(s)
     measure = MEASURES.get(s.key)
     return (f'<tr><th>{esc(name)}{f" <span class=\"per\">{esc(measure)}</span>" if measure else ""}</th>'
-            f'<td class="sv">{esc(amount(s, s.last))}</td><td class="sper">{esc(when(s.latest))}</td>'
+            f'<td class="sv">{esc(amount(s, s.last))} <span class="per">{esc(when(s.latest))}</span></td>'
             f'{cell(before, "sprev", previous)}{cell(ago, "sago", "A year earlier")}'
             f'<td class="ssrc"><a href="{esc(d.read_url(s.source))}">{esc(source_line(d, s))}</a></td></tr>')
 
@@ -825,7 +826,7 @@ def summary(d: Data, panels: list[Panel], keys: list[str], G: glossary.Glossary 
     ahead_text = first_sentence(coming.lead).removeprefix("Next: ") if coming else ""
     rows = "".join(indicator(d, d[k]) for k in keys)
     board = ('<h2 class="sub">Key indicators</h2><div class="sbwrap"><table class="sb"><thead><tr><th>Indicator</th>'
-             '<th>Latest</th><th>Period</th><th>Previous</th><th>A year earlier</th><th>Source</th></tr></thead>'
+             '<th>Latest</th><th>Previous</th><th>A year earlier</th><th>Source</th></tr></thead>'
              f'<tbody>{rows}</tbody></table></div>')
     body = (f'{first}<h2 class="sub">Also in this report</h2><ul class="findings">{changes}</ul>'
             + (f'<p><a href="#upcoming">{esc(coming.title)}</a>: {ahead_text}</p>' if coming else "") + board + currencies(d))

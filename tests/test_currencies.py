@@ -5,11 +5,12 @@ import unittest
 
 from ausmacro import data, registry, report, sentences as say
 
+CODES = {"FXRUSD": "USD", "FXRCR": "CNY", "FXRJY": "JPY", "FXREUR": "EUR", "FXRUKPS": "GBP", "FXRTWI": "Index"}
 DAYS = ("2025-12-24", "2026-11-24", "2026-12-23", "2026-12-24")
 
 
 def table(**rates):
-    raw = {sid: {"title": "A$1", "type": "Indicative", "observations": {d: v for d, v in zip(DAYS, values) if v is not None}}
+    raw = {sid: {"title": "A$1", "units": CODES[sid], "type": "Indicative", "observations": {d: v for d, v in zip(DAYS, values) if v is not None}}
            for sid, values in rates.items()}
     return data.Data(raw={"rba_exchange_rates": raw}, manifest={}, registry=registry.load())
 
@@ -26,12 +27,12 @@ def rows(page):
 class CurrencyTableTests(unittest.TestCase):
     def test_each_currency_has_its_rate_and_its_change_over_a_month_and_a_year(self):
         self.assertEqual(rows(report.currencies(table(**FULL))), [
-            ["Currency", "A$1 buys", "Past month", "Past year"],
-            ["US dollar", "0.63", "−10.0%", "+5.0%"],
-            ["Chinese yuan", "4.40", "−12.0%", "+10.0%"],
-            ["Japanese yen", "100.00", "0.0%", "0.0%"],
-            ["Euro", "0.60", "+20.0%", "+20.0%"],
-            ["British pound", "0.40", "−20.0%", "−20.0%"]])
+            ["Currency", "1 AUD buys", "Past month", "Past year"],
+            ["US dollar USD", "0.63", "−10.0%", "+5.0%"],
+            ["Chinese yuan CNY", "4.40", "−12.0%", "+10.0%"],
+            ["Japanese yen JPY", "100.00", "0.0%", "0.0%"],
+            ["Euro EUR", "0.60", "+20.0%", "+20.0%"],
+            ["British pound GBP", "0.40", "−20.0%", "−20.0%"]])
 
     def test_the_sentence_reads_the_index_against_trading_partners(self):
         self.assertIn("Against the currencies of Australia's main trading partners, the Australian dollar rose 5.0% over "
@@ -45,7 +46,7 @@ class CurrencyTableTests(unittest.TestCase):
 
     def test_a_missing_earlier_rate_leaves_its_change_blank(self):
         short = {**FULL, "FXRUSD": (None, 0.70, 0.62, 0.63)}
-        self.assertIn(["US dollar", "0.63", "−10.0%", ""], rows(report.currencies(table(**short))))
+        self.assertIn(["US dollar USD", "0.63", "−10.0%", ""], rows(report.currencies(table(**short))))
 
     def test_nothing_is_shown_without_the_rates(self):
         self.assertEqual(report.currencies(data.Data(raw={}, manifest={}, registry=registry.load())), "")

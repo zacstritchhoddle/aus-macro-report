@@ -124,7 +124,7 @@ table.fx{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:1
 .fx th,.fx td{text-align:right;padding:9px 0 9px 10px;border-bottom:1px solid var(--rule)}
 .fx :is(th,td):first-child{text-align:left;padding-left:0}
 .fx thead th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2);vertical-align:bottom}
-.fx tbody th{font-weight:600;white-space:nowrap}.fx td{font-family:var(--num);font-variant-numeric:tabular-nums}
+.fx tbody th{font-weight:600;white-space:nowrap}.fx .code{font-weight:400;font-size:13px;color:var(--ink2);margin-left:4px}.fx td{font-family:var(--num);font-variant-numeric:tabular-nums}
 /* the widest table scrolls in its own box, not the page */
 .sbwrap:has(table.fc){overflow-x:auto}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -158,19 +158,20 @@ button.term:focus-visible{outline:2px solid var(--link);outline-offset:2px;borde
 
 /* ---------- key indicators: a table, and a card for each indicator on narrow screens */
 .sb .per{font-size:12.5px;font-weight:400;color:var(--ink2);display:block}
+.sb td.sv .per{white-space:normal}
 .sb td.sprev,.sb td.sago{font-family:var(--num);font-variant-numeric:tabular-nums}
 @media (max-width:819.98px){
  .sbwrap{overflow:visible;margin:4px 0 6px}
  table.sb,.sb tbody{display:block;width:100%}
  .sb thead{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
- .sb tr{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"name" "val" "per" "prev" "ago" "src";
+ .sb tr{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"name" "val" "prev" "ago" "src";
   align-content:start;padding:14px 0 6px;border-bottom:1px solid var(--rule)}
  .sb th,.sb td{padding:0;border:0}
  .sb tbody th{grid-area:name;font-size:18px;line-height:1.3;font-weight:600}
  .sb .per{font-size:14px}
  /* each cell is placed by its class, so adding a column never moves the others */
  .sb td.sv{grid-area:val;font-size:26px;line-height:1.25;margin-top:4px;white-space:normal}
- .sb td.sper{grid-area:per;font-size:14px;color:var(--ink2);margin:2px 0 4px}
+ .sb td.sv .per{margin:2px 0 4px;line-height:1.5}
  .sb td.sprev{grid-area:prev}.sb td.sago{grid-area:ago}
  .sb td[data-l]{font-size:15px;line-height:1.5}.sb td[data-l] .per{display:inline}
  .sb td[data-l]::before{content:attr(data-l) ": ";font-family:var(--sans);color:var(--ink2)}
@@ -267,6 +268,9 @@ button.term:focus-visible{outline:2px solid var(--link);outline-offset:2px;borde
  #tip{font-size:14px;padding:6px 10px}
  #tip .ts{font-size:12px}
 }
+/* the currency codes go under the names where the row is too narrow for both */
+@media (max-width:479.98px){.fx .code{display:block;margin-left:0}}
+
 /* ---------- small phones: below 360 */
 @media (max-width:359.98px){
  h1{font-size:38px}
