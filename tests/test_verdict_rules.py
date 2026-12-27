@@ -72,7 +72,7 @@ class VerdictTests(unittest.TestCase):
         q = quotes.Quote("The CPI rose 4.9% in the 12 months to October.", "ABS", "CPI", "2026-11-25", "https://x")
         v = verdict.check(q, self.d)
         self.assertEqual(v.kind, "consistent")
-        self.assertNotIn("Since then", v.text)
+        self.assertNotIn("The latest figure", v.text)
 
     def test_forecasts_and_budget_sentences_are_not_judged(self):
         self.assertEqual(verdict.check(self.q("Inflation is expected to decline."), self.d).kind, "forecast")

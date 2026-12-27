@@ -1,5 +1,5 @@
-"""The words the report uses for a change: its direction, its size against the series' own earlier moves, the
-comparison with a year earlier, records, the target band and period labels. Small synthetic series whose answers
+"""How a change ranks against the series' own earlier moves, the comparison with a year earlier, the target band and
+period labels. Small synthetic series whose answers
 are worked out by hand in each test."""
 import unittest
 
@@ -29,14 +29,6 @@ def quiet(start, steps, last_step, decimals=1):
 
 
 class StoryTests(unittest.TestCase):
-    def test_direction_and_words(self):
-        s = quiet("2025-01", [0.1, -0.2, 0.3, -0.4, 0.5, -0.6, 0.7, -0.8, 0.9, -1.0], -0.1)
-        self.assertEqual(story.direction(s, s.previous, s.latest), -1)
-        self.assertEqual(story.verb(s, s.previous, s.latest), "edged down")
-        self.assertTrue(story.moved(s).startswith("the unemployment rate edged down from"))
-        up = quiet("2025-01", [0.1, -0.2, 0.3, -0.4, 0.5, -0.6, 0.7, -0.8, 0.9, -1.0], 0.1)
-        self.assertEqual(story.verb(up, up.previous, up.latest), "edged up")
-
     def test_cut_points(self):
         # Twelve earlier moves of 0.1 to 1.2 as shown. The 25th percentile is 0.3 and the 90th 1.0, so a move of 1.0
         # is moderate, 1.1 large, 0.3 small and 0.4 moderate.

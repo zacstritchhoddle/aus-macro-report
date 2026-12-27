@@ -348,8 +348,8 @@ class DirectionWords(unittest.TestCase):
     def test_inflation_could_rise_is_not_judged(self):
         d = make(cpi([5.2, 4.9]), releases=[CPI_REL])
         v = check("Inflation could rise further.", d, "inflation")
-        self.assertEqual(v.kind, "context")
-        self.assertIn("what may happen", v.text)
+        self.assertEqual((v.kind, v.text),
+                         ("context", "Inflation fell to 4.9% in October 2026, from 5.2% in September."))
 
     def test_the_month_may_is_not_a_possibility(self):
         d = make(ur([4.3, 4.3, 4.4, 4.3, 4.5]), releases=[rel("abs_lf_release", "2026-05", "2026-06-18")])
@@ -360,8 +360,8 @@ class DirectionWords(unittest.TestCase):
         d = make(gdp(0.52, 0.04), releases=[NA_REL])
         v = check("GDP was unchanged in the September quarter.", d, "activity", "2026-12-02", "ABS", "2026-Q3")
         self.assertEqual(v.kind, "consistent")
-        self.assertIn("was flat in the September quarter 2026", v.text)
-        self.assertNotIn("grew 0.0%", v.text)
+        self.assertIn("was unchanged in the September quarter 2026", v.text)
+        self.assertNotIn("0.0%", v.text)
 
 
 class Forecasts(unittest.TestCase):
@@ -390,7 +390,7 @@ class Periods(unittest.TestCase):
         v = check("Business investment fell in the June quarter.", d, "activity", "2026-12-11", "Treasury")
         self.assertEqual(v.kind, "consistent")
         self.assertIn("fell 0.2% in the June quarter 2026", v.text)
-        self.assertIn("Since then", v.text)
+        self.assertIn("The latest figure is 6.6%, for the September quarter 2026", v.text)
         self.assertEqual(kind("Business investment grew in the June quarter.", d, "activity", "2026-12-11",
                               "Treasury"), "inconsistent")
 
@@ -403,9 +403,8 @@ class Periods(unittest.TestCase):
     def test_increases_over_the_year(self):
         cash = S("cash_rate", monthly("2026-07", [4.10, 4.35, 4.35, 4.60, 4.85, 4.85]), "rba_cash_rate_target",
                  "Cash Rate Target", "per cent, end of month", decimals=2)
-        v = check("The cash rate target has been increased several times this year.", make(cash), "policy",
-                  "2026-12-11", "Treasury")
-        self.assertIn(v.kind, NOT_JUDGED)
+        self.assertIn(kind("The cash rate target has been increased several times this year.", make(cash), "policy",
+                           "2026-12-11", "Treasury"), NOT_JUDGED)
 
     def test_a_month_without_its_year(self):
         # Treasury on 11 December: the October Labour Force was the latest out. September rose, October fell.
@@ -433,7 +432,7 @@ class Periods(unittest.TestCase):
                 self.assertNotIn("2025", v.text)
         v = check("The unemployment rate rose in October.", d, "labour", "2026-12-08", "Treasury")
         self.assertEqual(v.kind, "consistent")
-        self.assertIn("from 4.7% in September to 4.9% in October 2026", v.text)
+        self.assertIn("to 4.9% in October 2026, from 4.7% in September", v.text)
 
     def test_a_month_that_names_a_meeting_or_a_document_is_not_the_claims_period(self):
         # November 2025 fell; October 2026, the latest out on 8 December 2026, rose.
@@ -443,7 +442,7 @@ class Periods(unittest.TestCase):
                  S("cpi_m_999902", values, "abs_cpi_monthly_sa", "Trimmed Mean", CPI), releases=[CPI_REL])
         v = check("At its November meeting, the Board noted that inflation had risen.", d, "inflation")
         self.assertEqual(v.kind, "consistent")
-        self.assertIn("from 4.3% in September to 4.9% in October 2026", v.text)
+        self.assertIn("to 4.9% in October 2026, from 4.3% in September", v.text)
         v = check("Underlying inflation picked up in the November Statement's forecasts.", d, "inflation")
         self.assertNotEqual(v.kind, "inconsistent")
         self.assertNotIn("2025", v.text)
@@ -464,7 +463,7 @@ class Periods(unittest.TestCase):
         d = make(pr, releases=[LF_REL])
         v = check("The participation rate fell to 66.5 per cent.", d, "labour", "2026-12-17", "ABS", "2026-11")
         self.assertIn(v.kind, NOT_JUDGED)
-        self.assertIn("held at 66.5% in November 2026", v.text)
+        self.assertIn("was unchanged at 66.5% in November 2026", v.text)
         self.assertEqual(kind("The participation rate rose to 66.5 per cent.", d, "labour", "2026-12-17", "ABS",
                               "2026-11"), "inconsistent")
 
@@ -491,7 +490,7 @@ class ReleasePeriods(unittest.TestCase):
                   "2026-Q3")
         self.assertIn(v.kind, ("consistent",) + NOT_JUDGED)
         self.assertIn("to 101.4 in the September quarter 2026", v.text)
-        self.assertNotIn("Since then", v.text)
+        self.assertNotIn("The latest figure", v.text)
 
 
 class RbaSeries(unittest.TestCase):
@@ -506,7 +505,7 @@ class RbaSeries(unittest.TestCase):
         v = check("The cash rate target was increased by 25 basis points to 4.85 per cent.", self.d, "policy",
                   "2026-11-03")
         self.assertEqual(v.kind, "consistent")
-        self.assertIn("Since then", v.text)
+        self.assertIn("The latest figure is 4.85%, for December 2026", v.text)
 
     def test_a_statement_in_the_latest_month_is_judged_on_it(self):
         self.assertEqual(kind("The Board decided to leave the cash rate target unchanged at 4.85 per cent.", self.d,
@@ -575,18 +574,18 @@ class MultiSentence(unittest.TestCase):
 
 
 class DataLines(unittest.TestCase):
-    """The data line names a year-ended series for its annual rate, as the section's lead does."""
+    """The data line names a year-ended series for its annual rate, in plain words."""
 
-    def test_cpi_line_names_annual_inflation(self):
+    def test_cpi_line_names_inflation(self):
         d = make(cpi([4.3, 4.9]), releases=[CPI_REL])
         v = check("The CPI rose 4.9% over the year.", d, "inflation", "2026-11-25", "ABS", "2026-10")
-        self.assertIn("Annual CPI inflation rose", v.text)
-        self.assertNotIn("All groups CPI rose", v.text)
+        self.assertIn("Inflation rose to 4.9%", v.text)
+        self.assertNotIn("CPI", v.text)
 
-    def test_wpi_line_names_annual_growth(self):
+    def test_wpi_line_names_wages_over_the_year(self):
         d = make(wpi(3.2, 3.5), releases=[WPI_REL])
         v = check("The WPI rose 3.5% over the twelve months.", d, "labour", "2026-11-18", "ABS", "2026-Q3")
-        self.assertIn("Annual growth in the Wage Price Index rose from 3.2%", v.text)
+        self.assertIn("Wages rose 3.5% over the year to the September quarter 2026, after 3.2%", v.text)
 
 
 class Filing(unittest.TestCase):

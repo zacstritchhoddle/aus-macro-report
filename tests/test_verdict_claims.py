@@ -139,21 +139,20 @@ class CommodityRoundingTests(unittest.TestCase):
         v = check("Over the past year, the index has increased by 9 per cent in SDR terms.", self.data(1),
                   "commodities", publisher="RBA")
         self.assertNotEqual(v.kind, "consistent")
-        self.assertIn("grew 7.6% over the year to December 2026", v.text)
+        self.assertIn("rose 7.6% over the year to December 2026", v.text)
 
-    def test_a_figure_within_the_rounding_matches_with_the_gap_worked_out(self):
+    def test_a_figure_within_the_rounding_matches_and_says_the_levels_are_rounded(self):
         v = check("Over the past year, the index has increased by 7.5 per cent in SDR terms.", self.data(1),
                   "commodities", publisher="RBA")
         self.assertEqual(v.kind, "consistent")
-        self.assertIn("published to one decimal place, is 7.6%, 0.1 percentage points from the release's figure",
-                      v.text)
+        self.assertIn("rose 7.6% over the year to December 2026 (from rounded index levels)", v.text)
 
     def test_the_rounding_allowed_follows_the_places_the_levels_are_published_to(self):
         # At two places the levels allow 7.57% to 7.59%, so 7.5 cannot be the same change.
         v = check("Over the past year, the index has increased by 7.5 per cent in SDR terms.", self.data(2),
                   "commodities", publisher="RBA")
         self.assertNotEqual(v.kind, "consistent")
-        self.assertIn("grew 7.6% over the year to December 2026", v.text)
+        self.assertIn("rose 7.6% over the year to December 2026", v.text)
         self.assertEqual(check("Over the past year, the index has increased by 7.6 per cent in SDR terms.",
                                self.data(2), "commodities", publisher="RBA").kind, "consistent")
 
@@ -177,21 +176,21 @@ class ReleasePeriodTests(unittest.TestCase):
         v = check("In November 2026: the employment-to-population ratio remained at 63.3%.", d, "labour",
                   date="2026-12-17", period="2026-11")
         self.assertEqual(v.kind, "context")
-        self.assertIn("reports November 2026, and the data read here run to October 2026", v.text)
+        self.assertIn("in October 2026", v.text)
 
     def test_data_newer_than_the_release_page_are_not_used_to_judge_an_earlier_statement(self):
         # The page is still on October; the data run to November, which may have come out after 8 December.
         d = self.data({"2026-09": 4.7, "2026-10": 4.9, "2026-11": 4.8}, "2026-10", "2026-11-19")
         v = check("The unemployment rate has risen.", d, "labour", date="2026-12-08", publisher="RBA")
         self.assertEqual(v.kind, "context")
-        self.assertIn("could not be confirmed", v.text)
+        self.assertIn("in November 2026", v.text)
         self.assertEqual(verdict.as_at(d["unemployment_rate"], d, "2026-12-08")[1], "unknown")
 
     def test_when_too_little_is_left_the_full_series_is_not_used_silently(self):
         d = self.data({"2026-10": 4.9, "2026-11": 4.8}, "2026-11", "2026-12-17")
         v = check("The unemployment rate has risen.", d, "labour", date="2026-12-08", publisher="RBA")
         self.assertEqual(v.kind, "context")
-        self.assertIn("could not be confirmed", v.text)
+        self.assertIn("in November 2026", v.text)
 
     def test_a_page_with_no_release_date_cannot_date_the_data(self):
         d = self.data({"2026-09": 4.7, "2026-10": 4.9, "2026-11": 4.8}, "2026-11", None)
@@ -203,7 +202,7 @@ class ReleasePeriodTests(unittest.TestCase):
         self.assertEqual((then.latest, known), ("2026-10", "then"))
         v = check("The unemployment rate has risen.", d, "labour", date="2026-12-08", publisher="RBA")
         self.assertEqual(v.kind, "consistent")
-        self.assertIn("Since then, the unemployment rate", v.text)
+        self.assertIn("The latest figure is 4.8%, for November 2026", v.text)
 
 
     def test_data_behind_their_release_page_do_not_judge_a_later_statement(self):
@@ -272,8 +271,6 @@ class StoryWordingTests(unittest.TestCase):
         values["2026-01"] = 4.86222  # shown as 4.7 then 4.9: a move of 0.2, though the unrounded move is 0.12
         s = Series("unemployment_rate", "Unemployment rate", values, "%", "monthly", "test")
         self.assertEqual(story.size(s, "2025-12", "2026-01"), "moderate")
-        self.assertEqual(story.moved(s, "2025-12", "2026-01"),
-                         "the unemployment rate rose from 4.7% in December 2025 to 4.9% in January 2026")
 
 
 if __name__ == "__main__":

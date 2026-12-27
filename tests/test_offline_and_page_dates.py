@@ -3,7 +3,6 @@ the data. Small made-up inputs with known answers."""
 import datetime as dt
 import json
 import re
-import subprocess
 import tempfile
 import unittest
 import urllib.error
@@ -13,8 +12,8 @@ from unittest import mock
 from ausmacro import data, fetch, report
 from ausmacro.data import Series
 from ausmacro.registry import Source
-from tests.test_page_upcoming import made_up, text
-from tests.test_r2pipeline_ci import HAVE_TOOLS, ROOT, bash, python_on_path, step_script
+from tests.test_page_upcoming import made_up
+from tests.test_r2pipeline_ci import HAVE_TOOLS, bash, python_on_path, step_script
 
 OFFLINE = {"checked_at": "2026-12-23T17:16:50Z", "last_ok_at": "2026-12-23T02:20:15Z",
            "last_error": "HTTPError: HTTP Error 503: Service Temporarily Unavailable"}

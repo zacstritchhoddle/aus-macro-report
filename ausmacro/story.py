@@ -1,9 +1,5 @@
-"""Plain-language sentences generated from the data.
-
-Each section of the report opens with what changed in the latest release: which way and by how much, before the
-level and the longer view. Every number, period and judgement word is computed here from the series themselves,
-so the words change when the data do.
-"""
+"""The number, date and name helpers the report's sentences are built from, and how a move ranks against the series'
+own history."""
 from __future__ import annotations
 
 import datetime as dt
@@ -95,10 +91,6 @@ def count_word(n: int) -> str:
     return words[n] if 0 <= n < len(words) else str(n)
 
 
-def times(n: int) -> str:
-    return {1: "once", 2: "twice"}.get(n, f"{count_word(n)} times")
-
-
 # ------------------------------------------------------------------ names in a sentence
 
 _KEEP = {"Australia", "Australian", "US", "A$", "US$"}
@@ -120,40 +112,6 @@ def mid(name: str) -> str:
     text = " ".join(words)
     last = re.sub(r"[^a-z]", "", words[-1].lower()) if words else ""
     return f"the {text}" if last in _THE and not text.startswith("the ") else text
-
-
-def credit_name(s: Series) -> str:
-    """A credit series named by what is borrowed, keeping the RBA's qualifier: 'Housing credit', 'Business credit
-    (including select financial businesses)'."""
-    head, _, rest = s.name.partition(" including ")
-    return f"{head} credit" + (f" (including {rest})" if rest else "")
-
-
-def mid_name(name: str) -> str:
-    """A name mid sentence, keeping the capitals of a proper name it starts with: 'Wage Price Index deflated by the
-    All groups CPI' reads 'the Wage Price Index deflated by the All groups CPI'."""
-    m = re.match(r"(?:[A-Z][a-z]+ ){2,}[A-Z][a-z]+\b", name)
-    return f"the {name}" if m and m.end() < len(name) and not name.startswith("The ") else mid(name)
-
-
-def phrase(s: Series) -> str:
-    """How a series reads as the subject of a sentence: 'annual CPI inflation', 'annual growth in the Wage Price
-    Index', 'the unemployment rate'. A series of year-ended changes is named for its annual rate, not for the index
-    the rate is calculated from."""
-    name = mid_name(s.name)
-    if s.key.startswith("cpi_"):
-        core = s.name.removeprefix("All groups, ").removeprefix("All groups ").removesuffix(" component")
-        core = core.removesuffix(", seasonally adjusted")
-        return f"annual {core if core.isupper() or 'CPI' in core else core.lower()} inflation"
-    if s.key.startswith("credit_"):
-        return f"{s.basis.split(', ')[0]} in {mid(credit_name(s))}"
-    if s.basis.startswith("year-ended % change"):
-        return f"annual growth in {name}"
-    if s.basis.startswith("quarterly % change"):
-        return f"quarterly growth in {name}"
-    if s.unit == "rate":
-        return "the " + s.name.split(" in ")[0]
-    return name
 
 
 # ------------------------------------------------------------------ describing a change
@@ -200,27 +158,6 @@ def size(s: Series, a: str, b: str) -> str:
     return "small" if move <= small else ("large" if move > large else "moderate")
 
 
-def verb(s: Series, a: str, b: str, up="rose", down="fell") -> str:
-    d, z = direction(s, a, b), size(s, a, b)
-    if d == 0:
-        return "was unchanged"
-    word = up if d > 0 else down
-    if z == "small":
-        return ("edged up" if d > 0 else "edged down") if up == "rose" else f"{word} slightly"
-    return f"{word} sharply" if z == "large" else word
-
-
-def moved(s: Series, a: str | None = None, b: str | None = None, name: str | None = None) -> str:
-    """'The unemployment rate rose from 4.3% in October to 4.5% in November', or 'held at 4.3% in November'."""
-    b = b or s.latest
-    a = a or s.previous
-    name = name or mid(s.name)
-    la, lb = pair(a, b)
-    if direction(s, a, b) == 0:
-        return f"{name} held at {value(s, s.values[b])} in {lb}"
-    return f"{name} {verb(s, a, b)} from {value(s, s.values[a])} in {la} to {value(s, s.values[b])} in {lb}"
-
-
 def over_year(s: Series, b: str | None = None) -> str | None:
     """'up from 3.8% a year earlier', or None when the series has no value a year before."""
     b = b or s.latest
@@ -231,22 +168,6 @@ def over_year(s: Series, b: str | None = None) -> str | None:
     if d == 0:
         return "the same as a year earlier"
     return f"{'up' if d > 0 else 'down'} from {value(s, s.values[a])} a year earlier"
-
-
-def highest_since(s: Series, b: str | None = None) -> str | None:
-    """'the highest since March 2024' when the latest value is the highest or lowest in more than a year."""
-    b = b or s.latest
-    keys = [k for k in s.periods if k < b]
-    v = s.rounded(s.values[b])
-    for word, test in (("highest", lambda x: x >= v), ("lowest", lambda x: x <= v)):
-        earlier = [k for k in keys if test(s.rounded(s.values[k]))]
-        last = earlier[-1] if earlier else None
-        n_back = len(keys) - (keys.index(last) + 1 if last else 0)
-        if n_back >= (4 if freq(b) == "Q" else 12):
-            if last:
-                return f"the {word} since {period(last)}"
-            return f"the {word} since at least {period(keys[0])}" if keys else None
-    return None
 
 
 def against_band(v: float, band: tuple[float, float] | None) -> str | None:
@@ -275,7 +196,3 @@ def sentence(*parts: str | None) -> str:
     """Joins clauses into one sentence, skipping empty ones, with a capital and a full stop."""
     text = ", ".join(p for p in parts if p)
     return (text[0].upper() + text[1:] + ("" if text.endswith(".") else ".")) if text else ""
-
-
-def paragraph(*sentences: str | None) -> str:
-    return " ".join(s for s in sentences if s)
