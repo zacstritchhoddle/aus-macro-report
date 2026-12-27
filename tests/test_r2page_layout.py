@@ -77,7 +77,7 @@ class KeyIndicatorCardTests(unittest.TestCase):
         d.series["w"] = data.Series("w", "Wage Price Index", {"2026-Q2": 3.2, "2026-Q3": 3.5}, "%",
                                     "year-ended % change, seasonally adjusted, quarterly", "abs_wpi")
         row = re.search(r"<tbody><tr>(.*?)</tr>", report.summary(d, [], ["w"]).body).group(1)
-        cells = [(m.group(1) or "") for m in re.finditer(r'<td(?: class="([^"]*)")?>', row)]
+        cells = [(m.group(1) or "") for m in re.finditer(r'<td(?: class="([^"]*)")?[^>]*>', row)]
         self.assertEqual(len(cells), 5)
         css = (ASSETS / "report.css").read_text()
         areas = re.search(r'\.sb tr\{[^}]*grid-template-areas:([^;}]*)', css).group(1)
