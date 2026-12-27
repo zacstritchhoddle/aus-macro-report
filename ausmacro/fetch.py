@@ -379,6 +379,32 @@ def check_saved(src: Source, content: object, entry: dict) -> None:
     validate.check(handler_name(src) or src.kind, options, content, None, source=src)
 
 
+# The RBA starts a new daily exchange rate file every few years (2018-2022, then 2023 to current), so the file at the
+# same address then holds only the days since it began. No other source is known to restart.
+RESTARTING = {"rba_exchange_rates"}
+MAX_RESTART_GAP = dt.timedelta(days=10)  # longer than the Christmas and New Year break in daily observations
+
+
+def with_saved_history(src: Source, content: object, old: object) -> object:
+    """The content of a table that its publisher restarts, with the saved observations from before the new file
+    begins put ahead of it. Every other source's content is returned as it is."""
+    if src.id not in RESTARTING or not old:
+        return content
+    return {sid: _continued(s, old.get(sid) or {}, src.get("start", "")) for sid, s in content.items()}
+
+
+def _continued(series: dict, saved: dict, start: str) -> dict:
+    """The series with its saved history, or as it is when the two do not clearly join: another unit, or a gap too
+    long to be a break in trading. The shape check then refuses it for the history it lacks."""
+    first = min(series["observations"])
+    earlier = {d: v for d, v in (saved.get("observations") or {}).items() if start <= d < first}
+    if not earlier or saved.get("units") != series.get("units"):
+        return series
+    if dt.date.fromisoformat(first) - dt.date.fromisoformat(max(earlier)) > MAX_RESTART_GAP:
+        return series
+    return {**series, "observations": {**earlier, **series["observations"]}}
+
+
 class HeldBack(Exception):
     """New content that passed its shape check but with which the page could not be built or a test failed."""
 
@@ -494,6 +520,7 @@ def run(only: list[str] | None = None, root: Path = DATA_ROOT, get: Get | None =
                 content = handler(src, get, f)
                 content = json.loads(canonical(content))  # checked in the form it is saved in
                 old = json.loads(path.read_text()) if path.exists() else None
+                content = with_saved_history(src, content, old)
                 validate.check(kind, src.extra, content, old, dimensions=f.dimensions,
                                saved_options=saved_query(src, entry), source=src)
             except Exception as exc:  # a failed source keeps its last good data; the run reports it

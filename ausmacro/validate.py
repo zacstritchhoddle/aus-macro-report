@@ -6,8 +6,9 @@ marked failed, so a change in a publisher's format stops the update instead of p
 For time series the checks are:
 - every observation has a period of the series' frequency and a finite value
 - each series keeps one unit throughout
-- against the last saved version, no series has disappeared, no series' latest period has moved backwards and no
-  series has changed its unit. Revised values are expected and allowed. Only series that the source's current query
+- against the last saved version, no series has disappeared, no series' latest period has moved backwards, no
+  series has lost its earliest periods (other than those before the source's configured start, which may have been
+  edited) and no series has changed its unit. Revised values are expected and allowed. Only series that the source's current query
   (an ABS key, an RBA table's series list, a workbook's series ID) still asks for are compared, so editing the query
   in config/sources.toml never freezes a source: saved content is never held to codes it was not read with.
 - each code asked for in an ABS Data API key is present in the dimension of its position in the key
@@ -149,7 +150,10 @@ def _unit_kind(unit: str) -> str:
     return re.sub(r"\d{4}(?:[/\u2013-]\d{2,4})?\s*=\s*100\b", "=100", unit)
 
 
-def _series_checks(new: dict[tuple, tuple[str, dict]], old: dict[tuple, tuple[str, dict]] | None) -> None:
+def _series_checks(new: dict[tuple, tuple[str, dict]], old: dict[tuple, tuple[str, dict]] | None,
+                   start: str = "") -> None:
+    """start is the first period the source now asks for: saved periods before it need not be published. One missing
+    period between the first and the last is accepted, so that a publisher withdrawing it does not freeze the source."""
     if not old:
         return
     for ident, (unit, values) in old.items():
@@ -160,6 +164,9 @@ def _series_checks(new: dict[tuple, tuple[str, dict]], old: dict[tuple, tuple[st
             raise SchemaError(f"series {_name(ident)} changed unit from {unit} to {new_unit}")
         if max(new_values) < max(values):
             raise SchemaError(f"series {_name(ident)} now ends at {max(new_values)}, before {max(values)}")
+        wanted = [period for period in values if period >= start]
+        if wanted and min(new_values) > min(wanted):
+            raise SchemaError(f"series {_name(ident)} now begins at {min(new_values)}, after {min(wanted)}")
 
 
 # Checks of the other kinds of source.
@@ -227,7 +234,7 @@ def _check_abs_data(options, new, old, ctx) -> None:
     if dimensions and len(parts) == len(dimensions):
         wanted = {dim: set(part.split("+")) for dim, part in zip(dimensions, parts) if part}
         old_series = {i: v for i, v in old_series.items() if all(val in wanted[k] for k, val in i if k in wanted)}
-    _series_checks(new_series, old_series)
+    _series_checks(new_series, old_series, options.get("start", ""))
 
 
 def _check_rba_table(options, new, old, ctx) -> None:
@@ -238,13 +245,13 @@ def _check_rba_table(options, new, old, ctx) -> None:
             old_series = {i: v for i, v in old_series.items() if re.fullmatch(options["series_match"], i[0])}
         elif options.get("series"):
             old_series = {i: v for i, v in old_series.items() if i[0] in options["series"]}
-    _series_checks(_rba_series(new), old_series)
+    _series_checks(_rba_series(new), old_series, options.get("start", ""))
 
 
 def _check_abs_table(options, new, old, ctx) -> None:
     # A saved series of another series ID (the registry's series_id was edited) is not the same series.
     same = isinstance(old, dict) and isinstance(new, dict) and old.get("series_id") == new.get("series_id")
-    _series_checks(_abs_table_series(new), _abs_table_series(old) if same else None)
+    _series_checks(_abs_table_series(new), _abs_table_series(old) if same else None, options.get("start", ""))
 
 
 def _check_abs_release(options, new, old, ctx) -> None:
