@@ -147,9 +147,9 @@ class ForecastTableTests(unittest.TestCase):
     def test_figures_print_as_the_publisher_printed_them(self):
         printed = [["wpi", "2027-Q2", "12.0"], ["wpi", "2026-Q4", "3.0"]]
         body = report.outlook(blank(rba_smp=smp(as_printed=printed))).body
-        self.assertIn("<td>12.0</td>", body)
-        self.assertIn("<td>3.0</td>", body)
-        self.assertIn("<td>4.5</td>", body)  # no printed text read: from the value
+        self.assertRegex(body, r"<td[^>]*>12\.0</td>")
+        self.assertRegex(body, r"<td[^>]*>3\.0</td>")
+        self.assertRegex(body, r"<td[^>]*>4\.5</td>")  # no printed text read: from the value
 
     def test_treasury_fractions_and_signs_as_printed(self):
         doc = {"economic": [["cpi", "2025-26", 5.0], ["cpi", "2026-27", 3.5], ["unemployment_rate", "2026-27", 4.25]],
@@ -161,16 +161,16 @@ class ForecastTableTests(unittest.TestCase):
                "notes": {"economic": ["a) The unemployment rate is the rate for the June quarter."], "aggregates": []},
                "outcome_years": ["2025-26"], "release_date": "2026-05-12", "pdf_url": "https://budget.gov.au/x.pdf"}
         body = report.outlook(blank(treasury_budget=doc)).body
-        self.assertIn("<td>3 1/2</td>", body)
-        self.assertIn("<td>4 1/4</td>", body)
-        self.assertIn("<td>\u221225.1</td>", body)
+        self.assertRegex(body, r"<td[^>]*>3 1/2</td>")
+        self.assertRegex(body, r"<td[^>]*>4 1/4</td>")
+        self.assertRegex(body, r"<td[^>]*>\u221225\.1</td>")
 
     def test_a_column_is_an_outcome_only_when_every_figure_in_it_is_shaded(self):
         # the RBA shades the CPI's June quarter figure but not the WPI's, which is still a forecast
         panel = report.outlook(blank(rba_smp=smp(shaded=[["cpi", "2026-Q2"]])))
         self.assertNotIn("(outcome)</th>", panel.body)
-        self.assertIn('<td class="out">3.9<span class="vh"> (outcome)</span></td>', panel.body)
-        self.assertIn("<td>3.2</td>", panel.body)
+        self.assertRegex(panel.body, r'<td class="out"[^>]*>3\.9<span class="vh"> \(outcome\)</span></td>')
+        self.assertRegex(panel.body, r"<td(?! class)[^>]*>3\.2</td>")
 
     def test_a_wholly_shaded_column_is_headed_as_an_outcome(self):
         panel = report.outlook(blank(rba_smp=smp(shaded=[["cpi", "2026-Q2"], ["wpi", "2026-Q2"]])))

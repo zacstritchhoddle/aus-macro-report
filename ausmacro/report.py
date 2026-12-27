@@ -616,13 +616,16 @@ def forecast_table(rows: list, labels: dict[str, str], actual: set[str], fmt=sho
         whole = {p for p in periods
                  if (cells := [(k, p) for k in keys if (k, p) in value]) and all(c in marked for c in cells)}
 
+    def period(p: str, outcome: bool) -> str:  # printed above each figure on phones, where the headings are out of sight
+        return esc(period_full(p).removesuffix(" quarter") if "-Q" in p else p) + (" (outcome)" if outcome else "")
+
     def cell(k: str, p: str) -> str:
         if (k, p) not in value:
             return "<td></td>"
         shown = esc(text.get((k, p)) or fmt(value[(k, p)]))
         if marked is not None and (k, p) in marked and p not in whole:
-            return f'<td class="out">{shown}<span class="vh"> (outcome)</span></td>'
-        return f"<td>{shown}</td>"
+            return f'<td class="out" data-p="{period(p, True)}">{shown}<span class="vh"> (outcome)</span></td>'
+        return f'<td data-p="{period(p, p in whole)}">{shown}</td>'
 
     head = "".join(f"<th>{esc(period_full(p) if '-Q' in p else p)}{' (outcome)' if p in whole else ''}</th>" for p in periods)
     body = "".join(f"<tr><th>{esc(labels[k])}</th>" + "".join(cell(k, p) for p in periods) + "</tr>" for k in keys)
