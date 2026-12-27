@@ -29,6 +29,10 @@ RULES = {
         r"|-----BEGIN [A-Z ]*PRIVATE KEY-----|://[^/\s:@\"'<>]+:[^/\s:@\"'<>]+@"),
     "private session link": re.compile(r"claude\.ai/(?:chat|code|share)/\S+|\blocal_[0-9a-f]{8}-[0-9a-f-]{20,}"),
 }
+# The one line about themselves the author has chosen to publish, in the report's About section.
+PUBLIC_CREDIT = "Zac Stritch-Hoddle, an economics student at the University of Sydney"
+# Accounts that name a machine's role, not a person.
+SHARED_ACCOUNTS = {"runner", "ubuntu", "admin", "vscode", "codespace"}
 SECRET_FILE = re.compile(r"(?:^|/)(?:\.env(?:\..+)?|\.netrc|id_(?:rsa|ed25519|ecdsa)|credentials\.json|.+\.(?:pem|p12|pfx|key))$", re.I)
 
 
@@ -46,6 +50,8 @@ def owner() -> dict[str, re.Pattern]:
         return {}
     found = {"your email address": email, "your email name": email.split("@")[0], "your name": setting("user.name"),
              "your computer's name": socket.gethostname().split(".")[0], "your account name": getpass.getuser()}
+    if found["your account name"] in SHARED_ACCOUNTS:
+        del found["your account name"]
     # very short words would turn up inside ordinary text
     return {kind: re.compile(rf"(?<![\w-]){re.escape(text)}(?![\w-])", re.I) for kind, text in found.items() if len(text) > 4}
 
@@ -94,7 +100,7 @@ def in_push(refs: str, remote: str, private: dict[str, re.Pattern]) -> list[str]
 
 
 def in_file(path: str, text: str, private: dict[str, re.Pattern]) -> list[str]:
-    out = [f"{kind} in {path}" for kind in kinds(text, private)]
+    out = [f"{kind} in {path}" for kind in kinds(text.replace(PUBLIC_CREDIT, ""), private)]
     if SECRET_FILE.search(path) or kinds(path, private):
         out.append(f"private file name: {path}")
     return out

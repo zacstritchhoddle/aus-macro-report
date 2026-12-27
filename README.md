@@ -158,7 +158,7 @@ Both runners run the same tests; CI runs both. Tests that need `data/` skip loca
 git config core.hooksPath .githooks
 ```
 
-It cannot recognise every private fact, such as a street address or something written in ordinary words.
+The author's credit in the About section is allowed, in exactly those words. The check cannot recognise every private fact, such as a street address or something written in ordinary words.
 
 ## Adding a source or a term
 

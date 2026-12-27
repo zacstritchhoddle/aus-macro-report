@@ -6,6 +6,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from ausmacro import report
+
 ROOT = Path(__file__).resolve().parent.parent
 CHECK = ROOT / "tools" / "privacy_check.py"
 HANDLE, NOREPLY = "jcitizen99", "123+jcitizen99@users.noreply.github.com"
@@ -55,6 +57,12 @@ class PushTests(unittest.TestCase):
         got = self.push()
         self.assertEqual(got.returncode, 0, got.stderr)
 
+    def test_a_shared_machine_account_is_not_a_private_name(self):
+        self.env["LOGNAME"] = "runner"  # the account on GitHub's machines, and an ordinary word
+        self.commit("A runner finished first.")
+        got = self.push()
+        self.assertEqual(got.returncode, 0, got.stderr)
+
     def test_private_text_in_a_file_is_refused(self):
         for reason, text in (("email address", "someone" + AT + "mail.test"),
                              ("your email address", MAIL),
@@ -85,6 +93,16 @@ class PushTests(unittest.TestCase):
     def test_a_file_that_holds_secrets_by_its_name_is_refused(self):
         self.commit("X=1", name=".env")
         self.assert_refused("file name")
+
+    def test_the_authors_public_credit_is_the_only_place_their_name_may_appear(self):
+        name = report.AUTHOR.split(",")[0]
+        self.config.write_text(self.config.read_text().replace("Jo Citizen", name))
+        self.commit(f"Built by {report.AUTHOR}.")
+        self.assertEqual(self.push().returncode, 0)
+        self.commit(f"Built by {report.AUTHOR}. Call {name}.")
+        got = self.push()
+        self.assertNotEqual(got.returncode, 0)
+        self.assertIn("your name", got.stderr)
 
     def test_a_push_is_refused_when_the_check_does_not_know_whose_details_to_look_for(self):
         self.commit()

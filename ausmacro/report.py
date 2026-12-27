@@ -24,6 +24,8 @@ from .fmt import MINUS, esc, period_full
 ASSETS = PROJECT_ROOT / "assets"
 OUTPUT = PROJECT_ROOT / "index.html"
 SHORT_NAME, NAME = "AAMR", "Automated Australian Macroeconomic Report"
+# The author asked for this credit. tools/privacy_check.py allows their name in these words only.
+AUTHOR = "Zac Stritch-Hoddle, an economics student at the University of Sydney"
 REPOSITORY = "https://github.com/zacstritchhoddle/aus-macro-report"
 ZONE = ZoneInfo("Australia/Sydney")
 COLOURS = ("--c-infl", "--c-wage", "--c-lab", "--c-ink2")
@@ -960,7 +962,8 @@ def about(d: Data, built: dt.datetime) -> Panel:
             f"sources. The page rebuilds itself when they publish something new. The {TERM_COUNT} defined terms quote "
             f"the ABS and RBA glossaries. The code is on <a href=\"{REPOSITORY}\">GitHub</a>.</p>"
             f"<p>“Seasonally adjusted” means regular seasonal patterns have been taken out. Recent figures are often "
-            f"revised.</p>{notes}<details class=\"src\"><summary>All {len(rows)} sources</summary>"
+            f"revised.</p>{notes}<h2 class=\"sub\">Who made this</h2><p>{SHORT_NAME} is built by {esc(AUTHOR)}. It is a "
+            f"personal project, not affiliated with the University.</p><details class=\"src\"><summary>All {len(rows)} sources</summary>"
             f"<ul class=\"working\">{''.join(rows)}</ul>")
     if checks:
         html += f'<p>Read only to check the figures above:</p><ul class="working">{"".join(checks)}</ul>'
