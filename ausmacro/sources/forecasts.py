@@ -371,7 +371,8 @@ def _economic_table(block: list[str], known_only: bool, labels: dict[str, str],
                     printed: dict[tuple[str, str], str], order: list[str],
                     outcomes: bool = False) -> tuple[dict[tuple[str, str], float], tuple[str, ...]]:
     """Values of a table of forecasts by financial year. A row label printed twice raises, rather than one row
-    silently replacing the other."""
+    silently replacing the other. So does a row the report knows with more or fewer values than there are years: a
+    forecast of 1 beside one of 3/4 reads as a single 1 3/4, and which cells were merged can't be told from the text."""
     years: list[str] = []
     outcome_heading = False
     values: dict[tuple[str, str], float] = {}
@@ -394,8 +395,13 @@ def _economic_table(block: list[str], known_only: bool, labels: dict[str, str],
             if known_only:
                 continue
             key = _slug(label)
-        cells = _parse_cells(rest, len(years))
+        cells = _parse_cells(rest)
         if cells is None or not key:
+            continue
+        if len(cells) != len(years):
+            if _label_key(label) in _TREASURY_ITEMS:
+                raise ValueError(f"Treasury table's row '{row_label(label)}' has {len(cells)} values for "
+                                 f"{len(years)} years ({rest})")
             continue
         if key in seen:
             raise ValueError(f"Treasury table prints the row '{row_label(label)}' twice")

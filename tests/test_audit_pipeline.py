@@ -182,5 +182,16 @@ class SlowResponseTests(unittest.TestCase):
         self.assertEqual(self.read(pieces, wait=0, budget=5), b"".join(pieces))
 
 
+class MergedForecastCellsTests(unittest.TestCase):
+    """Neighbouring forecasts of 1 and 3/4, which the text of a Treasury table gives as "1 3/4"."""
+
+    def test_a_known_row_with_a_cell_too_few_is_refused_by_name(self):
+        text = fixture_text("forecasts/myefo_2026-27_part1_excerpt.txt")
+        printed = "Employment 1.1 1 1/4 1 1/4 1 3/4  2 "
+        self.assertIn(printed, text)
+        with self.assertRaisesRegex(ValueError, "row 'Employment' has 4 values for 5 years"):
+            forecasts.treasury_forecasts(text.replace(printed, "Employment 1.1 1 3/4 1 1/4 1 1/2 "))
+
+
 if __name__ == "__main__":
     unittest.main()
