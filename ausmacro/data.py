@@ -173,6 +173,10 @@ class Data:
     def title(self, source: str) -> str:
         return self.registry[source].title
 
+    def short(self, source: str) -> str:
+        """The source's name in a few words, for citations."""
+        return self.registry[source].get("short") or self.title(source)
+
     def publisher(self, source: str) -> str:
         return self.registry[source].publisher
 

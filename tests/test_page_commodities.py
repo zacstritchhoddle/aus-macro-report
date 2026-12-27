@@ -64,33 +64,21 @@ class CommodityLeadTests(unittest.TestCase):
         # The levels give -1.249 (Dec), -3.445 (Nov), 7.58 (year, SDR) and 6.80 (year, A$), which round to figures
         # the release contradicts: -1.2, -3.4, 7.6 and 6.8.
         lead = text(report.commodities(commodity_data()).lead)
-        self.assertIn("fell 1.3% in SDR terms in December 2026 (preliminary estimate), after it fell 3.5% in November",
-                      lead)
-        self.assertIn("rose 7.5% in SDR terms and 6.7% in A$ terms", lead)
+        self.assertIn("rose 1.4% in Australian dollars in December 2026 (preliminary estimate), but fell 1.3% in SDR", lead)
+        self.assertIn("rose 6.7% in Australian dollars and 7.5% in SDR", lead)
         self.assertNotIn("1.2%", lead)
         self.assertNotIn("7.6%", lead)
 
-    def test_spot_sentence_names_its_currency_and_uses_the_release(self):
-        lead = text(report.commodities(commodity_data()).lead)
-        self.assertIn("the index fell 1.3% in SDR terms in December 2026 and rose 7.7% over the year", lead)
-
-    def test_summary_line_is_the_release_figure(self):
-        p = report.commodities(commodity_data())
-        self.assertEqual(text(report.first_sentence(p.lead)).strip(),
-                         "The RBA's Index of Commodity Prices fell 1.3% in SDR terms in December 2026 (preliminary "
-                         "estimate), after it fell 3.5% in November.")
-
-    def test_without_a_release_for_the_month_the_page_says_the_figures_are_calculated(self):
+    def test_without_a_release_for_the_month_the_changes_come_from_the_levels(self):
         older = copy.deepcopy(RELEASE)
         older["title"] = "Index of Commodity Prices November 2026"
         lead = text(report.commodities(commodity_data(older)).lead)
-        self.assertIn("fell 1.2% in SDR terms in December 2026, after it fell 3.4% in November", lead)
-        self.assertIn("These changes are calculated from index levels published to one decimal place", lead)
+        self.assertIn("rose 1.5% in Australian dollars in December 2026, but fell 1.2% in SDR", lead)
         self.assertNotIn("preliminary", lead)
 
     def test_preliminary_month_is_marked_in_charts(self):
         body = text(report.commodities(commodity_data()).body)
-        self.assertIn("to December 2026 (preliminary estimate)", body)  # the chart's title
+        self.assertIn("December 2026: preliminary estimate", body)   # under the chart's title
         self.assertIn("Dec 2026 (preliminary estimate) 110.7", body)    # its data table
         self.assertIn("Nov 2026 112.1", body)                           # earlier months carry no note
 
@@ -105,7 +93,6 @@ class CommodityCompareTests(unittest.TestCase):
         self.assertEqual(rows["icp_y_AI_SDR"]["v"][-1], 7.5)
         self.assertEqual(rows["icp_m_AI_SDR"]["nt"], {"2026-12": "preliminary estimate"})
         self.assertTrue(rows["icp_m_AI_SDR"]["b"].endswith("November 2026 and December 2026 as stated in the RBA's release"))
-
 
 
 class ReleaseVerdictTests(unittest.TestCase):
@@ -132,6 +119,7 @@ class ReleaseVerdictTests(unittest.TestCase):
         self.assertEqual(v.kind, "consistent")
         self.assertIn("fell 1.3%", v.text)
         self.assertIn("is 1.2%, 0.1 percentage points from the release's figure", v.text)
+
 
 if __name__ == "__main__":
     unittest.main()

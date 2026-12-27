@@ -34,15 +34,13 @@ class SignTests(unittest.TestCase):
         d = blank()
         d.series["g"] = data.Series("g", "Gross domestic product", quarters([0.5, 0.3, 0.2, -0.04]), "%",
                                     "quarterly % change", "abs_national_accounts")
-        svg = report.bars(d, "c", "g")
+        svg = report.bars(d, "c", "g", "Growth", "Change")
         self.assertIn(">0.0%<", svg)
         self.assertNotIn("−0.0%", svg)
 
     def test_a_balance_that_rounds_to_zero_is_in_balance(self):
         s = data.Series("b", "Balance on goods", {"2026-09": 1200.0, "2026-10": 0.3}, "$m", "monthly", "abs_goods_trade",
                         "abs", 0)
-        self.assertEqual(report.balance_text(s), "the balance on goods was in balance in October 2026, after a surplus "
-                                                 "of $1.2 billion in September")
         self.assertEqual(report.amount(s, 0.3), "in balance")
         self.assertEqual(report.amount(s, -1200.0), "$1.2 billion deficit")
 
@@ -55,15 +53,44 @@ class SummaryTests(unittest.TestCase):
 
     def test_key_indicators_state_what_each_measures(self):
         d = blank()
-        d.series["w"] = data.Series("w", "Wage Price Index", quarters([3.4, 3.3, 3.2, 3.5]), "%",
+        d.series["wpi"] = data.Series("wpi", "Wage Price Index", quarters([3.4, 3.3, 3.2, 3.5]), "%",
                                     "year-ended % change, seasonally adjusted, quarterly", "abs_wpi")
-        d.series["q"] = data.Series("q", "Gross domestic product", quarters([0.5, 0.4, 0.5, 0.3]), "%",
+        d.series["gdp_y"] = data.Series("gdp_y", "Gross domestic product", quarters([0.5, 0.4, 0.5, 0.3]), "%",
                                     "quarterly % change, seasonally adjusted", "abs_national_accounts")
-        html = report.summary(d, [], ["w", "q"]).body
-        self.assertIn("<th>Measure</th>", html)
-        self.assertIn('<th>Wage Price Index</th><td class="sm">Year-ended % change, seasonally adjusted, quarterly</td>',
-                      html)
-        self.assertIn('<th>Gross domestic product</th><td class="sm">Quarterly % change, seasonally adjusted</td>', html)
+        html = report.summary(d, [], ["wpi", "gdp_y"]).body
+        self.assertIn('<th>Wage growth <span class="sm">over the year</span></th>', html)
+        self.assertIn('<th>Economic growth <span class="sm">GDP, after inflation, over the year</span></th>', html)
+
+    def test_a_daily_figure_is_set_against_the_month_before_and_the_year_before(self):
+        # 24 December 2025 has no figure, so the year-earlier one is the last day before it
+        d = blank()
+        d.series["aud_usd_daily"] = data.Series(
+            "aud_usd_daily", "AUD/USD Exchange Rate", {"2025-12-23": 0.66, "2025-12-27": 0.70, "2026-11-27": 0.68,
+                                                      "2026-12-23": 0.71, "2026-12-24": 0.65},
+            "US$", "daily", "rba_exchange_rates", "pct", 2)
+        self.assertEqual(report.earlier_days(d["aud_usd_daily"]), ("2026-11-27", "2025-12-23"))
+
+    def test_the_surveys_interval_is_used_only_for_the_month_it_is_for(self):
+        d = blank(abs_lf_methodology={"to_period": "October 2026", "movements": {
+            "unemployment_rate": {"lower": -0.3, "upper": 0.1}}})
+        d.series["unemployment_rate"] = data.Series("unemployment_rate", "UR", {"2026-10": 4.9, "2026-11": 4.8}, "%", "",
+                                                    "abs_labour_force")
+        self.assertIn("fell to 4.8%", report.survey_rate(d, "The unemployment rate", "unemployment_rate"))
+        d.raw["abs_lf_methodology"]["to_period"] = "November 2026"
+        self.assertIn("little changed from 4.9%", report.survey_rate(d, "The unemployment rate", "unemployment_rate"))
+
+    def test_the_summary_leads_with_the_section_whose_main_figure_moved_most(self):
+        d = blank(abs_lf_methodology={"to_period": "November 2026", "movements": {
+            "unemployment_rate": {"lower": 0.6, "upper": 1.2}}})
+        months = [f"{y}-{m:02d}" for y in (2025, 2026) for m in range(1, 13)][:23]
+        d.series["cpi_m_10001"] = data.Series("cpi_m_10001", "CPI", dict(zip(months, [3.0, 3.1] * 11 + [3.0])), "%", "", "abs_cpi_monthly")
+        d.series["unemployment_rate"] = data.Series("unemployment_rate", "UR", dict(zip(months, [4.0, 4.1] * 11 + [5.0])),
+                                                    "%", "", "abs_labour_force")
+        panels = [report.Panel("inflation", "Inflation", "Inflation", "x"), report.Panel("labour", "Jobs", "Jobs", "x")]
+        self.assertEqual(report.headline(d, panels).id, "labour")
+        # a change the ABS's survey cannot tell from none does not lead, however large
+        d.raw["abs_lf_methodology"]["movements"]["unemployment_rate"]["lower"] = -0.1
+        self.assertEqual(report.headline(d, panels).id, "inflation")
 
     def test_key_indicators_note_an_unfinished_month(self):
         d = blank()
@@ -73,11 +100,16 @@ class SummaryTests(unittest.TestCase):
 
 
 class LabelTests(unittest.TestCase):
-    def test_credit_keeps_the_rbas_qualifier(self):
-        s = data.Series("credit_business", "Business including select financial businesses", {"2026-10": 11.0}, "%",
-                        "12-month ended growth, seasonally adjusted, monthly", "rba_credit")
-        self.assertEqual(report.label(s), "Business credit (including select financial businesses)")
-        self.assertEqual(report.phrase(s), "12-month ended growth in business credit (including select financial businesses)")
+    def test_no_two_series_share_a_name(self):
+        self.assertEqual(len(set(report.NAMES.values())), len(report.NAMES))
+
+    def test_a_chart_gives_the_publishers_names_and_a_shared_qualifier_once(self):
+        d = blank()
+        s = lambda name, basis: data.Series(name, name, {}, "%", basis, "abs_wpi")
+        both = [s("A", "quarterly % change, seasonally adjusted"), s("B", "ratio, seasonally adjusted")]
+        self.assertEqual(report.official(d, both), "ABS: A and B, seasonally adjusted")
+        self.assertEqual(report.official(d, [both[0], s("C, original", "original")]),
+                         "ABS: A (seasonally adjusted) and C, original")
 
     def test_exchange_rate_names_come_from_the_rba_table(self):
         days = {"2026-11-30": 0.68, "2026-12-01": 0.66}
@@ -96,10 +128,6 @@ class LabelTests(unittest.TestCase):
         self.assertEqual(d["aud_usd_daily"].name, "AUD/USD Exchange Rate")
         self.assertEqual(d["twi_daily"].name, "Australian Dollar Trade-weighted Index")
         self.assertTrue(d["aud_usd"].basis.startswith("A$1=USD, indicative"))
-
-    def test_derived_wage_series_is_named_for_its_calculation(self):
-        self.assertEqual(report.mid_name("Wage Price Index deflated by the All groups CPI"),
-                         "the Wage Price Index deflated by the All groups CPI")
 
 
 @unittest.skipUnless(HAVE_DATA, "needs the fetched data in data/")

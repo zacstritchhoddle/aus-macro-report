@@ -27,9 +27,17 @@ class OfflineNoteTests(unittest.TestCase):
         d = made_up()
         for sid in ("abs_labour_force", "abs_wpi"):
             d.raw[sid], d.manifest[sid] = {}, dict(OFFLINE)
-        self.assertEqual(report.read_notes(d, ["abs_labour_force", "abs_wpi"], TODAY), [
-            "The ABS's online services were offline on 24 December 2026. Anything it has released since 23 December "
-            "2026 may be missing here."])
+        self.assertEqual(report.offline_notes(d), [
+            "The ABS's online services were offline on 24 December 2026. Anything released since 23 December 2026 may "
+            "be missing here."])
+        self.assertEqual(report.read_notes(d, ["abs_labour_force", "abs_wpi"], TODAY), [])
+
+    def test_a_publisher_with_a_source_that_was_read_is_only_partly_offline(self):
+        d = made_up()
+        d.manifest["rba_exchange_rates"] = dict(OFFLINE)
+        self.assertTrue(report.offline_notes(d)[0].startswith("The RBA's online services"))  # the rest have no record
+        d.manifest["rba_credit"] = dict(OFFLINE, last_error=None)
+        self.assertTrue(report.offline_notes(d)[0].startswith("Some of the RBA's online services"))
 
     @unittest.skipUnless(HAVE_DATA, "needs fetched data")
     def test_every_section_that_prints_a_figure_from_a_failed_source_says_so(self):
@@ -46,7 +54,7 @@ class OfflineNoteTests(unittest.TestCase):
                 html = re.search(rf'<section class="panel" id="{panel}".*?(?=<section class="panel"|</main>|<footer)',
                                  page, re.S).group(0)
                 notes = " ".join(re.findall(r'<p class="readnote">(.*?)</p>', html))
-                self.assertIn(report.esc(d.title(sid)), notes)
+                self.assertIn(report.esc(d.short(sid)), notes)
 
 
 class RecoveryTests(unittest.TestCase):
@@ -73,7 +81,7 @@ class RecoveryTests(unittest.TestCase):
                                          now=lambda: dt.datetime(*day, 2, tzinfo=dt.timezone.utc)))
                 d = made_up()
                 d.manifest = json.loads((root / "manifest.json").read_text())
-                noted.append(bool(report.read_notes(d, [src.id], dt.date(*day))))
+                noted.append(bool(report.offline_notes(d)))
             saved = json.loads((root / f"{src.id}.json").read_text())
         self.assertEqual([r["outages"] for r in results], [[], [src.id], [src.id], []])
         self.assertEqual(noted, [False, True, True, False])

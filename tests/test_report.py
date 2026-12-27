@@ -141,27 +141,14 @@ class BuildTests(unittest.TestCase):
                 if after:
                     self.assertGreater(sum(len(whole[i]) + 1 for i in at) + len(whole[after[0]]), glossary.LIMIT)
 
-    def test_every_section_with_a_quotable_source_has_quotes_that_are_cited_and_dated(self):
-        found = quotes.collect(self.d)
-        expected = {home for sid, home in quotes.ABS_RELEASES.items()
-                    if sid in self.d.releases and self.d.releases[sid].key_statistics}
-        icp = self.d.raw.get("rba_icp_release")
-        if isinstance(icp, dict) and icp.get("paragraphs"):
-            expected.add("commodities")
-        self.assertTrue(expected)
-        for section in sorted(expected):
-            with self.subTest(section=section):
-                self.assertTrue(found[section], f"no quotes for {section}")
-        for sid, home in quotes.ABS_RELEASES.items():
-            r = self.d.releases.get(sid)
-            if r and r.key_statistics:
-                with self.subTest(release=sid):
-                    self.assertTrue(any(q.url == r.url for q in found[home]), f"nothing quoted from {sid}")
-        for section, items in found.items():
-            for q in items:
-                self.assertTrue(q.url.startswith("https://"), q.text)
-                self.assertTrue(q.document, q.text)
-                self.assertRegex(q.date or "", r"^\d{4}-\d{2}-\d{2}$", q.text)
+    def test_every_statement_quoted_is_cited_dated_and_from_the_rba_or_treasury(self):
+        found = [q for items in quotes.collect(self.d).values() for q in items]
+        self.assertTrue(found)
+        for q in found:
+            self.assertIn(q.publisher, ("RBA", "Treasury"), q.text)
+            self.assertTrue(q.url.startswith("https://"), q.text)
+            self.assertTrue(q.document, q.text)
+            self.assertRegex(q.date or "", r"^\d{4}-\d{2}-\d{2}$", q.text)
 
     def test_every_section_is_on_the_page(self):
         ids = ["summary", "inflation", "labour", "activity", "external", "policy", "outlook", "upcoming", "about"]

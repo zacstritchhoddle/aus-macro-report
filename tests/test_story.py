@@ -57,14 +57,6 @@ class StoryTests(unittest.TestCase):
         s = S("x", monthly("2025-10", [3.8] + [4.0] * 12))
         self.assertEqual(story.over_year(s), "up from 3.8% a year earlier")
 
-    def test_highest_since_counts_ties_and_uses_the_frequency(self):
-        s = S("x", monthly("2025-01", [5.0] + [4.0] * 13 + [5.0]))
-        self.assertEqual(story.highest_since(s), "the highest since January 2025")
-        q = S("x", {"2025-Q1": 5.0, "2025-Q2": 4.0, "2025-Q3": 4.1, "2025-Q4": 4.2, "2026-Q1": 4.3, "2026-Q2": 6.0})
-        self.assertEqual(story.highest_since(q), "the highest since at least the March quarter 2025")
-        m = S("x", monthly("2025-01", [4.0, 4.1, 4.2, 4.3, 4.4, 4.5]))
-        self.assertIsNone(story.highest_since(m))
-
     def test_top_of_the_band_is_within(self):
         self.assertEqual(story.against_band(3.0, (2.0, 3.0)), "within")
         self.assertEqual(story.against_band(3.05, (2.0, 3.0)), "above")

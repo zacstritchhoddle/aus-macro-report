@@ -35,18 +35,15 @@ def made_up(changes=CHANGES) -> data.Data:
 
 
 class UpcomingTests(unittest.TestCase):
-    def test_lead_makes_no_claim_about_what_updates_the_report_first(self):
-        lead = text(report.upcoming(made_up(), dt.date(2026, 12, 20)).lead)
-        self.assertNotIn("will update this report", lead)
-        self.assertIn("The next scheduled release among the ABS publications this report uses is Consumer Price "
-                      "Index, Australia, November 2026 on Wednesday 6 January 2027.", lead)
-        self.assertIn("decision is due on Tuesday 9 February 2027", lead)
-
-    def test_lead_says_the_daily_tables_change_between_releases(self):
-        lead = text(report.upcoming(made_up(), dt.date(2026, 12, 20)).lead)
-        self.assertIn("Figures from the RBA's daily tables F1 and F11.1, which have an observation for each business "
-                      "day, can change on any business day, and those from its monthly table D1 when each month's "
-                      "figure is published, so the page can change before then.", lead)
+    def test_the_period_a_release_covers_comes_from_its_title(self):
+        def covers(period, title):
+            return report.next_period(data.Release("s", "t", "u", period, "", None, None, title, None))
+        self.assertEqual(covers("2026-10", "Consumer Price Index, Australia, November 2026"), "2026-11")
+        self.assertEqual(covers("2026-Q3", "Wage Price Index, Australia, December 2026"), "2026-Q4")
+        self.assertEqual(covers("2026-Q3", "Lending indicators, December Quarter 2026"), "2026-Q4")
+        # a title for some other period, or none, names no period
+        self.assertIsNone(covers("2026-10", "Consumer Price Index, Australia, December 2026"))
+        self.assertIsNone(covers("2026-10", None))
 
     def test_a_decision_already_in_the_table_is_not_upcoming_on_its_own_day(self):
         changes = CHANGES[:1] + [["2026-12-09", 0.0, 4.85]]
@@ -67,8 +64,8 @@ class ReadNoteTests(unittest.TestCase):
                                             "last_ok_at": "2026-12-18T23:17:00Z", "last_error": "HTTP Error 503"}
         notes = report.read_notes(d, ["rba_exchange_rates"], dt.date(2026, 12, 20))
         # times are UTC in the manifest; the page gives Sydney dates (14:17Z on the 19th is the 20th in Sydney)
-        self.assertEqual(notes, ["The latest attempt to read RBA, Exchange Rates, daily (Table F11.1), on 20 December "
-                                 "2026, failed, so the page uses the copy read on 19 December 2026."])
+        self.assertEqual(notes, ["We could not read RBA, Exchange rates (Table F11.1) on 20 December 2026. This page uses "
+                                 "the copy read on 19 December 2026."])
         about = text(report.about(d, dt.datetime(2026, 12, 20, 9, tzinfo=report.ZONE)).body)
         self.assertIn(notes[0], about)
 
@@ -81,13 +78,13 @@ class ReadNoteTests(unittest.TestCase):
         self.assertIn("treasury_budget", ids)
         notes = report.read_notes(d, ids, dt.date(2027, 5, 13))
         self.assertEqual(len(notes), 1)
-        self.assertIn("a newer document there may not be shown", notes[0])
-        self.assertNotIn("the page uses the copy", notes[0])
+        self.assertIn("A newer document may not be shown.", notes[0])
+        self.assertNotIn("This page uses the copy", notes[0])
 
     def test_an_overdue_release_is_said(self):
         notes = report.read_notes(made_up(), ["abs_cpi_release"], dt.date(2027, 1, 7))
-        self.assertEqual(notes, ["The ABS scheduled Consumer Price Index, Australia, November 2026 for 6 January "
-                                 "2027, but the release page read for this page still shows October 2026."])
+        self.assertEqual(notes, ["The ABS was due to release Consumer Price Index, Australia, November 2026 on 6 January "
+                                 "2027. It is not here yet."])
 
     def test_a_release_due_today_is_not_overdue(self):
         self.assertEqual(report.read_notes(made_up(), ["abs_cpi_release"], dt.date(2027, 1, 6)), [])
@@ -102,8 +99,7 @@ class ReadNoteTests(unittest.TestCase):
         d.manifest["rba_exchange_rates"] = {"last_error": "timed out"}
         p = report.Panel("x", "X", "X", "<p class=\"lede\">Lead.</p>", "", ids=["rba_exchange_rates"])
         html = report.render(p, report.glossary.Glossary({}), {}, d, None, "", dt.date(2026, 12, 20))
-        self.assertIn("The latest attempt to read RBA, Exchange Rates, daily (Table F11.1), failed, so the page uses "
-                      "the last copy saved.", text(html))
+        self.assertIn("We could not read RBA, Exchange rates (Table F11.1). This page uses the last copy saved.", text(html))
 
 
 class AboutDateTests(unittest.TestCase):
@@ -123,7 +119,7 @@ class AboutDateTests(unittest.TestCase):
         d = made_up()
         d.raw["abs_bop_table4"] = {"values": {}}
         about = report.about(d, dt.datetime(2026, 12, 20, 9, tzinfo=report.ZONE)).body
-        main, _, checks = about.partition("Also read")
+        main, _, checks = about.partition("Read only to check")
         self.assertNotIn("Table 4", main)
         self.assertIn("Table 4", checks)
 

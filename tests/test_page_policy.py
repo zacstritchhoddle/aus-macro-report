@@ -1,4 +1,4 @@
-"""The policy section's decision date, statement and real cash rate, and the cash rate series, on small made-up
+"""The policy section's decision date and statement, and the cash rate series, on small made-up
 inputs whose answers are known; and, with the fetched data, the RBA's table of decisions against its table F1."""
 import copy
 import datetime as dt
@@ -90,13 +90,12 @@ class PolicyLeadTests(unittest.TestCase):
 
     def test_missing_statement_uses_the_decision_date(self):
         _, lead = self.policy(st=None)
-        self.assertIn("On 8 December 2026 the RBA left the cash rate target at 4.85%", lead)
+        self.assertIn("The RBA kept the cash rate target at 4.85% on 8 December 2026.", lead)
         self.assertNotIn("9 December", lead)
 
     def test_newer_decision_than_the_statement(self):
         d, lead = self.policy(CHANGES + [["2027-02-10", 0.25, 5.1]], "2027-04")
-        self.assertIn("On 9 February 2027 the Monetary Policy Board raised the cash rate target to 5.10%", lead)
-        self.assertIn("dated 8 December 2026, is not the statement on this decision", lead)
+        self.assertIn("The RBA raised the cash rate target to 5.10% on 9 February 2027.", lead)
         said = self.statement_quotes(d)
         self.assertTrue(said)
         html = html_text(report.build(d, now=dt.datetime(2027, 2, 12, 9, tzinfo=report.ZONE)))
@@ -105,7 +104,6 @@ class PolicyLeadTests(unittest.TestCase):
 
     def test_current_statement_is_quoted(self):
         d, lead = self.policy()
-        self.assertIn("On 8 December 2026 the Monetary Policy Board left the cash rate target at 4.85%", lead)
         html = html_text(report.build(d, now=dt.datetime(2026, 12, 20, 9, tzinfo=report.ZONE)))
         self.assertTrue(any(s in html for s in self.statement_quotes(d)))
 
@@ -113,54 +111,6 @@ class PolicyLeadTests(unittest.TestCase):
 def html_text(html: str) -> str:
     html = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", html, flags=re.S)
     return re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", "", html)))
-
-
-class RealCashRateTests(unittest.TestCase):
-    """Trimmed mean 3.6% in September and 3.8% in October, published on 25 November; the target was 4.60% then and
-    rose to 5.10% from 9 December. The page shows 5.10 - 3.8 = 1.30 points, which is wider than the 1.00 points
-    (4.60 - 3.6) on the day before the October figure came out. Month-end rates would compare 0.80 (October) with
-    1.00 (September) and call it narrower."""
-
-    def setUp(self):
-        changes = [["2026-09-30", 0.25, 4.6], ["2026-11-04", 0.0, 4.6], ["2026-12-09", 0.5, 5.1]]
-        f1 = {day: (5.1 if day >= "2026-12-09" else 4.6)
-              for day in ("2026-09-30", "2026-10-31", "2026-11-24", "2026-11-25", "2026-12-08", "2026-12-09",
-                          "2026-12-17")}
-        self.d = blank(rba_cash_rate=cash(changes, "2026-34"),
-                       rba_cash_rate_target={"FIRMMCRTD": {"title": "Cash Rate Target", "units": "Per cent",
-                                                           "frequency": "Daily", "observations": f1}})
-        self.d.series["cpi_m_999902"] = data.Series("cpi_m_999902", "Trimmed Mean", {"2026-09": 3.6, "2026-10": 3.8},
-                                                    "%", "year-ended % change, seasonally adjusted, monthly",
-                                                    "abs_cpi_monthly_sa")
-        self.d.series["cash_rate"] = data.Series("cash_rate", "Cash Rate Target",
-                                                 {"2026-09": 4.6, "2026-10": 4.6, "2026-11": 4.6, "2026-12": 5.1},
-                                                 "%", "per cent, end of month", "rba_cash_rate_target", "pp", 2)
-        self.d.releases["abs_cpi_release"] = data.Release(
-            "abs_cpi_release", "Consumer Price Index, Australia", "https://www.abs.gov.au/", "2026-10", "October 2026",
-            "2026-11-25", "2027-01-06", None, None)
-
-    def test_the_earlier_gap_is_dated(self):
-        self.assertEqual(report.real_gap_before(self.d)[0], "2026-11-25")
-        self.assertAlmostEqual(report.real_gap_before(self.d)[1], 1.0)
-
-    def test_the_target_on_a_day_is_the_f1_value_of_that_day(self):
-        self.assertEqual(report.target_on(self.d, "2026-12-09"), 5.1)  # the rise took effect that day
-        self.assertEqual(report.target_on(self.d, "2026-12-08"), 4.6)
-        self.assertEqual(report.target_on(self.d, "2026-12-12"), 5.1)  # a Saturday: the business day before
-        self.assertIsNone(report.target_on(self.d, "2026-09-29"))  # before F1 and before any decision read
-        del self.d.raw["rba_cash_rate_target"]  # without F1, the level the decisions in force set
-        self.assertEqual(report.target_on(self.d, "2026-12-08"), 4.6)
-        self.assertEqual(report.target_on(self.d, "2026-12-09"), 5.1)
-
-    def test_the_earlier_gap_is_read_the_day_before_the_release(self):
-        # released the day the rise took effect: the gap before it is 4.60 - 3.6, not 5.10 - 3.6
-        self.d.releases["abs_cpi_release"].release_date = "2026-12-09"
-        self.assertEqual(report.real_gap_before(self.d)[0], "2026-12-09")
-        self.assertAlmostEqual(report.real_gap_before(self.d)[1], 1.0)
-
-    def test_no_earlier_gap_when_the_release_read_is_not_the_latest_figure(self):
-        self.d.releases["abs_cpi_release"].period = "2026-09"
-        self.assertIsNone(report.real_gap_before(self.d))
 
 
 class CashRateSeriesTests(unittest.TestCase):

@@ -513,27 +513,6 @@ class RbaSeries(unittest.TestCase):
                               "policy", "2026-12-08"), "consistent")
 
 
-class IcpReleasePeriod(unittest.TestCase):
-    PAGE = {"title": "Index of Commodity Prices January 2027", "date": "2027-02-03", "url": "u",
-            "paragraphs": ["Preliminary estimates for January indicate that the index increased by 2.0 per cent (on a "
-                           "monthly average basis) in SDR terms, after decreasing by 1.3 per cent in December."]}
-
-    def test_quotes_carry_the_release_month(self):
-        d = icp()
-        d.raw["rba_icp_release"] = self.PAGE
-        found = quotes.collect(d)["commodities"]
-        self.assertTrue(found)
-        self.assertEqual({q.period for q in found}, {"2027-01"})
-
-    def test_a_newer_release_is_not_judged_on_older_levels(self):
-        d = icp()
-        d.raw["rba_icp_release"] = self.PAGE
-        q = quotes.collect(d)["commodities"][0]
-        v = verdict.check(q, d, "commodities")
-        self.assertIn(v.kind, NOT_JUDGED)
-        self.assertIn("reports January 2027", v.text)
-
-
 class CommodityRounding(unittest.TestCase):
     """Levels published to one place allow any change that rounds from them, of either sign or none."""
 
@@ -590,12 +569,6 @@ class MultiSentence(unittest.TestCase):
         lf = Release("abs_lf_release", "Labour Force, Australia", "https://x", "2026-11", "November 2026",
                      "2026-12-17", None, None, None, [], [{"heading": "Employment", "text": self.TEXT}])
         return make(ep, releases=[lf])
-
-    def test_commentary_is_quoted_a_sentence_at_a_time(self):
-        found = [q.text for q in quotes.collect(self.data())["labour"]]
-        self.assertIn("In November 2026, the employment-to-population ratio remained at 63.3% in seasonally adjusted "
-                      "terms.", found)
-        self.assertNotIn(self.TEXT, found)
 
     def test_a_claim_ends_at_its_full_stop(self):
         self.assertEqual(kind(self.TEXT, self.data(), "labour", "2026-12-17", "ABS", "2026-11"), "consistent")

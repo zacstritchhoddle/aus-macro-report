@@ -21,7 +21,7 @@ entry = "consumer price index (cpi)"
 
 [trimmed_mean]
 term = "Trimmed mean"
-match = "trimmed mean"
+match = "trimmed mean|underlying inflation"
 source = "abs_cpi_analytical"
 entry = "underlying trend series, 'trimmed mean' and 'weighted median'"
 mentions = "trimmed mean"
@@ -221,7 +221,7 @@ entry = "exchange rates"
 
 [housing_credit]
 term = "Lending and credit aggregates"
-match = "\\bcredit\\b"
+match = "\\bcredit\\b|\\b(?:housing|business) debt\\b"
 source = "rba_glossary"
 entry = "lending and credit aggregates"
 

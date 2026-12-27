@@ -1,15 +1,16 @@
 """What the official documents say about each part of the economy, quoted word for word.
 
-Sentences are read from the latest RBA monetary policy statement, the latest Treasury budget update and each ABS
-release's key statistics and commentary. Each is filed under the report section whose terms it uses most, so the
-section on inflation carries what the RBA, Treasury and the ABS said about inflation, beside the data.
+Sentences are read from the latest RBA monetary policy statement and the latest Treasury budget update. Each is filed
+under the report section whose terms it uses most; report.statements picks the ones worth showing. A publisher's
+account of its own figures (an ABS release, the RBA's commodity price release) is not quoted: checking it against the
+same figures would test nothing.
 """
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
 
-from .data import Data, icp_release
+from .data import Data
 
 SECTIONS = ("inflation", "labour", "activity", "external", "commodities", "policy", "budget")
 
@@ -34,15 +35,13 @@ TERMS: dict[str, dict[str, float]] = {
                "fiscal": 2, "spending": 1, "tax": 1},
 }
 
-ABS_RELEASES = {"abs_cpi_release": "inflation", "abs_lf_release": "labour", "abs_wpi_release": "labour",
-                "abs_na_release": "activity", "abs_lending_release": "policy", "abs_itgs_release": "external",
-                "abs_bop_release": "external"}
-
-PER_SOURCE = 3
-RELEASE_QUOTES = 5  # a commodity release is the section's own source, so more of it is quoted
-
 # A sentence that leans on the one before it reads wrongly on its own.
-DEPENDENT = re.compile(r"^(however|this|these|that|those|it|they|accordingly|also|as a result|in addition)\b", re.I)
+DEPENDENT = re.compile(r"^(?:however|this|these|that|those|it|they|accordingly|also|as a result|in addition|but|and|"
+                       r"nevertheless|meanwhile|alternatively|on the other hand|at the same time)\b|"
+                       r"^(?:\S+ ){0,3}\S+, however,", re.I)
+# The names of a document and of a body, which say nothing of what a sentence is about: 'the Board' still does.
+NAMES = ((re.compile(r"\bstatements? on monetary policy\b"), ""), (re.compile(r"\bmonetary policy board\b"), "board"))
+LONGEST = 45  # words; a longer sentence is slower to read than the data beside it
 OUTLOOK = re.compile(r"per cent|%|forecast|expected|projected|outlook", re.I)
 MONEY = re.compile(r"\$\d")
 # A sentence about one program or measure rather than the economy: who must do what, from when, under what rule.
@@ -74,6 +73,8 @@ def scores(text: str) -> dict[str, float]:
     """How strongly a sentence uses each section's terms. 'GDP' in a budget aggregate's share of GDP counts for the
     budget, not for activity."""
     low = text.lower()
+    for name, instead in NAMES:
+        low = name.sub(instead, low)
     out = {}
     for section, terms in TERMS.items():
         total = sum(w * len(re.findall(r"\b" + re.escape(t) + r"\b", low)) for t, w in terms.items())
@@ -103,56 +104,22 @@ def section_of(text: str) -> str | None:
     return tied[0]
 
 
-def _file(out: dict[str, list[Quote]], items: list[Quote], cap: int = PER_SOURCE,
-          only: str | None = None) -> None:
-    counts: dict[str, int] = {}
-    for q in items:
-        if DEPENDENT.match(q.text):
-            continue
-        sec = only or section_of(q.text)
-        if sec is None or counts.get(sec, 0) >= cap:
-            continue
-        counts[sec] = counts.get(sec, 0) + 1
-        out[sec].append(q)
-
-
 def collect(d: Data) -> dict[str, list[Quote]]:
-    """Quotes for each section, in order: the RBA's latest statement, Treasury's latest update, then the ABS."""
-    out: dict[str, list[Quote]] = {k: [] for k in SECTIONS}
-
+    """Every sentence that reads on its own, by section: the RBA's latest statement, then Treasury's latest update."""
+    found: list[Quote] = []
     st = d.raw.get("rba_statement")
     if isinstance(st, dict):
-        items = [Quote(s, "RBA", st["title"], st.get("date"), st["url"], sec.get("heading"))
-                 for sec in st.get("sections", []) for para in sec.get("paragraphs", []) for s in sentences(para)]
-        _file(out, items)
-
-    tsy = treasury_document(d)
-    if tsy:
+        found += [Quote(s, "RBA", d.short("rba_statement"), st.get("date"), st["url"], sec.get("heading"))
+                  for sec in st.get("sections", []) for para in sec.get("paragraphs", []) for s in sentences(para)]
+    if tsy := treasury_document(d):
         sid, doc = tsy
-        items = [Quote(s, "Treasury", d.title(sid).removesuffix(", latest"), doc.get("release_date"),
-                       doc.get("pdf_url") or d.url(sid))
-                 for s in doc.get("sentences", []) if economic(s)]
-        _file(out, items)
-
-    icp = d.raw.get("rba_icp_release")
-    if isinstance(icp, dict):
-        # The month the release covers, from its title, so its sentences are judged only against data for that month.
-        read = icp_release(icp)
-        month = read.month if read else None
-        items = [Quote(s, "RBA", icp["title"], icp.get("date"), icp["url"], None, month)
-                 for para in icp.get("paragraphs", []) for s in sentences(para)]
-        _file(out, items, cap=RELEASE_QUOTES, only="commodities")
-
-    for sid, home in ABS_RELEASES.items():
-        r = d.releases.get(sid)
-        if r is None:
-            continue
-        doc = f"{r.title}, {r.reference_period}"
-        items = [Quote(s, "ABS", doc, r.release_date, r.url, "Key statistics", r.period) for s in r.key_statistics]
-        # Commentary items can be whole paragraphs; each sentence is quoted and judged on its own.
-        items += [Quote(s, "ABS", doc, r.release_date, r.url, c["heading"], r.period) for c in r.commentary
-                  for s in sentences(c["text"])]
-        _file(out, items, only=home)
+        found += [Quote(s, "Treasury", d.short(sid), doc.get("release_date"), doc.get("pdf_url") or d.url(sid))
+                  for s in doc.get("sentences", []) if economic(s)]
+    out: dict[str, list[Quote]] = {k: [] for k in SECTIONS}
+    for q in found:
+        section = section_of(q.text)
+        if section and not DEPENDENT.match(q.text) and len(q.text.split()) <= LONGEST:
+            out[section].append(q)
     return out
 
 

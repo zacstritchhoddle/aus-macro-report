@@ -19,21 +19,20 @@ class StoredShadingTests(unittest.TestCase):
         smp["actual_periods"] = []
         smp["actual_cells"] = [["cpi", "2026-Q2"], ["cpi", "2026-Q4"]]
         smp["values"].insert(2, ["cpi", "2027-Q4", 3.0])
-        lead = text(report.outlook(d).lead)
-        self.assertIn("are 3.0% for the December quarter 2027 and 2.4% for the December quarter 2028", lead)
+        lead = text(report.outlook(d, dt.date(2026, 12, 21)).lead)
+        self.assertIn("inflation of 3.0% in the December quarter 2027, easing to 2.4% by the December quarter 2028", lead)
 
 
 class HeldBackNoteTests(unittest.TestCase):
-    def test_held_back_content_is_said_to_be_read_but_not_published(self):
+    def test_held_back_content_is_said_to_have_failed_the_checks(self):
         d = made_up()
         d.raw["rba_smp"]["issue"] = "2026-11"
         d.manifest["rba_smp"] = {"checked_at": "2026-12-21T00:17:00Z", "last_ok_at": "2026-12-20T21:25:00Z",
                                  "last_error": "HeldBack: new content was not published because with it the build "
                                                "failed"}
         notes = report.read_notes(d, ["rba_smp"], dt.date(2026, 12, 21))
-        self.assertEqual(len(notes), 1)
-        self.assertIn("was read but not published", notes[0])
-        self.assertNotIn("failed", notes[0])
+        self.assertEqual(notes, ["New figures from RBA, Statement on Monetary Policy forecasts failed our checks on 21 "
+                                 "December 2026. This page uses the copy read on 21 December 2026."])
 
 
 class LatestPeriodNoteTests(unittest.TestCase):
