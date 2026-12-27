@@ -67,7 +67,7 @@ class RestartedExchangeRateFileTests(unittest.TestCase):
     def fetch_after(self, last_saved, days, index="Index"):
         """The run's result and the saved days, when the file is read again after the RBA restarts it."""
         csv = "\n".join(["Title,A$1=USD,TWI", "Description,AUD/USD Exchange Rate,Trade-weighted Index",
-                         "Frequency,Daily,Daily", f"Units,USD,{index}", "Series ID,FXRUSD,FXRTWI",
+                         "Frequency,Daily,Daily", f'Units,USD,"{index}"', "Series ID,FXRUSD,FXRTWI",
                          *(f"{dt.date.fromisoformat(d):%d-%b-%Y},0.66,62.0" for d in days)])
         saved = {**rba_table("2024-01-02", last_saved), "FXRTWI": {
             "units": "Index, 2020=100" if "=" in index else "Index", "frequency": "Daily", "observations": {"2024-01-02": 61.0, last_saved: 61.0}}}
