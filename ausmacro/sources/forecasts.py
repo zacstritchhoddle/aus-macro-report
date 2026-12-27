@@ -917,6 +917,13 @@ def _pdf_key(label: str, filename: str) -> str:
     return _slug(text) or _slug(re.sub(r"\.pdf$", "", filename, flags=re.I))
 
 
+class NotPublished(ValueError):
+    """The publisher's site says it has no page at the address, though it answers as if it did (HTTP 200)."""
+
+
+_NOT_FOUND = re.compile(r"<h1\b[^>]*>\s*Page not found\s*</h1>", re.I)
+
+
 def treasury_pdf_links(index_html: str, base_url: str) -> dict[str, str]:
     """Absolute PDF URLs on a Treasury index page keyed by short name ("full", "part_1", "bp1", "appendix_a")."""
     parser = _LinkCollector()
@@ -933,6 +940,8 @@ def treasury_pdf_links(index_html: str, base_url: str) -> dict[str, str]:
         if key in out:
             key = _slug(filename[:-4])
         out[key] = url
+    if not out and _NOT_FOUND.search(index_html):
+        raise NotPublished(f"the site says there is no page at {base_url}")
     if not out:
         raise ValueError(f"no PDF links on the Treasury index page {base_url}")
     return out

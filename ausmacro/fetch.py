@@ -405,6 +405,18 @@ def _continued(series: dict, saved: dict, start: str) -> dict:
     return {**series, "observations": {**earlier, **series["observations"]}}
 
 
+def superseded_by_budget(src: Source, root: Path) -> bool:
+    """True for the MYEFO when the saved Budget was released after the saved MYEFO. Treasury's site is replaced at each
+    Budget, so from then until the next MYEFO in December it may hold none, and the saved one is still the latest."""
+    if src.id != "treasury_myefo":
+        return False
+    released = []
+    for sid in ("treasury_myefo", "treasury_budget"):
+        path = root / f"{sid}.json"
+        released.append(json.loads(path.read_text()).get("release_date") if path.exists() else None)
+    return all(released) and released[1] > released[0]
+
+
 class HeldBack(Exception):
     """New content that passed its shape check but with which the page could not be built or a test failed."""
 
@@ -502,6 +514,13 @@ def run(only: list[str] | None = None, root: Path = DATA_ROOT, get: Get | None =
                     entry.pop(k, None)
             write_manifest()
 
+    def keep_unchanged(entry: dict, source_id: str, stamp: str) -> None:
+        """Records a successful read that found nothing newer than the saved content."""
+        entry.update(last_ok_at=stamp, last_error=None)
+        with _uninterrupted():
+            write_manifest()
+        result["unchanged"].append(source_id)
+
     try:
         for src in registry.load().values():
             handler = handler_for(src)
@@ -524,6 +543,9 @@ def run(only: list[str] | None = None, root: Path = DATA_ROOT, get: Get | None =
                 validate.check(kind, src.extra, content, old, dimensions=f.dimensions,
                                saved_options=saved_query(src, entry), source=src)
             except Exception as exc:  # a failed source keeps its last good data; the run reports it
+                if isinstance(exc, forecasts.NotPublished) and superseded_by_budget(src, root):
+                    keep_unchanged(entry, src.id, stamp)
+                    continue
                 entry["last_error"] = result["failed"][src.id] = short_error(exc)
                 if is_outage(exc, entry["last_ok_at"], moment):
                     result["outages"].append(src.id)
@@ -536,12 +558,9 @@ def run(only: list[str] | None = None, root: Path = DATA_ROOT, get: Get | None =
             digest = hashlib.sha256(text.encode()).hexdigest()
             query = validate.query(kind, src.extra)
             if path.exists() and entry.get("content_sha256") == digest:
-                entry.update(last_ok_at=stamp, last_error=None)
                 if query is not None:
                     entry["query"] = query  # the content is the same under the query as it now stands
-                with _uninterrupted():
-                    write_manifest()
-                result["unchanged"].append(src.id)
+                keep_unchanged(entry, src.id, stamp)
                 continue
             rec = {"id": src.id, "path": path, "text": text, "raw": f.raw, "day": day,
                    "before_text": path.read_text() if path.exists() else None,

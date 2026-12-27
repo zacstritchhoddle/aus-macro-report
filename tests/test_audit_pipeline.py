@@ -11,8 +11,12 @@ from ausmacro import data, fetch, registry, validate
 FIXTURES = Path(__file__).parent / "fixtures"
 
 
+def fixture_text(name):
+    return (FIXTURES / name).read_text(encoding="utf-8")
+
+
 def fixture_json(name):
-    return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
+    return json.loads(fixture_text(name))
 
 
 class MissingQuarterTests(unittest.TestCase):
@@ -107,6 +111,38 @@ class EmptiedReleaseTests(unittest.TestCase):
         # Lending Indicators never has any, so an empty list there is not a loss.
         without = {**self.SAVED, "commentary": []}
         validate.check("abs_release", {}, without, without)
+
+
+class MyefoTakenDownTests(unittest.TestCase):
+    """budget.gov.au is replaced at each Budget, and answers a page it no longer has with "Page not found" under
+    HTTP 200."""
+
+    def failures_after(self, source, myefo_released, budget_released):
+        """The failed sources, and the source's manifest entry, when its page is not found on 2 June 2027."""
+        page = fixture_text("forecasts/budget_page_not_found_excerpt.html").encode()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for sid, day in (("treasury_myefo", myefo_released), ("treasury_budget", budget_released)):
+                (root / f"{sid}.json").write_text(json.dumps({"release_date": day}))
+            (root / "manifest.json").write_text(json.dumps({source: {"last_error": "an earlier failure"}}))
+            result = fetch.run([source], root, lambda url, accept: page,
+                               now=lambda: dt.datetime(2027, 6, 2, tzinfo=dt.timezone.utc))
+            self.assertEqual(json.loads((root / f"{source}.json").read_text())["release_date"],
+                             {"treasury_myefo": myefo_released, "treasury_budget": budget_released}[source])
+            entry = json.loads((root / "manifest.json").read_text())[source]
+        return result, entry
+
+    def test_a_myefo_older_than_the_budget_is_unchanged(self):
+        result, entry = self.failures_after("treasury_myefo", "2026-12-11", "2027-05-11")
+        self.assertEqual((result["failed"], result["unchanged"]), ({}, ["treasury_myefo"]))
+        self.assertEqual((entry["last_ok_at"], entry["last_error"]), ("2027-06-02T00:00:00Z", None))
+
+    def test_any_other_page_not_found_is_a_failure_that_says_so(self):
+        for source, budget in (("treasury_myefo", "2026-05-12"), ("treasury_budget", "2027-05-11")):
+            with self.subTest(source=source):
+                result, entry = self.failures_after(source, "2026-12-11", budget)
+                self.assertIn("NotPublished", result["failed"].get(source, ""))
+                self.assertIn("NotPublished", entry["last_error"])
 
 
 if __name__ == "__main__":
