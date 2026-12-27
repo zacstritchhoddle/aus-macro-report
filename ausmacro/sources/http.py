@@ -55,12 +55,16 @@ def _open(url: str, accept: str, timeout: float, budget: float, clock: Callable[
     started = clock()
     chunks = []
     with urllib.request.urlopen(req, timeout=timeout) as resp:
+        stated = resp.length or 0  # the body's length as the server states it; none for a chunked response
         while True:
-            chunk = resp.read(CHUNK)
+            # read1 returns what has arrived. read would wait for a full chunk, so a host sending a few bytes at a time
+            # would hold one read well past the budget.
+            chunk = resp.read1(CHUNK)
             if not chunk:
-                if resp.length:  # the connection closed early, which read() with a size does not report
-                    raise http.client.IncompleteRead(b"".join(chunks), resp.length)
-                return b"".join(chunks)
+                body = b"".join(chunks)
+                if len(body) < stated:  # the connection closed early, which read1 does not report
+                    raise http.client.IncompleteRead(body, stated - len(body))
+                return body
             chunks.append(chunk)
             if clock() - started > budget:
                 raise ReadTimeout(f"response took longer than {budget:.0f} s")

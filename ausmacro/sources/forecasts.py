@@ -371,7 +371,8 @@ def _economic_table(block: list[str], known_only: bool, labels: dict[str, str],
                     printed: dict[tuple[str, str], str], order: list[str],
                     outcomes: bool = False) -> tuple[dict[tuple[str, str], float], tuple[str, ...]]:
     """Values of a table of forecasts by financial year. A row label printed twice raises, rather than one row
-    silently replacing the other."""
+    silently replacing the other. So does a row the report knows with more or fewer values than there are years: a
+    forecast of 1 beside one of 3/4 reads as a single 1 3/4, and which cells were merged can't be told from the text."""
     years: list[str] = []
     outcome_heading = False
     values: dict[tuple[str, str], float] = {}
@@ -394,8 +395,13 @@ def _economic_table(block: list[str], known_only: bool, labels: dict[str, str],
             if known_only:
                 continue
             key = _slug(label)
-        cells = _parse_cells(rest, len(years))
+        cells = _parse_cells(rest)
         if cells is None or not key:
+            continue
+        if len(cells) != len(years):
+            if _label_key(label) in _TREASURY_ITEMS:
+                raise ValueError(f"Treasury table's row '{row_label(label)}' has {len(cells)} values for "
+                                 f"{len(years)} years ({rest})")
             continue
         if key in seen:
             raise ValueError(f"Treasury table prints the row '{row_label(label)}' twice")
@@ -917,6 +923,13 @@ def _pdf_key(label: str, filename: str) -> str:
     return _slug(text) or _slug(re.sub(r"\.pdf$", "", filename, flags=re.I))
 
 
+class NotPublished(ValueError):
+    """The publisher's site says it has no page at the address, though it answers as if it did (HTTP 200)."""
+
+
+_NOT_FOUND = re.compile(r"<h1\b[^>]*>\s*Page not found\s*</h1>", re.I)
+
+
 def treasury_pdf_links(index_html: str, base_url: str) -> dict[str, str]:
     """Absolute PDF URLs on a Treasury index page keyed by short name ("full", "part_1", "bp1", "appendix_a")."""
     parser = _LinkCollector()
@@ -933,6 +946,8 @@ def treasury_pdf_links(index_html: str, base_url: str) -> dict[str, str]:
         if key in out:
             key = _slug(filename[:-4])
         out[key] = url
+    if not out and _NOT_FOUND.search(index_html):
+        raise NotPublished(f"the site says there is no page at {base_url}")
     if not out:
         raise ValueError(f"no PDF links on the Treasury index page {base_url}")
     return out
