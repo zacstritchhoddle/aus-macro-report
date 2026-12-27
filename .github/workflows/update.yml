@@ -123,6 +123,11 @@ jobs:
         if: steps.changes.outputs.publish == 'true'
         run: python -m ausmacro.report
 
+      # The same check that runs before every push from a person's computer (.githooks/pre-push).
+      - name: Check for private information
+        if: steps.changes.outputs.publish == 'true'
+        run: python tools/privacy_check.py --tree
+
       # Before pushing, the commit is moved onto the newest main, in case main moved during the run. The page is
       # derived from the data and the code, so when main moved it is rebuilt, and the tests rerun, on the merged
       # tree. When main changed any of the same data files, the run stops with an error rather than overwrite

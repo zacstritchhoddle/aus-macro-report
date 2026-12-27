@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs before every push and stops it if anything private would be published. Turn it on once in each copy of the
+# repository: git config core.hooksPath .githooks
+exec python3 "$(git rev-parse --show-toplevel)/tools/privacy_check.py" --push "$1"
