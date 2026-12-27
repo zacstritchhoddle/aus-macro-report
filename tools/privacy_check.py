@@ -1,4 +1,4 @@
-"""Refuses to publish private information.
+"""Refuses to publish private information, or a credit to Claude or a bot.
 
     python3 tools/privacy_check.py --push   run by .githooks/pre-push: everything a push would send
     python3 tools/privacy_check.py --tree   the files as they are now, as the tests and the hourly update run it
@@ -28,7 +28,13 @@ RULES = {
         r"gh[pousr]_\w{30,}|github_pat_\w{30,}|\bsk-[\w-]{20,}|\bAKIA[0-9A-Z]{16}\b|\bAIza[\w-]{30,}|\bxox[abprs]-[\w-]{10,}"
         r"|-----BEGIN [A-Z ]*PRIVATE KEY-----|://[^/\s:@\"'<>]+:[^/\s:@\"'<>]+@"),
     "private session link": re.compile(r"claude\.ai/(?:chat|code|share)/\S+|\blocal_[0-9a-f]{8}-[0-9a-f-]{20,}"),
+    # the owner is the only author: the lines Claude Code can add to a commit, and its address
+    "credit to Claude": re.compile(
+        r"co-authored-by\s*:[^\n]*(?:claude|anthropic)|generated\s+(?:with|by)\s+\[?claude|claude-session\s*:"
+        r"|noreply@anthropic\.com", re.I),
+    "credit to a bot": re.compile(r"co-authored-by\s*:[^\n]*\[bot\]", re.I),
 }
+CLAUDE = re.compile(r"\b(?:claude|anthropic)\b", re.I)
 # The one line about themselves the author has chosen to publish, in the report's About section.
 PUBLIC_CREDIT = "Zac Stritch-Hoddle, an economics student at the University of Sydney"
 # Accounts that name a machine's role, not a person.
@@ -93,6 +99,10 @@ def in_push(refs: str, remote: str, private: dict[str, re.Pattern]) -> list[str]
             head, _, message = text.partition("\n\n")
             who = "\n".join(line for line in head.splitlines() if re.match(r"(?:author|committer|tagger) ", line))
             out += [f"{kind} as the author of commit {name[:9]}" for kind in kinds(who, private)]
+            if CLAUDE.search(who):
+                out.append(f"credit to Claude as the author of commit {name[:9]}")
+            if "[bot]" in who:
+                out.append(f"credit to a bot as the author of commit {name[:9]}")
             out += [f"{kind} in the commit message of {name[:9]}" for kind in kinds(message, private)]
         elif sort == "blob":
             out += in_file(path, text, private)
@@ -133,7 +143,7 @@ def main(args: list[str]) -> int:
     if not found:
         print("Privacy check passed.", file=sys.stderr)
         return 0
-    print("Not published. Private information found:", file=sys.stderr)
+    print("Not published. Found:", file=sys.stderr)
     for line in dict.fromkeys(found):
         print("  " + line, file=sys.stderr)
     return 1

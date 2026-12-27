@@ -134,6 +134,10 @@ jobs:
       # either version; the next scheduled run fetches again from the merged main.
       - name: Check for secrets and publish
         if: steps.changes.outputs.publish == 'true'
+        # The owner is the only author of this repository, so the update commits as them, not as GitHub's bot.
+        env:
+          OWNER: ${{ github.repository_owner }}
+          OWNER_ID: ${{ github.repository_owner_id }}
         run: |
           secret_scan() {
             if grep -iqE '(AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{36}|gh[opsur]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{40,}|xox[abp]-[A-Za-z0-9-]+|api[_-]?key|passw)'; then
@@ -144,8 +148,8 @@ jobs:
           git add data index.html
           if git diff --cached --quiet; then exit 0; fi
           git diff --cached | secret_scan
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "$OWNER"
+          git config user.email "$OWNER_ID+$OWNER@users.noreply.github.com"
           git commit -qm "Update the report with the latest official data"
           for attempt in 1 2 3; do
             base="$(git rev-parse HEAD~1)"

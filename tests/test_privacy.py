@@ -63,6 +63,43 @@ class PushTests(unittest.TestCase):
         got = self.push()
         self.assertEqual(got.returncode, 0, got.stderr)
 
+    def test_a_credit_to_claude_is_refused_wherever_it_is(self):
+        trailer = "Co-Authored" + "-By: Claude Opus <noreply" + AT + "anthropic.com>"
+        for where, commit in (
+                ("the commit message", lambda: self.commit(message="Update the page\n\n" + trailer)),
+                ("the commit message", lambda: self.commit(message="Update\n\nGenerated " + "with [Claude Code](x)")),
+                ("page.txt", lambda: self.commit(trailer)),
+                ("the author", lambda: (self.git("config", "user.name", "Claude"), self.commit())),
+                ("the author", lambda: (self.env.update(GIT_COMMITTER_NAME="Claude"), self.commit()))):
+            with self.subTest(where):
+                self.setUp()
+                commit()
+                self.assert_refused("credit to Claude")
+                self.assertIn(where, self.push().stderr)
+
+    def test_a_commit_by_a_bot_is_refused(self):
+        bot = "github-actions" + "[bot]"
+        trailer = "Co-authored" + f"-by: {bot} <1+{bot}{AT}users.noreply.github.com>"
+        for commit in (lambda: (self.git("config", "user.name", bot), self.commit()),
+                       lambda: self.commit(message="Update the page\n\n" + trailer)):
+            with self.subTest():
+                self.setUp()
+                commit()
+                self.assert_refused("credit to a bot")
+
+    def test_the_hourly_update_commits_as_the_owner(self):
+        workflow = (ROOT / ".github" / "workflows" / "update.yml").read_text()
+        self.assertNotIn("[bot]", workflow)
+        self.assertIn('git config user.name "$OWNER"', workflow)
+        self.assertIn('git config user.email "$OWNER_ID+$OWNER@users.noreply.github.com"', workflow)
+        self.assertIn("OWNER: ${{ github.repository_owner }}", workflow)
+        self.assertIn("OWNER_ID: ${{ github.repository_owner_id }}", workflow)
+
+    def test_the_word_claude_alone_is_not_a_credit(self):
+        self.commit("Claude Monet painted.", message="Stop crediting Claude")
+        got = self.push()
+        self.assertEqual(got.returncode, 0, got.stderr)
+
     def test_private_text_in_a_file_is_refused(self):
         for reason, text in (("email address", "someone" + AT + "mail.test"),
                              ("your email address", MAIL),
