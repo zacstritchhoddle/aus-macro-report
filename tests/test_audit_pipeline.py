@@ -90,5 +90,24 @@ class RestartedExchangeRateFileTests(unittest.TestCase):
                 self.assertEqual(max(after["FXRUSD"]), last_saved)
 
 
+class EmptiedReleaseTests(unittest.TestCase):
+    """An ABS release page that still opens, but on which one kind of text can no longer be found."""
+
+    SAVED = {"title": "Labour Force, Australia", "reference_period": "November 2026", "period": "2026-11",
+             "frequency": "Monthly", "release_date": "2026-12-17", "next_release_date": None,
+             "key_statistics": ["Unemployment rate rose to 4.8%."], "commentary": [{"text": "Employment rose."}]}
+
+    def test_key_statistics_read_before_must_still_be_read(self):
+        with self.assertRaisesRegex(validate.SchemaError, "no key statistics"):
+            validate.check("abs_release", {}, {**self.SAVED, "key_statistics": []}, self.SAVED)
+
+    def test_commentary_read_before_must_still_be_read(self):
+        with self.assertRaisesRegex(validate.SchemaError, "no commentary"):
+            validate.check("abs_release", {}, {**self.SAVED, "commentary": []}, self.SAVED)
+        # Lending Indicators never has any, so an empty list there is not a loss.
+        without = {**self.SAVED, "commentary": []}
+        validate.check("abs_release", {}, without, without)
+
+
 if __name__ == "__main__":
     unittest.main()

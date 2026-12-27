@@ -269,6 +269,10 @@ def _check_abs_release(options, new, old, ctx) -> None:
         before = _period_end(old.get("period"))
         if before is not None and end < before:
             raise SchemaError(f"period {new['period']} is before the period {old['period']} saved before")
+        # Compared with the saved copy, because some releases legitimately have no commentary.
+        for field in ("key_statistics", "commentary"):
+            _need(new[field] or not old.get(field),
+                  f"the release page has no {field.replace('_', ' ')}, which the copy saved before had")
 
 
 def _check_abs_lf_methodology(options, new, old, ctx) -> None:
