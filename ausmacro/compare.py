@@ -72,7 +72,7 @@ def payload(d: Data, label) -> dict:
     sources, out = {}, []
     for s in series:
         if s.source not in sources:
-            sources[s.source] = {"t": d.title(s.source), "p": d.publisher(s.source), "u": d.read_url(s.source),
+            sources[s.source] = {"t": d.short(s.source), "p": d.publisher(s.source), "u": d.read_url(s.source),
                                  "h": re.split(r"[,:;]", d.title(s.source))[0].strip()}
         values, p = [], s.periods[0]
         while p <= s.latest:  # every period from the first to the latest, null where the series has none
