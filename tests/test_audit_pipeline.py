@@ -193,5 +193,23 @@ class MergedForecastCellsTests(unittest.TestCase):
             forecasts.treasury_forecasts(text.replace(printed, "Employment 1.1 1 3/4 1 1/4 1 1/2 "))
 
 
+class DefinitionPunctuationTests(unittest.TestCase):
+    """An ABS definition is shown as the ABS's own words, so reading it adds no punctuation the page does not have."""
+
+    def definition(self, body):
+        return glossary.abs_headings(f"<h2>Glossary</h2><h4>Term</h4>{body}")["term"]["definition"]
+
+    def test_a_list_item_that_ends_in_a_joining_word_gets_no_second_semicolon(self):
+        for word in ("plus", "or", "and"):
+            with self.subTest(word=word):
+                self.assertEqual(
+                    self.definition(f"<p>Defined as:</p><ul><li>dwellings; {word}</li><li>equipment.</li></ul>"),
+                    f"Defined as: dwellings; {word} equipment")
+
+    def test_an_inline_tag_leaves_no_space_before_a_colon_or_closing_bracket(self):
+        self.assertEqual(self.definition("<p>Classes (see <a>weights</a>) derived as <em>follows</em>: all.</p>"),
+                         "Classes (see weights) derived as follows: all.")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -10,12 +10,15 @@ import re
 
 TAG = re.compile(r"<[^>]+>")
 SPACE = re.compile(r"\s+")
+BEFORE_MARK = re.compile(r" (?=[,.;:)])")  # the space an inline tag leaves when it closes just before the mark
+# A list item that already leads into the next one, so no semicolon is added after it.
+LEADS_ON = (":", "; and", "; or", "; plus")
 MAX_CHARS = 3000
 
 
 def _text(fragment: str) -> str:
     text = html.unescape(TAG.sub(" ", fragment)).replace("\u200b", "")
-    return SPACE.sub(" ", text).replace(" ,", ",").replace(" .", ".").replace(" ;", ";").strip()
+    return BEFORE_MARK.sub("", SPACE.sub(" ", text)).strip()
 
 
 def _key(term: str) -> str:
@@ -102,7 +105,7 @@ def _entries(body: str, level: str) -> dict[str, dict[str, str]]:
                 if not text:
                     text = piece.rstrip(";.")
                 else:
-                    text += (" " if text.endswith(":") else "; ") + piece.rstrip(";.")
+                    text += (" " if text.endswith(LEADS_ON) else "; ") + piece.rstrip(";.")
             else:
                 if text and not text.endswith((".", ":")):
                     text += "."
