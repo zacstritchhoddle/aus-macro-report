@@ -106,10 +106,10 @@ def shift(period: str, n: int, years: bool = False) -> str:
 
 
 def growth(values: dict[str, float], lag: int) -> dict[str, float]:
-    """Percentage change over lag periods."""
-    keys = list(values)
-    return {k: (values[k] / values[keys[i - lag]] - 1) * 100 for i, k in enumerate(keys) if i >= lag
-            and shift(keys[i - lag], lag) == k}
+    """Percentage change over lag periods. The base is found by its period, not its position, so a period the
+    publisher left out costs only the changes that need it, and no change spans the wrong number of periods."""
+    bases = {k: shift(k, -lag) for k in values}
+    return {k: (values[k] / values[base] - 1) * 100 for k, base in bases.items() if base in values}
 
 
 def month_end(values: dict[str, float]) -> dict[str, float]:
