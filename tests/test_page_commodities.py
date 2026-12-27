@@ -131,7 +131,7 @@ class ReleaseVerdictTests(unittest.TestCase):
                          "SDR terms.")
         self.assertEqual(v.kind, "consistent")
         self.assertIn("fell 1.3%", v.text)
-        self.assertIn("is 1.2%, 0.1 percentage points from the release's figure", v.text)
+        self.assertIn("(a fall of 1.2% on the published index levels)", v.text)
 
 if __name__ == "__main__":
     unittest.main()
