@@ -107,7 +107,8 @@ def body(d: Data, label) -> tuple[str, int]:
             f'<p class="cmp-help" id="cmp-help">Move along the chart, or use the arrow keys, to read the values at any date.</p>'
             f'<details class="tbl cmp-tbl"><summary>Data table</summary><div></div></details>'
             f'<div class="cite cmp-src"></div></figure>'
-            f'<noscript><p>The comparison chart needs JavaScript. Every indicator is charted with its data table in its own section.</p></noscript>'
+            f'<noscript><p>The comparison chart needs JavaScript. The main indicators are charted, with data '
+            f'tables, in their own sections.</p></noscript>'
             f'<script type="application/json" id="cmp-data">{blob}</script></div>')
     return html, len(data["series"])
 

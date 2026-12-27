@@ -494,13 +494,16 @@ def forecast_table(rows: list, labels: dict[str, str], actual: set[str], fmt=sho
         whole = {p for p in periods
                  if (cells := [(k, p) for k in keys if (k, p) in value]) and all(c in marked for c in cells)}
 
+    def period(p: str, outcome: bool) -> str:  # printed above each figure on phones, where the headings are out of sight
+        return esc(period_full(p).removesuffix(" quarter") if "-Q" in p else p) + (" (outcome)" if outcome else "")
+
     def cell(k: str, p: str) -> str:
         if (k, p) not in value:
             return "<td></td>"
         shown = esc(text.get((k, p)) or fmt(value[(k, p)]))
         if marked is not None and (k, p) in marked and p not in whole:
-            return f'<td class="out">{shown}<span class="vh"> (outcome)</span></td>'
-        return f"<td>{shown}</td>"
+            return f'<td class="out" data-p="{period(p, True)}">{shown}<span class="vh"> (outcome)</span></td>'
+        return f'<td data-p="{period(p, p in whole)}">{shown}</td>'
 
     head = "".join(f"<th>{esc(period_full(p) if '-Q' in p else p)}{' (outcome)' if p in whole else ''}</th>" for p in periods)
     body = "".join(f"<tr><th>{esc(labels[k])}</th>" + "".join(cell(k, p) for p in periods) + "</tr>" for k in keys)
@@ -602,7 +605,7 @@ def outlook(d: Data, today: dt.date | None = None) -> Panel:
         rows = sorted((r for r in smp["values"] if r[0] in KEY_FORECASTS), key=lambda r: KEY_FORECASTS.index(r[0]))
         others = [r for r in smp["values"] if r[0] not in KEY_FORECASTS]
         parts.append(f'<h3 class="secsub">RBA forecasts, {esc(issue)}</h3><p class="fsub">Change over the year, %, unless '
-                     f'marked</p>' + (table(rows) if rows else "")
+                     f'marked. Shaded figures are outcomes</p>' + (table(rows) if rows else "")
                      + (f'<details class="src"><summary>More RBA forecasts</summary>{table(others)}</details>' if others else "")
                      + table_notes(notes))
         sources.append((f"{cite(d, 'rba_smp')}, {issue}", smp["url"]))
@@ -735,13 +738,13 @@ def indicator(d: Data, s: Series) -> str:
     """One row of the key indicators: the latest figure, the one before and the one a year earlier."""
     before, ago = earlier_days(s) if freq(s.latest) == "D" else (s.previous, s.year_ago())
     when = lambda p: (story.day(p) if freq(p) == "D" else period_full(p)) + note([s], p)
-    cell = lambda p, name: (f'<td class="scmp" data-l="{name}">{esc(amount(s, s.values[p]))} <span class="sm">{esc(when(p))}'
-                            f'</span></td>' if p else '<td class="scmp"></td>')
+    cell = lambda p, cls, name: (f'<td class="{cls}" data-l="{name}">{esc(amount(s, s.values[p]))} <span class="per">'
+                                 f'{esc(when(p))}</span></td>' if p else f'<td class="{cls}"></td>')
     name = "Australian dollar" if s.key == "aud_usd_daily" else label(s)
     measure = MEASURES.get(s.key)
-    return (f'<tr><th>{esc(name)}{f" <span class=\"sm\">{esc(measure)}</span>" if measure else ""}</th>'
+    return (f'<tr><th>{esc(name)}{f" <span class=\"per\">{esc(measure)}</span>" if measure else ""}</th>'
             f'<td class="sv">{esc(amount(s, s.last))}</td><td class="sper">{esc(when(s.latest))}</td>'
-            f'{cell(before, "Before")}{cell(ago, "A year earlier")}'
+            f'{cell(before, "sprev", "Before")}{cell(ago, "sago", "A year earlier")}'
             f'<td class="ssrc"><a href="{esc(d.read_url(s.source))}">{esc(source_line(d, s))}</a></td></tr>')
 
 

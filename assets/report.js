@@ -1,3 +1,5 @@
+// Shuts the open definition, if there is one. Set by the definitions code and used by the section router below.
+let closeDefinition=()=>{};
 {
 const PHONE=typeof matchMedia==='function'?matchMedia('(max-width:519.98px)'):{matches:false};
 const touch=e=>e.pointerType==='touch'||e.pointerType==='pen';
@@ -15,8 +17,9 @@ function mark(svg,el){
  owner=svg;}
 function unmark(svg){const xh=svg.querySelector('.xh');if(xh)xh.style.opacity=0;svg.classList.remove('has-on');if(lit){lit.classList.remove('on');lit=null;}}
 function hide(){tip.style.opacity=0;if(owner){unmark(owner);owner=null;}}
-function atPointer(e,svg,el,src){fill(el.dataset.tip,src);tip.style.opacity=1;
- const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8);tip.style.left=Math.max(8,x)+'px';tip.style.top=Math.max(8,e.clientY-tip.offsetHeight-10)+'px';mark(svg,el);}
+// No source here: it is listed under the section, and a long title would cover the chart being read
+function atPointer(e,svg,el){fill(el.dataset.tip);tip.style.opacity=1;
+ const w=tip.offsetWidth;let x=e.clientX+14;if(x+w>innerWidth-8)x=e.clientX-w-14;tip.style.left=Math.max(8,x)+'px';tip.style.top=Math.max(8,e.clientY-tip.offsetHeight-10)+'px';mark(svg,el);}
 function pinned(svg,el,src){fill(el.dataset.tip,src);tip.style.opacity=1;
  const r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal,er=el.getBoundingClientRect();
  const cx=el.dataset.x?r.left+(+el.dataset.x)*r.width/vb.width:er.left+er.width/2;
@@ -26,7 +29,7 @@ function pinned(svg,el,src){fill(el.dataset.tip,src);tip.style.opacity=1;
 document.querySelectorAll('svg.chart').forEach(svg=>{
  const fig=svg.closest('figure');const src=fig?fig.dataset.src:'';
  svg.querySelectorAll('[data-tip]').forEach(el=>{
-  el.addEventListener('pointermove',e=>{if(!touch(e))atPointer(e,svg,el,src);});
+  el.addEventListener('pointermove',e=>{if(!touch(e))atPointer(e,svg,el);});
   el.addEventListener('pointerleave',e=>{if(!touch(e))hide();});
   el.addEventListener('pointerdown',e=>{if(!touch(e))return;
    if(el.hasPointerCapture&&el.hasPointerCapture(e.pointerId))el.releasePointerCapture(e.pointerId);pinned(svg,el,src);});
@@ -51,9 +54,12 @@ const NATIVE=typeof HTMLElement!=='undefined'&&Object.prototype.hasOwnProperty.c
 const terms=document.querySelectorAll('button.term');
 let openPop=null;
 function place(b,p){
- const r=b.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight,vw=document.documentElement.clientWidth;
+ const nav=document.querySelector('nav.tabs'),top=nav?nav.offsetHeight+8:12; // the tab bar covers the top of the window
+ const r=b.getBoundingClientRect();
+ p.style.maxHeight=(innerHeight-top-r.height-20)+'px'; // so the term and its whole card fit below the tab bar
+ const w=p.offsetWidth,h=p.offsetHeight,vw=document.documentElement.clientWidth;
  const x=Math.max(12,Math.min(r.left,vw-w-12));let y=r.bottom+8,shift=0;
- if(y+h>innerHeight-12){if(r.top-h-8>=12)y=r.top-h-8;else shift=Math.min(y+h-(innerHeight-12),r.top-12);}
+ if(y+h>innerHeight-12){if(r.top-h-8>=top)y=r.top-h-8;else shift=Math.min(y+h-(innerHeight-12),r.top-top);}
  p.style.left=(x+scrollX)+'px';p.style.top=(y+scrollY)+'px';
  // with no room above or below, scroll just enough to show the whole definition and keep the term in view
  if(shift>0)scrollBy({top:shift,behavior:'instant'});}
@@ -76,8 +82,10 @@ if(!NATIVE){
  document.addEventListener('click',e=>{if(!openPop)return;const c=e.target.closest&&e.target.closest('.gclose');
   if(c||!openPop.contains(e.target)){const p=openPop;shut(p);if(c&&p._from)p._from.focus();}});
 }
+const shown=()=>NATIVE?document.querySelector('.gpop:popover-open'):openPop;
+closeDefinition=()=>{const p=shown();if(p)NATIVE?p.hidePopover():shut(p);};
 // keep an open pop up in place when the phone rotates or the window is resized
-on('resize',()=>{const p=NATIVE?document.querySelector('.gpop:popover-open'):openPop;if(p&&p._from)place(p._from,p);});
+on('resize',()=>{const p=shown();if(p&&p._from)place(p._from,p);});
     }
 // Section pages. Without this script every section shows, one after another
 (function(){var d=document,de=d.documentElement,nav=d.querySelector('nav.tabs');if(!nav||!('hidden' in de))return;
@@ -95,7 +103,7 @@ function show(p){panels.forEach(function(x){x.hidden=x!==p});
  links.forEach(function(a){if(a.getAttribute('href')!=='#'+p.id){a.removeAttribute('aria-current');return}
   a.setAttribute('aria-current','page');var l=a.offsetLeft-bar.offsetLeft,r=l+a.offsetWidth;
   if(l<bar.scrollLeft+20||r>bar.scrollLeft+bar.clientWidth-40)bar.scrollLeft=Math.max(0,l-(bar.clientWidth-a.offsetWidth)/2)});edges()}
-function route(moved){var id=idOf(location.hash.slice(1)),t=id?d.getElementById(id):null,p=t?panelOf(t):null;
+function route(moved){closeDefinition();var id=idOf(location.hash.slice(1)),t=id?d.getElementById(id):null,p=t?panelOf(t):null;
  if(t&&!p)return;p=p||panels[0];show(p);
  if(moved&&!(t&&t!==p)){var h=p.querySelector('h2');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}
  if(t&&t!==p){t.scrollIntoView();return}
@@ -165,6 +173,14 @@ function el(n,a,p){var x=document.createElementNS(NS,n);for(var k in a)x.setAttr
 function unitName(g,u,step){if(u==='%')return 'Per cent';if(u==='$m')return step>=100?'$ billion':'$ million';
  if(u==='persons')return step>=1e4?'Persons, million':'Persons';if(u==='rate')return 'US$ per A$';
  return 'Index'+(g.indexOf('=100')>0?', '+g.slice(6):'')}
+// where the time axis is labelled, counting back from the latest: each 1 January, or on a span under two years, which may
+// hold no 1 January, the periods of the indicator with the most figures
+function timeMarks(picks,x0,x1,ph){var marks=[],most;
+ if(x1-x0<2){picks.forEach(function(x){if(x.in.length>marks.length)marks=x.in});
+  marks=marks.map(function(q){return {t:q.t,s:short(q.p)}});most=ph?3:5}
+ else{for(var y=Math.ceil(x0);y<=Math.floor(x1);y++)marks.push({t:y,s:y});most=ph?4:6}
+ var every=Math.max(1,x1-x0<2?Math.ceil((marks.length-1)/(most-1)):Math.ceil(marks.length/most));
+ return marks.filter(function(m,i){return (marks.length-1-i)%every===0})}
 function draw(){
  var picks=chosen();width=plot.clientWidth;if(!width||!picks.length)return;
  var last=Math.max.apply(null,picks.map(function(x){return x.s.pts[x.s.pts.length-1].t}));
@@ -183,8 +199,7 @@ function draw(){
   g.tl=g.ticks.map(function(v){return brief(g.u,v,g.ax[2])})});
  var ML=8+CW*Math.max.apply(null,gs.map(function(g){return Math.max.apply(null,g.tl.map(function(s){return s.length}))}));
  var pw=width-ML-MR,X=function(t){return ML+pw*(t-x0)/(x1-x0)};
- var yrs=[];for(var y=Math.ceil(x0);y<=Math.floor(x1);y++)yrs.push(y);
- var every=Math.max(1,Math.ceil(yrs.length/(ph?4:6)));yrs=yrs.filter(function(y,i){return (yrs.length-1-i)%every===0});
+ var marks=timeMarks(picks,x0,x1,ph);
  plot.textContent='';
  gs.forEach(function(g){
   var ph2=H-MT-MB,Y=function(v){return MT+ph2*(g.ax[1]-v)/(g.ax[1]-g.ax[0])};g.Y=Y;
@@ -196,8 +211,8 @@ function draw(){
   g.ticks.forEach(function(v,i){el('line',{class:'grid',x1:ML,x2:ML+pw,y1:Y(v),y2:Y(v)},svg);
    el('text',{class:'ytick',x:ML-6,y:Y(v)+4},svg).textContent=g.tl[i]});
   if(g.ax[0]<0&&g.ax[1]>0)el('line',{class:'axis',x1:ML,x2:ML+pw,y1:Y(0),y2:Y(0)},svg);
-  yrs.forEach(function(y){var x=X(y);el('line',{class:'xt',x1:x,x2:x,y1:MT+ph2,y2:MT+ph2+4},svg);
-   el('text',{class:'xtick',x:x,y:H-6,'text-anchor':'middle'},svg).textContent=y});
+  marks.forEach(function(m){var x=X(m.t);el('line',{class:'xt',x1:x,x2:x,y1:MT+ph2,y2:MT+ph2+4},svg);
+   el('text',{class:'xtick',x:Math.max(x,CW*String(m.s).length/2),y:H-6,'text-anchor':'middle'},svg).textContent=m.s});
   var ends=[];
   g.lines.forEach(function(x){var d='',prev=null;
    x.in.forEach(function(q){d+=(prev&&next(prev.p)===q.p?' L':'M')+X(q.t).toFixed(1)+','+Y(q.v).toFixed(1);prev=q});

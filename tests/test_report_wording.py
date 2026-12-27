@@ -32,8 +32,8 @@ class ReportWordingTests(unittest.TestCase):
         heads = re.findall(r"<th>([^<]*)</th>", html.split("<tbody>")[0])
         self.assertEqual(heads, ["", "Dec 2026 quarter (outcome)", "Dec 2027 quarter", "Dec 2028 quarter"])
         cells = re.findall(r"<tr><th>CPI</th>(.*?)</tr>", html)[0]
-        self.assertEqual(re.findall(r"<td>([^<]*)</td>", cells), ["4.5", "2.7", "2.4"])
-        self.assertEqual(re.findall(r"<td>([^<]*)</td>", re.findall(r"<tr><th>GDP</th>(.*?)</tr>", html)[0]),
+        self.assertEqual(re.findall(r"<td[^>]*>([^<]*)</td>", cells), ["4.5", "2.7", "2.4"])
+        self.assertEqual(re.findall(r"<td[^>]*>([^<]*)</td>", re.findall(r"<tr><th>GDP</th>(.*?)</tr>", html)[0]),
                          ["1.6", "", ""])
 
     def test_window_is_the_last_n_years(self):

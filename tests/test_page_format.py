@@ -58,8 +58,8 @@ class SummaryTests(unittest.TestCase):
         d.series["gdp_y"] = data.Series("gdp_y", "Gross domestic product", quarters([0.5, 0.4, 0.5, 0.3]), "%",
                                     "quarterly % change, seasonally adjusted", "abs_national_accounts")
         html = report.summary(d, [], ["wpi", "gdp_y"]).body
-        self.assertIn('<th>Wage growth <span class="sm">over the year</span></th>', html)
-        self.assertIn('<th>Economic growth <span class="sm">GDP, after inflation, over the year</span></th>', html)
+        self.assertIn('<th>Wage growth <span class="per">over the year</span></th>', html)
+        self.assertIn('<th>Economic growth <span class="per">GDP, after inflation, over the year</span></th>', html)
 
     def test_a_daily_figure_is_set_against_the_month_before_and_the_year_before(self):
         # 24 December 2025 has no figure, so the year-earlier one is the last day before it
