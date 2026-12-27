@@ -1,6 +1,6 @@
-# Australian Macroeconomic Report
+# AAMR: Automated Australian Macroeconomic Report
 
-A live report on the Australian economy, built entirely from data published by the Australian Bureau of Statistics (ABS), the Reserve Bank of Australia (RBA) and the Australian Treasury.
+AAMR is a live report on the Australian economy, built entirely from data published by the Australian Bureau of Statistics (ABS), the Reserve Bank of Australia (RBA) and the Australian Treasury.
 
 **Read the report:** [zacstritchhoddle.github.io/aus-macro-report](https://zacstritchhoddle.github.io/aus-macro-report/)
 

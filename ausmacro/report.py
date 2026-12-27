@@ -23,6 +23,7 @@ from .fmt import MINUS, esc, period_full
 
 ASSETS = PROJECT_ROOT / "assets"
 OUTPUT = PROJECT_ROOT / "index.html"
+SHORT_NAME, NAME = "AAMR", "Automated Australian Macroeconomic Report"
 REPOSITORY = "https://github.com/zacstritchhoddle/aus-macro-report"
 ZONE = ZoneInfo("Australia/Sydney")
 COLOURS = ("--c-infl", "--c-wage", "--c-lab", "--c-ink2")
@@ -1029,8 +1030,11 @@ def build(d: Data | None = None, now: dt.datetime | None = None) -> str:
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
-<title>Australian Macroeconomic Report</title>
+<title>{SHORT_NAME}: {NAME}</title>
 <meta name="description" content="{esc(description)}">
+<meta property="og:title" content="{SHORT_NAME}: {NAME}">
+<meta property="og:description" content="{esc(description)}">
+<meta property="og:type" content="website">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1039,15 +1043,16 @@ def build(d: Data | None = None, now: dt.datetime | None = None) -> str:
 </head>
 <body>
 <header class="mast">
-  <div class="kicker">Australian Macroeconomic Report</div>
-  <h1>{esc(story.period(now.date().isoformat()[:7]))}</h1>
+  <h1>{SHORT_NAME}</h1>
+  <div class="kicker">{NAME}</div>
+  <div class="issue">{esc(story.period(now.date().isoformat()[:7]))}</div>
   <div class="dateline">Updated {esc(story.day(now.date().isoformat()))}, with data released up to {esc(story.day(released))}</div>
 </header>
 {tabs}
 <main>
 {body}
 </main>
-<footer>Built {esc(now.strftime('%-d %B %Y, %-I.%M %p').replace('AM', 'am').replace('PM', 'pm'))} Sydney time. <a href="{REPOSITORY}">Source code</a></footer>
+<footer><div class="fname"><b>{SHORT_NAME}</b> {NAME}</div>Built {esc(now.strftime('%-d %B %Y, %-I.%M %p').replace('AM', 'am').replace('PM', 'pm'))} Sydney time. <a href="{REPOSITORY}">Source code</a></footer>
 {G.popovers()}
 <div id="tip" role="presentation"></div>
 <script>{js}</script>

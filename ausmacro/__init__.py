@@ -1,4 +1,4 @@
-"""Australian macro report.
+"""AAMR, the Automated Australian Macroeconomic Report.
 
 fetch reads every source named in config/sources.toml into data/, data turns the stored content into series,
 and report builds index.html from them, with quotes, verdicts, definitions and charts.
