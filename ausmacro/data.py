@@ -508,8 +508,9 @@ def _commodities(d: Data) -> None:
 
 _MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 _FIGURE = re.compile(r"(\d+(?:\.\d+)?)\s*per\s*cent")
-_UP = re.compile(r"\b(?:increas\w*|r[io]se\w*|risen|higher)\b", re.I)
-_DOWN = re.compile(r"\b(?:decreas\w*|f[ae]ll\w*|lower)\b", re.I)
+_UP = re.compile(r"\b(?:increas\w*|r[io]se\w*|risen|higher|climb\w*|gain(?:s|ed|ing)?)\b", re.I)
+# 'eas(?:ed|es|ing)' and not 'eas\w*', which would read the Middle East as a fall.
+_DOWN = re.compile(r"\b(?:decreas\w*|f[ae]ll\w*|lower|declin\w*|drop\w*|eas(?:ed|es|ing))\b", re.I)
 # Phrases that put a change over a year. Checked before month names, so "over the 12 months to January" and "since
 # January last year" are changes over the year, not January's monthly change.
 _YEAR = re.compile(r"\b(?:past|over the|previous|last) year\b|\byear-ended\b|\byear earlier\b|\byear to\b"
@@ -578,7 +579,10 @@ def icp_release(content: object) -> IcpRelease | None:
         for sent in re.split(r"(?<=\.)\s+(?=[A-Z])", para):
             if not re.search(r"\bindex\b", sent, re.I):
                 continue
-            clauses = re.split(r",\s*", sent)
+            # A clause with two figures, such as 'increased by 0.4 per cent in December in SDR terms and declined 12.0
+            # per cent over the past year', is read as one clause for each.
+            clauses = [part for clause in re.split(r",\s*", sent)
+                       for part in (re.split(r"\s+and\s+", clause) if len(_FIGURE.findall(clause)) > 1 else [clause])]
             for i, clause in enumerate(clauses):
                 figs = _FIGURE.findall(clause)
                 unchanged = not figs and re.search(r"\bunchanged\b", clause, re.I)
@@ -653,13 +657,21 @@ def _apply_icp_release(d: Data) -> None:
                     s.notes[p] = "preliminary estimate"
 
 
+# The band as the RBA's statements word it: '2–3 per cent target band', or 'target range of 2–3 per cent'. A range
+# that is not called a target may be of something else, so it is not read.
+_BAND = r"(\d+(?:\.\d+)?)\s*(?:–|-|to)\s*(\d+(?:\.\d+)?)\s*per\s*cent"
+TARGET_BAND = re.compile(rf"{_BAND}\s+(?:inflation\s+)?target|\btarget\s+(?:range|band)\s+of\s+{_BAND}")
+GLOSSARY_BAND = re.compile(r"\bbetween\s+(\d+(?:\.\d+)?)\s+and\s+(\d+(?:\.\d+)?)\s*per\s*cent")
+
+
 def target_band(d: Data) -> tuple[float, float] | None:
-    """The inflation target range as the RBA's latest statement, or failing that the Mid-Year Economic and Fiscal
-    Outlook, words it."""
-    texts = list(d.raw.get("rba_statement", {}).get("paragraphs", []))
-    texts += d.raw.get("treasury_myefo", {}).get("sentences", [])
-    for t in texts:
-        m = re.search(r"(\d+(?:\.\d+)?)\s*(?:–|-|to)\s*(\d+(?:\.\d+)?)\s*per\s*cent\s+(?:inflation\s+)?target", t)
+    """The inflation target range as the RBA's latest statement words it, or, since most statements give no figures
+    for it, as the RBA's glossary defines the inflation target."""
+    for t in d.raw.get("rba_statement", {}).get("paragraphs", []):
+        m = TARGET_BAND.search(t)
         if m:
-            return float(m.group(1)), float(m.group(2))
-    return None
+            lo, hi = (g for g in m.groups() if g)
+            return float(lo), float(hi)
+    entry = d.raw.get("rba_glossary", {}).get("entries", {}).get("inflation target", {})
+    m = GLOSSARY_BAND.search(entry.get("definition", ""))
+    return (float(m.group(1)), float(m.group(2))) if m else None
