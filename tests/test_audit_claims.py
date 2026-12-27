@@ -363,7 +363,7 @@ class AnnualGrowthTests(Cases):
         v = check("Real GDP growth is forecast to slow to less than 2 per cent for the next two years.", self.d,
                   "activity", "2026-12-11", "Treasury")
         self.assertEqual((v.kind, v.text), ("forecast", "The economy grew 1.9% over the year to the September quarter "
-                                                        "2026, after 2.0% the quarter before."))
+                                                        "2026, after 2.0% in the previous quarter."))
 
     def test_growth_with_no_span_is_not_called_wrong_when_the_two_series_disagree(self):
         d = make(gdp(0.518, 0.337), gdp_year(1.9, 2.4), releases=[NA_REL])
@@ -464,7 +464,7 @@ class DataLineTests(Cases):
                 (("Inflation remains elevated.", "inflation"),
                  "Inflation was 4.9% in October 2026, above the 2 to 3% target band."),
                 (("The WPI rose 3.5% over the year.", "labour"),
-                 "Wages rose 3.5% over the year to the September quarter 2026, after 3.2% the quarter before."),
+                 "Wages rose 3.5% over the year to the September quarter 2026, after 3.2% in the previous quarter."),
                 (("GDP rose 0.3 per cent in the September quarter.", "activity"),
                  "The economy grew 0.3% in the September quarter 2026."),
                 (("The Board decided to leave the cash rate target unchanged at 4.85 per cent.", "policy"),

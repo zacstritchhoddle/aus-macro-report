@@ -218,7 +218,7 @@ title = "Exchange Rates, daily (Table F11.1)"
 short = "Exchange rates (Table F11.1)"
 kind = "rba_table"
 url = "https://www.rba.gov.au/statistics/tables/csv/f11.1-data.csv"
-series = ["FXRUSD", "FXRTWI"]
+series = ["FXRUSD", "FXRTWI", "FXRCR", "FXRJY", "FXREUR", "FXRUKPS"]
 start = "2024-01-01"
 
 [sources.rba_commodity_prices]

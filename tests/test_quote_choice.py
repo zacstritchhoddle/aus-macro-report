@@ -15,7 +15,8 @@ def made_up(*said: str, publisher: str = "RBA") -> data.Data:
     return d
 
 
-ROSE = "Inflation rose to 4.9 per cent in October."
+ROSE = "Inflation rose in October and is above the 2–3 per cent target band."
+FELL = "Inflation fell in October."
 AHEAD = "Inflation is expected to ease to 2.4 per cent by the end of 2028."
 
 
@@ -28,6 +29,24 @@ class ShownTests(unittest.TestCase):
         self.assertIn(ROSE, html)
         self.assertNotIn(AHEAD, html)
         self.assertIn("What the RBA said", html)
+
+    def test_a_statement_that_only_repeats_published_figures_is_not_shown(self):
+        # the figures come from the data they would be checked against, so they could only match
+        self.assertEqual(self.shown(made_up("Inflation rose to 4.9 per cent in October.")), "")
+
+    def test_a_figure_the_data_contradict_is_shown_first(self):
+        html = self.shown(made_up(ROSE, FELL))
+        self.assertIn(FELL, html)
+        self.assertNotIn(ROSE, html)
+
+    def test_a_cash_rate_decision_is_not_checked_against_itself(self):
+        for said in ("the Board decided to leave the cash rate target unchanged at 4.85 per cent.",
+                     "the Board decided to leave the cash rate target unchanged."):
+            with self.subTest(said):
+                d = made_up("At its meeting today, " + said)
+                d.series["cash_rate"] = data.Series("cash_rate", "Cash Rate Target", {"2026-11": 4.85, "2026-12": 4.85},
+                                                    "%", "end of month", "rba_cash_rate_target")
+                self.assertEqual(report.statements("policy", quotes.collect(d), d, glossary.Glossary({})), "")
 
     def test_a_forecast_with_a_figure_is_shown_when_nothing_can_be_tested(self):
         self.assertIn(AHEAD, self.shown(made_up(AHEAD)))

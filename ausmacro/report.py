@@ -9,6 +9,7 @@ Run: python -m ausmacro.report
 """
 from __future__ import annotations
 
+import calendar
 import datetime as dt
 import html
 import math
@@ -211,11 +212,17 @@ def quote_pair(q: quotes.Quote, v: verdict.Verdict, d: Data, G: glossary.Glossar
 
 
 def worth(q: quotes.Quote, v: verdict.Verdict | None) -> int:
-    """How much a statement earns its place: 2 when the data test it, 1 when it forecasts a figure that can be tested
-    later, and 0 when the page can say nothing about it."""
+    """How much a statement earns its place: 3 when the data contradict it, 2 when they bear out a judgement, and 1 when
+    it forecasts a figure that can be tested later. 0 when the page can say nothing about it, or when it could only
+    match: the RBA sets the cash rate, and a figure repeated from the data agrees with the data."""
     if v is None:
         return 0
-    return 2 if v.kind in ("consistent", "inconsistent") else int(v.kind == "forecast" and bool(re.search(r"\d", q.text)))
+    if v.kind == "inconsistent":
+        return 3
+    has_figure = bool(re.search(r"\d", verdict.without_ranges(q.text)))
+    if v.kind == "consistent":
+        return 0 if v.series == "cash_rate" or has_figure else 2
+    return int(v.kind == "forecast" and bool(re.search(r"\d", q.text)))
 
 
 def statements(section: str, found: dict[str, list[quotes.Quote]], d: Data, G: glossary.Glossary) -> str:
@@ -735,6 +742,50 @@ def earlier_days(s: Series) -> tuple[str | None, str | None]:
     return before(lambda p: p[:7] < last[:7]), before(lambda p: p <= a_year)
 
 
+# The five currencies in the SDR, the IMF's basket of major currencies, by the RBA's series for each.
+MAJOR = {"FXRUSD": "US dollar", "FXRCR": "Chinese yuan", "FXRJY": "Japanese yen", "FXREUR": "Euro", "FXRUKPS": "British pound"}
+
+
+def rate_ago(rates: dict[str, float], months: int) -> float | None:
+    """The rate the same day some months before the latest, or on the last trading day up to it. None when the nearest
+    is more than ten days older, which no run of public holidays explains."""
+    latest = max(rates)
+    month = shift(latest[:7], -months)
+    last_day = calendar.monthrange(int(month[:4]), int(month[5:]))[1]
+    wanted = f"{month}-{min(int(latest[8:]), last_day):02d}"
+    found = max((p for p in rates if p <= wanted), default=None)
+    if not found or (dt.date.fromisoformat(wanted) - dt.date.fromisoformat(found)).days > 10:
+        return None
+    return rates[found]
+
+
+def currencies(d: Data) -> str:
+    """The Australian dollar against each major currency: what it buys, and its change over a month and a year."""
+    table = {sid: s["observations"] for sid, s in d.raw.get("rba_exchange_rates", {}).items() if s.get("observations")}
+    if not table:
+        return ""
+    latest = max(map(max, table.values()))
+
+    def change(rates: dict[str, float], months: int) -> float | None:
+        then = rate_ago(rates, months)
+        return (rates[latest] / then - 1) * 100 if then else None
+
+    def shown(v: float | None) -> str:
+        return "" if v is None else ("+" if round(v, 1) > 0 else "") + story.pct(v)
+
+    rows = "".join(f"<tr><th>{name}</th><td>{table[sid][latest]:.2f}</td><td>{shown(change(table[sid], 1))}</td>"
+                   f"<td>{shown(change(table[sid], 12))}</td></tr>"
+                   for sid, name in MAJOR.items() if latest in table.get(sid, {}))
+    if not rows:
+        return ""
+    overall = change(table["FXRTWI"], 12) if latest in table.get("FXRTWI", {}) else None
+    lead_in = f"<p>{esc(say.dollar_overall(overall, latest))}</p>" if overall is not None else ""
+    return (f'<h2 class="sub">The Australian dollar</h2>{lead_in}<table class="fx"><thead><tr><th>Currency</th><th>A$1 buys</th>'
+            f'<th>Past month</th><th>Past year</th></tr></thead><tbody>{rows}</tbody></table>'
+            f'<p class="tnote">{esc(story.day(latest))}. A plus sign means the Australian dollar rose. '
+            f'<a href="{esc(d.read_url("rba_exchange_rates"))}">RBA, {esc(d.short("rba_exchange_rates"))}</a></p>')
+
+
 # What the key indicators measure, in a few words under each name.
 MEASURES = {"cpi_m_10001": "over the year", "cpi_m_999902": "trimmed mean, over the year", "wpi": "over the year",
             "gdp_y": "GDP, after inflation, over the year", "goods_balance": "in the month", "current_account": "in the quarter",
@@ -747,11 +798,12 @@ def indicator(d: Data, s: Series) -> str:
     when = lambda p: (story.day(p) if freq(p) == "D" else period_full(p)) + note([s], p)
     cell = lambda p, cls, name: (f'<td class="{cls}" data-l="{name}">{esc(amount(s, s.values[p]))} <span class="per">'
                                  f'{esc(when(p))}</span></td>' if p else f'<td class="{cls}"></td>')
+    previous = {"D": "End of previous month", "Q": "Previous quarter"}.get(freq(s.latest), "Previous month")
     name = "Australian dollar" if s.key == "aud_usd_daily" else label(s)
     measure = MEASURES.get(s.key)
     return (f'<tr><th>{esc(name)}{f" <span class=\"per\">{esc(measure)}</span>" if measure else ""}</th>'
             f'<td class="sv">{esc(amount(s, s.last))}</td><td class="sper">{esc(when(s.latest))}</td>'
-            f'{cell(before, "sprev", "Before")}{cell(ago, "sago", "A year earlier")}'
+            f'{cell(before, "sprev", previous)}{cell(ago, "sago", "A year earlier")}'
             f'<td class="ssrc"><a href="{esc(d.read_url(s.source))}">{esc(source_line(d, s))}</a></td></tr>')
 
 
@@ -770,10 +822,10 @@ def summary(d: Data, panels: list[Panel], keys: list[str], G: glossary.Glossary 
     ahead_text = first_sentence(coming.lead).removeprefix("Next: ") if coming else ""
     rows = "".join(indicator(d, d[k]) for k in keys)
     board = ('<h2 class="sub">Key indicators</h2><div class="sbwrap"><table class="sb"><thead><tr><th>Indicator</th>'
-             '<th>Latest</th><th>Period</th><th>Before</th><th>A year earlier</th><th>Source</th></tr></thead>'
+             '<th>Latest</th><th>Period</th><th>Previous</th><th>A year earlier</th><th>Source</th></tr></thead>'
              f'<tbody>{rows}</tbody></table></div>')
     body = (f'{first}<h2 class="sub">Also in this report</h2><ul class="findings">{changes}</ul>'
-            + (f'<p><a href="#upcoming">{esc(coming.title)}</a>: {ahead_text}</p>' if coming else "") + board)
+            + (f'<p><a href="#upcoming">{esc(coming.title)}</a>: {ahead_text}</p>' if coming else "") + board + currencies(d))
     return Panel("summary", "Summary", "Summary", "", body, ids=[d[k].source for k in keys])
 
 

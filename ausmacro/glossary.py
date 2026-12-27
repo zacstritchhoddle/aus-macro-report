@@ -119,7 +119,7 @@ class Glossary:
 
     def __init__(self, defs: dict[str, Definition]):
         self.defs = defs
-        self.used: list[str] = []
+        self.used: dict[str, list[str]] = {}  # each term used, with every heading its card needs
         self.seen: set[str] = set()
         # Longer patterns first, so 'trimmed mean' is found before 'inflation' within it.
         self.order = sorted(defs.values(), key=lambda d: -len(d.term.match.pattern))
@@ -153,20 +153,35 @@ class Glossary:
             if m and not any(a < m.end() and m.start() < b for a, b, _ in spans):
                 spans.append((m.start(), m.end(), tid))
                 self.seen.add(tid)
-                if tid not in self.used:
-                    self.used.append(tid)
+                self._card(tid, text[m.start():m.end()])
         for a, b, tid in sorted(spans, reverse=True):
-            text = (text[:a] + f'<button type="button" class="term" popovertarget="g-{tid}" aria-controls="g-{tid}" '
+            card = self._card(tid, text[a:b])
+            text = (text[:a] + f'<button type="button" class="term" popovertarget="{card}" aria-controls="{card}" '
                     f'aria-expanded="false" data-g="{tid}">{text[a:b]}</button>' + text[b:])
         return text
 
+    def _card(self, tid: str, words: str) -> str:
+        """The id of the card these words open. It is headed with the publisher's term when the words are part of it
+        ('cash rate' in 'Cash rate target'), and otherwise with the words themselves, so a card never seems to define
+        something the reader did not tap."""
+        term = self.defs[tid].term.term
+        heading = term if words.lower() in term.lower() else words[0].upper() + words[1:]
+        headings = self.used.setdefault(tid, [])
+        if heading not in headings:
+            headings.append(heading)
+        n = headings.index(heading)
+        return f"g-{tid}" + (f"-{n + 1}" if n else "")
+
     def popovers(self) -> str:
         out = []
-        for tid in self.used:
+        for tid, heading in ((tid, h) for tid, headings in self.used.items() for h in headings):
             d = self.defs[tid]
-            out.append(f'<div class="gpop" id="g-{tid}" popover role="dialog" aria-labelledby="g-{tid}-t">'
-                       f'<button type="button" class="gclose" popovertarget="g-{tid}" popovertargetaction="hide" '
+            card = self._card(tid, heading)
+            own = "" if heading == d.term.term else (
+                f'<div class="gown">The {esc(d.publisher)} calls this “{esc(d.term.term)}”.</div>')
+            out.append(f'<div class="gpop" id="{card}" popover role="dialog" aria-labelledby="{card}-t">'
+                       f'<button type="button" class="gclose" popovertarget="{card}" popovertargetaction="hide" '
                        f'aria-label="Close"><span aria-hidden="true">×</span></button>'
-                       f'<div class="gterm" id="g-{tid}-t">{esc(d.term.term)}</div><p>{esc(d.text)}</p>'
+                       f'<div class="gterm" id="{card}-t">{esc(heading)}</div>{own}<p>{esc(d.text)}</p>'
                        f'<a href="{esc(d.url)}">Source: {esc(d.publisher)}, {esc(d.source_title)}</a></div>')
         return "".join(out)

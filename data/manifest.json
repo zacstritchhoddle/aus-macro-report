@@ -622,25 +622,29 @@
   "title": "Growth in Selected Financial Aggregates (Table D1): credit, 12-month ended growth"
  },
  "rba_exchange_rates": {
-  "checked_at": "2026-12-27T07:55:32Z",
-  "content_sha256": "2e157a545db8f10dbb4d6ef7a9e10023d856a13eb741488fcc57b360fef6bdad",
+  "checked_at": "2026-12-27T08:04:41Z",
+  "content_sha256": "f175cdb6aacc05a5328fc4404b4064e17bce5354cb34143371d9654cf2bb31f3",
   "last_error": null,
-  "last_ok_at": "2026-12-27T07:55:32Z",
+  "last_ok_at": "2026-12-27T08:04:41Z",
   "publisher": "RBA",
   "query": {
    "series": [
     "FXRUSD",
-    "FXRTWI"
+    "FXRTWI",
+    "FXRCR",
+    "FXRJY",
+    "FXREUR",
+    "FXRUKPS"
    ]
   },
   "reads": [
    {
-    "bytes": 149058,
+    "url": "https://www.rba.gov.au/statistics/tables/csv/f11.1-data.csv",
     "sha256": "1be32ae44206893730b81c7c5759df177660dba85af92a96c1ae96f1abd73a4f",
-    "url": "https://www.rba.gov.au/statistics/tables/csv/f11.1-data.csv"
+    "bytes": 149058
    }
   ],
-  "retrieved_at": "2026-12-24T10:24:46Z",
+  "retrieved_at": "2026-12-27T08:04:41Z",
   "title": "Exchange Rates, daily (Table F11.1)"
  },
  "rba_glossary": {

@@ -176,6 +176,14 @@ def dollar(daily: Series, monthly: Series) -> str:
             + (f"{'up' if k > 0 else 'down'} from {before}." if k else f"the same as in {_earlier(monthly)}."))
 
 
+def dollar_overall(change: float, latest: str) -> str:
+    """The RBA's trade-weighted index: the dollar against its trading partners' currencies, weighted by trade."""
+    size = round(change, 1)
+    said = f"{'rose' if size > 0 else 'fell'} {pct(abs(size))}" if size else "was unchanged"
+    return (f"Against the currencies of Australia's main trading partners, the Australian dollar {said} over the year to "
+            f"{day(latest)}.")
+
+
 # ------------------------------------------------------------------ commodities
 
 SDR = "SDR, a basket of five major currencies"  # the RBA's glossary: a weighted basket of five currencies

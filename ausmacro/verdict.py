@@ -594,7 +594,7 @@ def latest_text(s: Series, mode: str, before: bool = False, exact: bool = False,
         if s.previous and (before or mode != "growth"):
             v = s.rounded(s.values[s.previous])
             was = f"a fall of {story.pct(abs(v), s.decimals)}" if v < 0 else story.pct(v, s.decimals)
-            text += f", after {was} the {'quarter' if '-Q' in p else 'month'} before"
+            text += f", after {was} in the previous {'quarter' if '-Q' in p else 'month'}"
         return text
     earlier = s.previous and not stands
     move = story.direction(s, s.previous, p) if earlier else 0

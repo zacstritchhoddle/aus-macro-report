@@ -16,7 +16,7 @@ Each section opens with one or two plain sentences on the latest move, against t
 
 | Section | Contents |
 |---|---|
-| Summary | The section whose main figure moved most for its own history (a change in unemployment that the ABS's survey cannot tell from none does not lead), one line on each other section, and a table of key indicators beside the period before and a year earlier |
+| Summary | The section whose main figure moved most for its own history (a change in unemployment that the ABS's survey cannot tell from none does not lead), one line on each other section, a table of key indicators beside the previous period and a year earlier, and the Australian dollar against the five currencies in the SDR, the IMF's basket of major currencies |
 | Compare | Up to three of the report's monthly and quarterly indicators, chosen by the reader, over one, three, five or ten years or their full history, with a readout of each value on hover, tap or the arrow keys, and a data table. Indicators in different units are drawn on separate charts that share the time axis, so no chart has two scales |
 | Inflation | Monthly and underlying (trimmed mean) inflation against the RBA's target band, with goods and services prices |
 | Jobs and wages | Unemployment, employment, participation, and wages against prices. A change that the ABS's confidence interval cannot tell from none is called little changed |
@@ -34,7 +34,7 @@ When the latest attempt to read a source failed (from `checked_at`, `last_ok_at`
 
 ### Official statements, tested against the data
 
-A section quotes at most one sentence each from the RBA's latest monetary policy statement and Treasury's latest Budget or Mid-Year Economic and Fiscal Outlook, word for word, cited and dated. It takes the first sentence the data can test, or failing that a forecast that states a figure. A sentence the data say nothing about is left out. So are a publisher's words about its own figures, because checking those against the same figures would test nothing.
+A section quotes at most one sentence each from the RBA's latest monetary policy statement and Treasury's latest Budget or Mid-Year Economic and Fiscal Outlook, word for word, cited and dated. It takes the first sentence the data contradict, or failing that a judgement the data bear out, or failing that a forecast that states a figure. A sentence the data say nothing about is left out, and so is one that could only match: a cash rate decision, or a figure repeated from the data. So are a publisher's words about its own figures, because checking those against the same figures would test nothing.
 
 | Verdict | Meaning |
 |---|---|
@@ -46,7 +46,7 @@ A claim about the past is tested against the data as they stood when the documen
 
 ### Definitions from the source
 
-The first use of each technical term in a section opens its definition, quoted from the issuing body's own glossary and linked to it. The glossaries are fetched live with everything else, so each definition is the publisher's current one. A term whose glossary entry cannot be found stops the build rather than appearing with a definition from anywhere else. A definition is the publisher's own sentences, whole: a sentence ends only at a full stop, so a list joined by semicolons stays together, and wherever a sentence of a long entry is left out, an ellipsis shows the cut. A term's words used in another sense, such as "full employment" or the "Monetary Policy Board", open no definition.
+The first use of each technical term in a section opens its definition, quoted from the issuing body's own glossary and linked to it. The card is headed with the words tapped, and says what the publisher calls them when that differs. The glossaries are fetched live with everything else, so each definition is the publisher's current one. A term whose glossary entry cannot be found stops the build rather than appearing with a definition from anywhere else. A definition is the publisher's own sentences, whole: a sentence ends only at a full stop, so a list joined by semicolons stays together, and wherever a sentence of a long entry is left out, an ellipsis shows the cut. A term's words used in another sense, such as "full employment" or the "Monetary Policy Board", open no definition.
 
 ### How the biggest move is chosen
 
@@ -147,6 +147,18 @@ Both runners run the same tests; CI runs both. Tests that need `data/` skip loca
 - `test_release_cross_checks.py` compares the headline figure each ABS release page states with the Data API series for the same period. It compares only when both are on the same period, so a release hour never blocks publishing, and it requires at least five comparisons when they are.
 - `test_sentences.py` checks every sentence pattern and chart title against small inputs, including falls, no change and missing periods. `test_quote_choice.py` checks which official statements are shown.
 - `test_page_*.py` check the page's own logic against small inputs with known answers: the commodity figures read from the RBA's release sentences, the decision date and statement reconciliation, the forecast leads, the upcoming-release lines, the notes on failed or overdue reads, publisher dates in About, forecast bases from table notes, and chart and label formatting. With `data/` present they also check that the RBA's table of decisions and its daily table F1 agree on every change date.
+
+- `test_privacy.py` pushes made-up private details to a throwaway repository and checks that each push is refused, and checks every file here.
+
+## Before every push
+
+`tools/privacy_check.py` refuses a push that would publish private information: the owner's name, email address, account or computer name, folder paths, phone numbers, passwords and keys. It searches every version of every file in the new commits, their messages and their authors. The hourly update runs it too. Turn it on once in each copy of the repository:
+
+```
+git config core.hooksPath .githooks
+```
+
+It cannot recognise every private fact, such as a street address or something written in ordinary words.
 
 ## Adding a source or a term
 

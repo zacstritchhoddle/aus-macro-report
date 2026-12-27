@@ -77,7 +77,7 @@ entry = "trend"
 
 [year_ended]
 term = "Year-ended growth"
-match = "year-ended|over the year|annual (?:growth|inflation|rate)"
+match = "year-ended"
 source = "rba_glossary"
 entry = "year-ended growth"
 

@@ -71,11 +71,15 @@ class RestartedExchangeRateFileTests(unittest.TestCase):
 
     def fetch_after(self, last_saved, days, index="Index"):
         """The run's result and the saved days, when the file is read again after the RBA restarts it."""
-        csv = "\n".join(["Title,A$1=USD,TWI", "Description,AUD/USD Exchange Rate,Trade-weighted Index",
-                         "Frequency,Daily,Daily", f'Units,USD,"{index}"', "Series ID,FXRUSD,FXRTWI",
-                         *(f"{dt.date.fromisoformat(d):%d-%b-%Y},0.66,62.0" for d in days)])
+        others = {"FXRCR": "CNY", "FXRJY": "JPY", "FXREUR": "EUR", "FXRUKPS": "GBP"}  # read with the two tested here
+        more = "," + ",".join(others.values())
+        csv = "\n".join([f"Title,A$1=USD,TWI{more}", f"Description,AUD/USD Exchange Rate,Trade-weighted Index{more}",
+                         "Frequency" + ",Daily" * 6, f'Units,USD,"{index}"{more}', "Series ID,FXRUSD,FXRTWI," + ",".join(others),
+                         *(f"{dt.date.fromisoformat(d):%d-%b-%Y},0.66,62.0" + ",1.0" * 4 for d in days)])
         saved = {**rba_table("2024-01-02", last_saved), "FXRTWI": {
-            "units": "Index, 2020=100" if "=" in index else "Index", "frequency": "Daily", "observations": {"2024-01-02": 61.0, last_saved: 61.0}}}
+            "units": "Index, 2020=100" if "=" in index else "Index", "frequency": "Daily", "observations": {"2024-01-02": 61.0, last_saved: 61.0}},
+                 **{sid: {"units": unit, "frequency": "Daily", "observations": {"2024-01-02": 1.0, last_saved: 1.0}}
+                    for sid, unit in others.items()}}
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "rba_exchange_rates.json"
             path.write_text(json.dumps(saved))
