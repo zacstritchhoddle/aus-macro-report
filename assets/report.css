@@ -71,7 +71,7 @@ blockquote{margin:0 0 8px;font-style:italic;font-size:19px}
 .v-ok{color:light-dark(#0a7c5e,#2fc39a)}
 ol.watch{list-style:none;padding:0;margin:10px 0 0}
 /* Official statements beside the data: the quote on the left, what the data show on the right, stacked on phones */
-.qpair{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 28px;padding:18px 0;border-bottom:1px solid var(--rule)}
+.qpair{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 28px;padding:18px 0}.qpair+.qpair{border-top:1px solid var(--rule)}
 .qq{margin:0}.qq blockquote{margin:0 0 6px;padding-left:14px;border-left:3px solid var(--rule)}
 .qq figcaption,.qsrc{font-family:var(--sans);font-size:13px;line-height:1.45;color:var(--ink2)}
 .qd{font-family:var(--sans);font-size:15px;line-height:1.5}.qd p{margin:6px 0 0}
@@ -322,6 +322,6 @@ section.panel h2[tabindex]:focus:not(:focus-visible){outline:none}
 .cmpsvg .xt{stroke:var(--axis)}
 .cmp-help{font-family:var(--sans);font-size:12px;color:var(--ink2);margin:6px 0 0}
 .cmp-src p{margin:6px 0 0}
-p.readnote{font-family:var(--sans);font-size:14px;color:var(--ink2);border-left:3px solid var(--c-ink2);padding-left:10px;margin:8px 0}
+p.readnote{font-family:var(--sans);font-size:14px;color:var(--ink2);border-left:3px solid var(--c-ink2);padding-left:10px;margin:8px 0 20px}
 /* Compare on paper: only a chart the reader has drawn, without its controls. After the rules above, which it overrides */
 @media print{.cmp-pick,.cmp-range,.cmp-help,#compare:not(:has(.cmpsvg)){display:none}}

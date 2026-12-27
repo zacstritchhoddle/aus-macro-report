@@ -29,6 +29,14 @@ class TickTests(unittest.TestCase):
             self.assertIn("0", ticks)
 
 
+class TimeLabelTests(unittest.TestCase):
+    def test_a_span_with_fewer_than_two_januaries_is_labelled_by_month(self):
+        keys = [data.shift("2025-04", i) for i in range(19)]
+        self.assertEqual(report.year_labels(keys), {"2025-07": "Jul 2025", "2026-01": "Jan 2026", "2026-07": "Jul 2026"})
+        self.assertEqual(report.year_labels([data.shift("2024-04", i) for i in range(31)]),
+                         {"2025-01": "2025", "2026-01": "2026"})
+
+
 class SignTests(unittest.TestCase):
     def test_a_bar_that_rounds_to_zero_has_no_sign(self):
         d = blank()

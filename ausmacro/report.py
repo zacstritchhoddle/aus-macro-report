@@ -120,8 +120,11 @@ def window(s: Series, years: int) -> list[str]:
 
 
 def year_labels(keys: list[str]) -> dict[str, str]:
-    """A label at the first period of each year, thinned to at most six."""
+    """A label at the first period of each year, thinned to at most six. A span with fewer than two such periods is
+    labelled each half-year instead, so the axis always shows how long it is."""
     firsts = [k for k in keys if k.endswith(("-01", "-Q1"))]
+    if len(firsts) < 2:
+        return {k: period_full(k).removesuffix(" quarter") for k in keys if k.endswith(("-01", "-07", "-Q1", "-Q3"))}
     step = max(1, math.ceil(len(firsts) / 6))
     return {k: k[:4] for k in firsts[::step]}
 
@@ -605,8 +608,8 @@ def outlook(d: Data, today: dt.date | None = None) -> Panel:
         rows = sorted((r for r in smp["values"] if r[0] in KEY_FORECASTS), key=lambda r: KEY_FORECASTS.index(r[0]))
         others = [r for r in smp["values"] if r[0] not in KEY_FORECASTS]
         parts.append(f'<h3 class="secsub">RBA forecasts, {esc(issue)}</h3><p class="fsub">Change over the year, %, unless '
-                     f'marked. Shaded figures are outcomes</p>' + (table(rows) if rows else "")
-                     + (f'<details class="src"><summary>More RBA forecasts</summary>{table(others)}</details>' if others else "")
+                     f'marked</p>' + (table(rows) if rows else "")
+                     + (f'<details class="src"><summary>More RBA forecasts</summary><p>Shaded figures are outcomes.</p>{table(others)}</details>' if others else "")
                      + table_notes(notes))
         sources.append((f"{cite(d, 'rba_smp')}, {issue}", smp["url"]))
     if newest := quotes.newest_treasury(d, "economic"):

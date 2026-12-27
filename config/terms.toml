@@ -215,7 +215,7 @@ entry = "twi"
 
 [exchange_rate]
 term = "Exchange rate"
-match = "exchange rate|australian dollar"
+match = "exchange rate"
 source = "rba_glossary"
 entry = "exchange rates"
 
