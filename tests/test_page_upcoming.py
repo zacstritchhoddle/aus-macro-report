@@ -111,8 +111,8 @@ class AboutDateTests(unittest.TestCase):
         d = made_up()
         d.raw["rba_exchange_rates"]["FXRUSD"]["publication_date"] = "2026-12-18"
         d.raw["abs_cpi_release"] = {}
-        d.raw["rba_explainer_inflation"] = {"sentences": []}
-        d.manifest["rba_explainer_inflation"] = {"retrieved_at": "2026-12-18T14:30:00Z"}
+        d.raw["rba_glossary"] = {"entries": {}}
+        d.manifest["rba_glossary"] = {"retrieved_at": "2026-12-18T14:30:00Z"}
         about = text(report.about(d, dt.datetime(2026, 12, 20, 9, tzinfo=report.ZONE)).body)
         self.assertIn("Exchange Rates, daily (Table F11.1) , published 18 December 2026", about)
         self.assertIn("released 25 November 2026", about)

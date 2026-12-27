@@ -1,7 +1,6 @@
 """The report's sentences and tables on small made-up inputs whose answers are known: the GDP year's own verb,
 balances compared as printed, data text escaped in leads, the In focus choice, forecast tables as printed with
-the publisher's shading and notes, the employment sampling sentence at zero, a flat chart's axis, and the policy
-explainer's direction."""
+the publisher's shading and notes, the employment sampling sentence at zero and a flat chart's axis."""
 import copy
 import unittest
 
@@ -83,7 +82,7 @@ class EscapedLeadTests(unittest.TestCase):
         d = blank()
         s = data.Series("x", "Rates <i>a</i> & b", months([4.0, 4.1, 4.2]), "%", "per cent, monthly", "abs_labour_force")
         d.series["x"] = s
-        html = report.lead(report.first_move(d, s))
+        html = report.lead(report.first_move(s))
         self.assertIn("Rates &lt;i&gt;a&lt;/i&gt; &amp; b rose", html)
         self.assertNotIn("<i>", html)
 
@@ -95,11 +94,6 @@ class EscapedLeadTests(unittest.TestCase):
         html = report.upcoming(d, report.dt.date(2026, 12, 21)).lead
         self.assertIn("Consumer Price Index &lt;b&gt;November&lt;/b&gt; &amp; more", html)
         self.assertNotIn("<b>", html)
-
-    def test_an_explainers_markup_is_kept(self):
-        self.assertEqual(report.lead("a < b.", report.Html('<span class="why">“x”</span>')),
-                         '<p class="lede">a &lt; b. <span class="why">“x”</span></p>')
-
 
 class InFocusTests(unittest.TestCase):
     """B's move is the only one the page calls large ("rose sharply"); A's is moderate, but large against A's own
@@ -242,42 +236,6 @@ class FlatChartTests(unittest.TestCase):
         d = blank()
         d.series["x"] = data.Series("x", "Flat rate", months([4.0] * 12), "%", "per cent, monthly", "abs_labour_force")
         self.assertIn("<svg", report.line(d, "c-x", ["x"]))
-
-
-class PolicyExplainerDirectionTests(unittest.TestCase):
-    """Trimmed mean 3.6% in September and 3.8% in October, published on 25 November."""
-
-    def build(self, before, now):
-        changes = [["2026-09-30", 0.25, before], ["2026-12-09", round(now - before, 2), now]]
-        f1 = {day: (now if day >= "2026-12-09" else before)
-              for day in ("2026-09-30", "2026-11-24", "2026-11-25", "2026-12-08", "2026-12-09", "2026-12-17")}
-        d = blank(rba_cash_rate=cash(changes),
-                  rba_cash_rate_target={"FIRMMCRTD": {"title": "Cash Rate Target", "units": "Per cent",
-                                                      "frequency": "Daily", "observations": f1}})
-        d.series["cpi_m_999902"] = data.Series("cpi_m_999902", "Trimmed Mean", {"2026-09": 3.6, "2026-10": 3.8}, "%",
-                                               "year-ended % change, seasonally adjusted, monthly", "abs_cpi_monthly_sa")
-        d.releases["abs_cpi_release"] = data.Release(
-            "abs_cpi_release", "Consumer Price Index, Australia", "https://www.abs.gov.au/", "2026-10", "October 2026",
-            "2026-11-25", "2027-01-06", None, None)
-        return d
-
-    def test_a_held_target_with_higher_inflation_takes_no_sentence_on_lower_rates(self):
-        d = self.build(4.85, 4.85)
-        self.assertEqual(report.real_direction(d), -1)  # the gap narrowed: 1.25 to 1.05 points
-        self.assertEqual(report.policy_direction(d), 0)
-
-    def test_a_cut_that_narrows_the_gap_takes_the_sentence_on_lower_rates(self):
-        d = self.build(4.85, 4.60)
-        self.assertEqual(report.policy_direction(d), -1)
-
-    def test_a_rise_that_widens_the_gap_reads_as_a_rise(self):
-        d = self.build(4.60, 5.10)
-        self.assertEqual(report.policy_direction(d), 1)
-
-    def test_a_rise_while_the_gap_narrows_is_not_read_either_way(self):
-        d = self.build(4.60, 4.70)  # 1.00 points before, 0.90 now
-        self.assertEqual(report.real_direction(d), -1)
-        self.assertEqual(report.policy_direction(d), 0)
 
 
 if __name__ == "__main__":

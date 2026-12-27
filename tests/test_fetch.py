@@ -429,12 +429,9 @@ class ShapeCheckTests(unittest.TestCase):
         with self.assertRaisesRegex(validate.SchemaError, "release date 2026-11-04 is older"):
             validate.check("rba_icp_release", {}, {**old, "date": "2026-11-04"}, old)
 
-    def test_glossary_and_explainer_must_not_be_empty(self):
+    def test_glossary_must_not_be_empty(self):
         with self.assertRaisesRegex(validate.SchemaError, "no glossary entries"):
             validate.check("glossary", {}, {"url": "u", "entries": {}}, None)
-        with self.assertRaisesRegex(validate.SchemaError, "no sentences"):
-            validate.check("explainer", {}, {"title": "Economic Growth", "sentences": []}, None)
-        validate.check("explainer", {}, {"title": "Economic Growth", "sentences": ["It is measured by GDP."]}, None)
 
     def test_abs_table_must_not_be_empty(self):
         with self.assertRaisesRegex(validate.SchemaError, "no observations"):

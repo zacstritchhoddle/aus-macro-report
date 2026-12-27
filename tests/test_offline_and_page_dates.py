@@ -28,10 +28,8 @@ class OfflineNoteTests(unittest.TestCase):
         for sid in ("abs_labour_force", "abs_wpi"):
             d.raw[sid], d.manifest[sid] = {}, dict(OFFLINE)
         self.assertEqual(report.read_notes(d, ["abs_labour_force", "abs_wpi"], TODAY), [
-            "The ABS's online services were unavailable when this page last checked them, on 24 December 2026. The ABS "
-            "figures and text here are the copies read on 23 December 2026, anything the ABS has released since is not "
-            "shown yet, and links to its website may not open. The page checks every hour and will update when the "
-            "services return."])
+            "The ABS's online services were offline on 24 December 2026. Anything it has released since 23 December "
+            "2026 may be missing here."])
 
     @unittest.skipUnless(HAVE_DATA, "needs fetched data")
     def test_every_section_that_prints_a_figure_from_a_failed_source_says_so(self):
@@ -118,11 +116,13 @@ class MastheadDateTests(unittest.TestCase):
         self.assertEqual(report.latest_release(d), "2027-01-06")
 
 
-class NarrowScreenTests(unittest.TestCase):
-    def test_the_explainer_link_can_wrap(self):
-        css = (report.ASSETS / "report.css").read_text()
-        rules = re.findall(r"\.why a\{([^}]*)\}", css)
-        self.assertFalse([r for r in rules if "nowrap" in r])
+class ShortLeadTests(unittest.TestCase):
+    @unittest.skipUnless(HAVE_DATA, "needs fetched data")
+    def test_a_lead_states_the_moves_and_quotes_nobody(self):
+        page = report.build(data.load(), dt.datetime(2026, 12, 24, 9, tzinfo=report.ZONE))
+        leads = re.findall(r'<p class="(?:lede2?|answer)">.*?</p>', page, re.S)
+        self.assertGreater(len(leads), 8)
+        self.assertEqual([x for x in leads if "\u201c" in x or "<a " in x], [])
 
 
 if __name__ == "__main__":

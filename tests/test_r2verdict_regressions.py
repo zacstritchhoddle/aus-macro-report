@@ -5,7 +5,7 @@ period or a span judged on the latest move, an RBA series judged on months after
 dated wrongly. None of them reads data/, so they hold whatever the fetched data show."""
 import unittest
 
-from ausmacro import data, explain, quotes, registry, verdict
+from ausmacro import data, quotes, registry, verdict
 from ausmacro.data import Data, Release, Series
 
 REG = registry.load()
@@ -643,34 +643,6 @@ class Filing(unittest.TestCase):
         d.raw["treasury_myefo"] = {"release_date": "2026-12-11", "outcome_years": ["2025-26"], "sentences": ["a"]}
         d.raw["treasury_budget"] = {"release_date": "2027-05-11", "outcome_years": [], "sentences": ["b"]}
         self.assertEqual(quotes.newest_treasury(d, "sentences")[0], "treasury_budget")
-
-
-class Explainers(unittest.TestCase):
-    def page(self, key, sentences):
-        d = make()
-        d.raw[key] = {"title": "t", "sentences": sentences}
-        return d
-
-    def test_a_qualified_name_is_another_indicator(self):
-        d = self.page("rba_explainer_unemployment", [
-            "A rise in youth unemployment means more young people are looking for work without success.",
-            "An increase in cyclical unemployment might suggest the economy is operating below its potential."])
-        self.assertIsNone(explain.explain(d, "unemployment_rate", 1))
-
-    def test_slower_growth_is_not_a_fall_in_output(self):
-        d = self.page("rba_explainer_growth", [
-            "A fall in economic activity usually means that businesses employ fewer workers."])
-        self.assertIsNone(explain.explain(d, "gdp_q", -1))
-
-    def test_slower_economic_growth_is_still_quoted(self):
-        s = "Slower economic growth usually means that businesses hire fewer new workers."
-        d = self.page("rba_explainer_growth", [s])
-        self.assertEqual(explain.explain(d, "gdp_q", -1).sentence, s)
-
-    def test_the_indicator_itself_is_still_quoted(self):
-        s = "A rise in unemployment means that more people are looking for work without success."
-        d = self.page("rba_explainer_unemployment", [s])
-        self.assertEqual(explain.explain(d, "unemployment_rate", 1).sentence, s)
 
 
 if __name__ == "__main__":

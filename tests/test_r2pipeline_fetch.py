@@ -1,5 +1,5 @@
 """The fetch step's checks against saved data when a source's query is edited or a response gains an attribute
-column, its checks that a glossary or explainer page is the expected document, the page-and-tests gate that holds
+column, its checks that a glossary page is the expected document, the page-and-tests gate that holds
 back new content which breaks the page, the manifest written with each source, the raw bytes kept for a refused
 source, and the Statement on Monetary Policy's fallback from its feed to its index page. Inputs are small synthetic
 responses; expected values are written out by hand."""
@@ -157,45 +157,7 @@ class FetchRunQueryTests(unittest.TestCase):
         validate.check("abs_data", {"key": "1.1.Q"}, new, old, dimensions=DIMS)
 
 
-EXPLAINER = Source(id="rba_explainer_growth", publisher="RBA", title="Explainer: Economic Growth", kind="explainer",
-                   url="https://www.rba.gov.au/education/resources/explainers/economic-growth.html")
-SENTENCES = ["Economic growth is an increase in the production of goods and services over a period of time."]
-
-
 class ExpectedDocumentTests(unittest.TestCase):
-    def test_a_page_not_found_page_is_not_saved_over_an_explainer(self):
-        old = {"title": "Economic Growth", "sentences": SENTENCES}
-        not_found = {"title": "Page not found",
-                     "sentences": ["The page you requested could not be found on the Reserve Bank of Australia website."]}
-        with self.assertRaisesRegex(validate.SchemaError, "'Page not found' is not the explainer's"):
-            validate.check("explainer", {}, not_found, old, source=EXPLAINER)
-        with self.assertRaisesRegex(validate.SchemaError, "not the explainer's"):
-            validate.check("explainer", {}, {**not_found, "title": "Explainers"}, None, source=EXPLAINER)
-
-    def test_the_explainer_itself_is_accepted(self):
-        old = {"title": "Economic Growth", "sentences": SENTENCES}
-        validate.check("explainer", {}, {"title": "Economic Growth", "sentences": SENTENCES[:1] * 2}, old,
-                       source=EXPLAINER)
-        validate.check("explainer", {}, old, None, source=EXPLAINER)
-        # A retitled explainer that keeps the registry title's words is still read.
-        validate.check("explainer", {}, {**old, "title": "Economic Growth in Australia"}, old, source=EXPLAINER)
-
-    def test_a_shorter_retitle_of_the_explainer_is_accepted(self):
-        tot = Source(id="rba_explainer_tot", publisher="RBA", kind="explainer",
-                     title="Explainer: Australia and the Global Economy, Terms of Trade",
-                     url="https://www.rba.gov.au/education/resources/explainers/australia-and-the-global-economy.html")
-        sentences = ["The terms of trade is the ratio of export prices to import prices.",
-                     "A rise in the terms of trade means that a given volume of exports buys more imports."]
-        old = {"title": "Australia and the Global Economy \u2013 The Terms of Trade Boom", "sentences": sentences}
-        validate.check("explainer", {}, {"title": "The Terms of Trade", "sentences": sentences}, old, source=tot)
-        # One word of the old title is enough only when the page keeps the sentences saved before.
-        validate.check("explainer", {}, {"title": "Terms", "sentences": sentences}, old, source=tot)
-        for title in ("Page not found", "Explainers", "Terms"):
-            with self.subTest(title=title), self.assertRaisesRegex(validate.SchemaError, "not the explainer's"):
-                validate.check("explainer", {}, {"title": title, "sentences": [
-                    "The page you requested could not be found on the Reserve Bank of Australia website."]}, old,
-                               source=tot)
-
     def test_a_glossary_must_hold_every_entry_the_page_quotes_from_it(self):
         src = registry.load()["abs_cpi_glossary"]
         needed = [t.entry for t in glossary.terms() if t.source == src.id]

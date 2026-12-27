@@ -16,7 +16,7 @@ import re
 from dataclasses import dataclass, field
 from zoneinfo import ZoneInfo
 
-from . import PROJECT_ROOT, charts, compare, explain, glossary, quotes, story, verdict
+from . import PROJECT_ROOT, charts, compare, glossary, quotes, story, verdict
 from .data import Data, Series, freq, load, shift, target_band
 from .fmt import MINUS, esc, period_full
 
@@ -267,7 +267,7 @@ class Panel:
 
 
 class Html(str):
-    """Markup that is already safe to put in the page as it is, such as an explainer's quote with its link. Every
+    """Markup that is already safe to put in the page as it is, such as a paragraph para has built. Every
     other string that goes into a lead is text, so it is escaped: names, titles and labels come from the data."""
 
 
@@ -276,22 +276,15 @@ def para(*parts: str | None) -> Html:
     return Html(" ".join(p if isinstance(p, Html) else html.escape(p, quote=False) for p in parts if p))
 
 
-def why(d: Data, key: str, direction: int) -> Html:
-    """The explainer's sentence on a move, as Html (explain.quote escapes the sentence and builds its link)."""
-    return Html(explain.quote(d, key, direction))
-
-
 def lead(*sentences: str | None, more: tuple[str | None, ...] = ()) -> str:
-    """The section's main change and what it means, then the other moves in a second paragraph."""
+    """The section's main change, then the other moves in a second paragraph."""
     out = '<p class="lede">' + para(*sentences) + "</p>"
     rest = para(*more)
     return out + (f'<p class="lede2">{rest}</p>' if rest else "")
 
 
-def first_move(d: Data, s: Series) -> str:
-    """The latest move and what the RBA's explainers say such a move means."""
-    way = story.direction(s, s.previous, s.latest) if s.previous else 0
-    return para(story.sentence(change_text(s)), why(d, s.key, way))
+def first_move(s: Series) -> str:
+    return para(story.sentence(change_text(s)))
 
 
 def ids_of(d: Data, *keys: str) -> list[str]:
@@ -328,8 +321,7 @@ def inflation(d: Data) -> Panel:
     band = target_band(d)
     where = story.against_band(head.last, band)
     target = (f"That is {where} the RBA's {story.band_text(band)} target range" if where else None)
-    dh = story.direction(head, head.previous, head.latest)
-    text = lead(story.sentence(change_text(head)), story.sentence(target), why(d, head.key, dh),
+    text = lead(story.sentence(change_text(head)), story.sentence(target),
                 more=(story.sentence(change_text(tm)),
                       story.sentence(change_text(d["cpi_m_104104"])), story.sentence(change_text(d["cpi_m_104101"]))))
     body = line(d, "c-cpi", ["cpi_m_10001", "cpi_m_999902"], band=True)
@@ -340,7 +332,7 @@ def inflation(d: Data) -> Panel:
 
 def labour(d: Data) -> Panel:
     ur = d["unemployment_rate"]
-    text = lead(first_move(d, ur), more=(story.sentence(change_text(d["participation_rate"])),
+    text = lead(first_move(ur), more=(story.sentence(change_text(d["participation_rate"])),
                 story.sentence(change_text(d["wpi"])), story.sentence(growth_text(d["real_wpi"]))))
     body = line(d, "c-ur", ["unemployment_rate"]) + sampling(d) + line(d, "c-wpi", ["wpi", "cpi_q_999901"], years=5)
     return Panel("labour", "Labour", "Jobs and wages", text, body,
@@ -376,14 +368,13 @@ def sampling(d: Data) -> str:
 
 def activity(d: Data) -> Panel:
     q, y = d["gdp_q"], d["gdp_y"]
-    dq = story.direction(q, q.previous, q.latest)
     # The year's figure takes its own verb when it moves the other way from the quarter's, so a fall in the
     # quarter is never read as a fall over the year.
     qv, yv = q.rounded(q.last), y.rounded(y.last)
     year = (story.pct(abs(y.last), y.decimals) if (qv > 0) == (yv > 0) and qv and yv else
             f"{'grew' if yv > 0 else 'fell'} {story.pct(abs(y.last), y.decimals)}" if yv else "was unchanged")
     text = lead(story.sentence(growth_text(q) + f", and {year} over the year"),
-                why(d, "gdp_q", dq), more=(story.sentence(growth_text(d["gdppc_y"])),
+                more=(story.sentence(growth_text(d["gdppc_y"])),
                 story.sentence(change_text(d["saving_ratio"])), story.sentence(growth_text(d["business_investment_q"]))))
     body = bars(d, "c-gdp", "gdp_q") + line(d, "c-gdpy", ["gdp_y", "gdppc_y"], years=5)
     return Panel("activity", "Activity", "Economic activity", text, body,
@@ -394,8 +385,7 @@ def activity(d: Data) -> Panel:
 def external(d: Data) -> Panel:
     goods, ca, aud = d["goods_balance"], d["current_account"], d["aud_usd"]
     daily = d["aud_usd_daily"]
-    da = story.direction(goods, goods.previous, goods.latest)
-    text = lead(story.sentence(balance_text(goods)), why(d, "goods_balance", da), more=(story.sentence(balance_text(ca)),
+    text = lead(story.sentence(balance_text(goods)), more=(story.sentence(balance_text(ca)),
                 story.sentence(change_text(d["tot"])),
                 story.sentence(change_text(aud) + f", and was {story.value(daily, daily.last)} on {story.day(daily.latest)}")))
     body = bars(d, "c-goods", "goods_balance", years=3) + line(d, "c-aud", ["aud_usd"], years=3)
@@ -476,10 +466,7 @@ def commodities(d: Data) -> Panel | None:
         share = total / d["exports_1000"].values[p] * 100
         more.append(story.sentence(f"the {story.count_word(len(now))} commodity export groups tracked here made up "
                                    f"{story.pct(share, 0)} of Australia's goods exports in {story.period(p)}"))
-        if all(ago in g.values for g in now):
-            before = sum(g.values[ago] for g in now)
-            more.append(why(d, "commodity_exports", (total > before) - (total < before)))
-    text = lead(story.sentence(first), story.sentence(year), why(d, "icp", (m.rounded(m.last) > 0) - (m.rounded(m.last) < 0)),
+    text = lead(story.sentence(first), story.sentence(year),
                 more=tuple(more))
     body = line(d, "c-icp", [k for k in ("icp_AI_SDR", "icp_AI_AD") if k in d.series], years=5)
     sub_y = [k.replace("icp_m_", "icp_y_") for k in (s.key for s in subs)][:len(COLOURS)]
@@ -560,7 +547,7 @@ def policy(d: Data) -> Panel:
             f"the {story.period(tm.previous)} figure of {story.pct(tm.values[tm.previous], tm.decimals)}"
             if earlier else None)
     text = lead(story.sentence(opening), story.sentence(unread), story.sentence(so_far),
-                para(story.sentence(real), story.sentence(then), why(d, "real_cash_rate", policy_direction(d))),
+                story.sentence(real), story.sentence(then),
                 more=(story.sentence(change_text(d["mortgage_rate_outstanding"])),
                       story.sentence(change_text(d["credit_housing"])), story.sentence(growth_text(d["new_loans_q"]))))
     body = (line(d, "c-cash", ["cash_rate"], years=4, step=True)
@@ -599,38 +586,6 @@ def real_gap_before(d: Data) -> tuple[str, float] | None:
     day = (dt.date.fromisoformat(release.release_date) - dt.timedelta(days=1)).isoformat()
     target = target_on(d, day)
     return (release.release_date, target - tm.values[tm.previous]) if target is not None else None
-
-
-def real_direction(d: Data) -> int:
-    """Whether the gap the page shows, the cash rate target now less the latest trimmed mean figure, is wider (1),
-    narrower (-1) or the same (0) as it was on the day before that figure was released, judged at the two decimal
-    places the page shows. 0 when the earlier gap is not known."""
-    earlier = real_gap_before(d)
-    if earlier is None:
-        return 0
-    tm = d["cpi_m_999902"]
-    now = round(d.raw["rba_cash_rate"]["latest"]["cash_rate_target"] - tm.last, 2)
-    before = round(earlier[1], 2)
-    return (now > before) - (now < before)
-
-
-def policy_direction(d: Data) -> int:
-    """The direction of the move the policy lead's explainer speaks to. The explainer's sentences are about interest
-    rates moving ("Lower interest rates increases aggregate demand ..."), and the lead reports the Board's decisions,
-    so a sentence on a move is chosen only when the cash rate target itself moved the same way as the gap the lead
-    compares (real_direction), over the same days. When the gap moved only because inflation did, with the target
-    unchanged (or moving the other way), the lead's own sentences state the comparison, and the explainer's sentence
-    on what the cash rate is goes beside them (0)."""
-    way = real_direction(d)
-    earlier = real_gap_before(d)
-    if not way or earlier is None:
-        return 0
-    before = target_on(d, (dt.date.fromisoformat(earlier[0]) - dt.timedelta(days=1)).isoformat())
-    now = d.raw["rba_cash_rate"]["latest"]["cash_rate_target"]
-    if before is None:
-        return 0
-    target = (round(now, 2) > round(before, 2)) - (round(now, 2) < round(before, 2))
-    return way if target == way else 0
 
 
 def board_name(d: Data) -> str:
@@ -886,7 +841,7 @@ def summary(d: Data, panels: list[Panel], keys: list[str]) -> Panel:
     movers = [d[k] for k in keys if d[k].previous]
     top = max(movers, key=move_rank)
     focus = (f'<div class="qlab">In focus</div><h2 class="q">{esc(story.sentence(phrase(top)).rstrip("."))}</h2>'
-             f'<p class="answer">{first_move(d, top)}</p>')
+             f'<p class="answer">{first_move(top)}</p>')
     rows = []
     for s in [d[k] for k in keys]:
         compare = [f"{period_full(p)}{note([s], p)}: {amount(s, s.values[p])}" for p in (s.previous, s.year_ago()) if p]
@@ -930,18 +885,15 @@ def is_offline(d: Data, sid: str) -> bool:
 
 
 def offline_note(d: Data, publisher: str, ids: list[str]) -> str:
-    """One plain line for all of a publisher's sources that could not be read while its services are offline."""
+    """One short line for all of a publisher's sources that could not be read while its services are offline."""
     status = [d.status(sid) for sid in ids]
     tried = max((day for s in status if (day := sydney_day(s["checked_at"]))), default=None)
-    read = sorted({day for sid, s in zip(ids, status) if (day := sydney_day(s["last_ok_at"] or d.retrieved(sid)))})
+    read = min((day for sid, s in zip(ids, status) if (day := sydney_day(s["last_ok_at"] or d.retrieved(sid)))),
+               default=None)
     who = publisher if publisher == "Treasury" else f"the {publisher}"
-    copies = ("the last copies saved" if not read else f"the copies read on {story.day(read[0])}" if len(read) == 1 else
-              f"the copies read between {story.day(read[0])} and {story.day(read[-1])}")
-    return (story.sentence(f"{who}'s online services were unavailable when this page last checked them"
-                           + (f", on {story.day(tried)}" if tried else ""))
-            + f" The {publisher} figures and text here are {copies}, anything {who} has released since is not shown yet, "
-              "and links to its website may not open. The page checks every hour and will update when the services "
-              "return.")
+    return (story.sentence(f"{who}'s online services were offline" + (f" on {story.day(tried)}" if tried else ""))
+            + " " + (f"Anything it has released since {story.day(read)} may be missing here." if read else
+                     "Its latest releases may be missing here."))
 
 
 def read_notes(d: Data, ids: list[str], today: dt.date) -> list[str]:

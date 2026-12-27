@@ -250,10 +250,6 @@ def _edition_url(src: Source, get: Get, f: Fetched) -> str:
     return f"{src.url}/{max(years)}/{src.get('page')}"
 
 
-def _explainer(src: Source, get: Get, f: Fetched) -> object:
-    return pages.explainer(_text(f.get(get, src.url)))
-
-
 def _glossary(src: Source, get: Get, f: Fetched) -> object:
     if src.get("release"):
         url = _methodology_url(src, get, f)
@@ -284,7 +280,6 @@ HANDLERS: dict[str, Callable[[Source, Get, Fetched], object]] = {
     "rba_icp_release": _rba_icp_release,
     "treasury_index": _treasury,
     "glossary": _glossary,
-    "explainer": _explainer,
 }
 
 

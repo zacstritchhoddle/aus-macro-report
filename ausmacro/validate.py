@@ -17,9 +17,8 @@ For time series the checks are:
 Every other kind of source is checked for the fields the report reads, and against the last saved version for
 going backwards: a release page's reference period, the decisions table's length and latest decision, the dates of
 the policy statement, the commodity prices release and the forecast documents, and the forecast rows' labels.
-A glossary must hold every entry config/terms.toml takes from it, and an explainer must carry its own title (the
-one saved before, or one close to the title in the registry), so a renamed heading or a page that is not the
-expected document (a "page not found" page, an index page) keeps the last good copy instead of being saved.
+A glossary must hold every entry config/terms.toml takes from it, so a renamed heading or a page that is not
+the expected document (a "page not found" page, an index page) keeps the last good copy instead of being saved.
 A kind of source with no check is refused, so nothing is saved unchecked.
 """
 from __future__ import annotations
@@ -52,7 +51,7 @@ def check(kind: str, src_options: dict, new: object, old: object | None, *,
     kind is the name of the fetch handler that read the source (its kind, or for RBA pages its source id).
     dimensions, for ABS Data API sources, are the response's dimension columns in key order.
     saved_options, when known, are the query options old was read with (see QUERY); src_options are the current ones.
-    source is the registry entry, for the checks that need its id or title (glossaries and explainers)."""
+    source is the registry entry, for the checks that need its id or title (glossaries)."""
     checker = CHECKS.get(kind)
     if checker is None:
         raise SchemaError(f"no shape check for sources of kind {kind!r}")
@@ -402,38 +401,6 @@ def _check_glossary(options, new, old, ctx) -> None:
                            "quotes from it")
 
 
-def _title_words(title: object) -> set[str]:
-    return {w for w in re.findall(r"[a-z]+", str(title or "").lower()) if len(w) >= 4 and not w.startswith("explainer")}
-
-
-def _check_explainer(options, new, old, ctx) -> None:
-    _need(isinstance(new, dict) and _text(new.get("title")), "the explainer has no title")
-    _need(_texts(new.get("sentences")), "the explainer has no sentences")
-    # The page must be the explainer itself: the title saved before, or, when it has changed or nothing was saved, a
-    # title sharing at least half of the significant words of the title the registry gives it or of the title saved
-    # before. A shorter retitle ('The Terms of Trade' for 'Australia and the Global Economy – The Terms of Trade Boom')
-    # is accepted when every significant word of it is in one of those titles and it has two such words or keeps a
-    # quarter of the sentences saved before; a page such as 'Page not found' or 'Explainers' never is.
-    title = new["title"]
-    saved = old.get("title") if isinstance(old, dict) else None
-    if saved and " ".join(title.split()).lower() == " ".join(str(saved).split()).lower():
-        return
-    source = ctx["source"]
-    known = [w for w in (_title_words(getattr(source, "title", None)), _title_words(saved)) if w]
-    if not known:
-        return
-    words = _title_words(title)
-    if any(2 * len(w & words) >= len(w) for w in known):
-        return
-    before = set(old.get("sentences") or []) if isinstance(old, dict) and isinstance(old.get("sentences"), list) \
-        else set()
-    kept = sum(1 for x in new["sentences"] if x in before)
-    shorter = bool(words) and words <= set().union(*known) and (len(words) >= 2 or 4 * kept >= len(new["sentences"]))
-    _need(shorter,
-          f"the page's title {title!r} is not the explainer's" + (f" (saved before as {saved!r})" if saved else "")
-          + (f"; the registry names it {source.title!r}" if source is not None else ""))
-
-
 CHECKS = {
     "abs_data": _check_abs_data,
     "abs_release": _check_abs_release,
@@ -447,5 +414,4 @@ CHECKS = {
     "rba_icp_release": _check_rba_icp_release,
     "treasury_index": _check_treasury,
     "glossary": _check_glossary,
-    "explainer": _check_explainer,
 }

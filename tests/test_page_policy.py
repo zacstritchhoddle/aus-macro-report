@@ -139,9 +139,6 @@ class RealCashRateTests(unittest.TestCase):
             "abs_cpi_release", "Consumer Price Index, Australia", "https://www.abs.gov.au/", "2026-10", "October 2026",
             "2026-11-25", "2027-01-06", None, None)
 
-    def test_direction_is_judged_on_the_gap_the_page_shows(self):
-        self.assertEqual(report.real_direction(self.d), 1)
-
     def test_the_earlier_gap_is_dated(self):
         self.assertEqual(report.real_gap_before(self.d)[0], "2026-11-25")
         self.assertAlmostEqual(report.real_gap_before(self.d)[1], 1.0)
@@ -161,9 +158,9 @@ class RealCashRateTests(unittest.TestCase):
         self.assertEqual(report.real_gap_before(self.d)[0], "2026-12-09")
         self.assertAlmostEqual(report.real_gap_before(self.d)[1], 1.0)
 
-    def test_no_direction_when_the_release_read_is_not_the_latest_figure(self):
+    def test_no_earlier_gap_when_the_release_read_is_not_the_latest_figure(self):
         self.d.releases["abs_cpi_release"].period = "2026-09"
-        self.assertEqual(report.real_direction(self.d), 0)
+        self.assertIsNone(report.real_gap_before(self.d))
 
 
 class CashRateSeriesTests(unittest.TestCase):
