@@ -26,6 +26,8 @@ OUTPUT = PROJECT_ROOT / "index.html"
 SHORT_NAME, NAME = "AAMR", "Automated Australian Macroeconomic Report"
 # The author asked for this credit. tools/privacy_check.py allows their name in these words only.
 AUTHOR = "Zac Stritch-Hoddle, an economics student at the University of Sydney"
+# The same page is also served at the repository's github.io address, so the page names the address to share and index.
+SITE = "https://aamr.stritchhoddle.com/"
 REPOSITORY = "https://github.com/zacstritchhoddle/aus-macro-report"
 ZONE = ZoneInfo("Australia/Sydney")
 COLOURS = ("--c-infl", "--c-wage", "--c-lab", "--c-ink2")
@@ -1039,6 +1041,8 @@ def build(d: Data | None = None, now: dt.datetime | None = None) -> str:
 <meta property="og:title" content="{SHORT_NAME}: {NAME}">
 <meta property="og:description" content="{esc(description)}">
 <meta property="og:type" content="website">
+<meta property="og:url" content="{SITE}">
+<link rel="canonical" href="{SITE}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

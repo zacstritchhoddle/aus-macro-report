@@ -25,6 +25,10 @@ class NameTests(unittest.TestCase):
         self.assertEqual(self.part(r"<title>.*?</title>"), f"AAMR: {FULL}")
         self.assertIn(f'<meta property="og:title" content="AAMR: {FULL}">', self.page)
 
+    def test_search_engines_and_shared_links_are_given_the_reports_own_address(self):
+        self.assertIn('<link rel="canonical" href="https://aamr.stritchhoddle.com/">', self.page)
+        self.assertIn('<meta property="og:url" content="https://aamr.stritchhoddle.com/">', self.page)
+
     def test_about_credits_the_author_and_claims_no_endorsement(self):
         about = self.part(r'<section class="panel" id="about".*?</section>')
         self.assertIn(f"AAMR is built by {report.AUTHOR}. It is a personal project, not affiliated with the "

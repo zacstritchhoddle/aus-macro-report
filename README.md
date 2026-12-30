@@ -2,7 +2,7 @@
 
 AAMR is a live report on the Australian economy, built entirely from data published by the Australian Bureau of Statistics (ABS), the Reserve Bank of Australia (RBA) and the Australian Treasury.
 
-**Read the report:** [zacstritchhoddle.github.io/aus-macro-report](https://zacstritchhoddle.github.io/aus-macro-report/)
+**Read the report:** [aamr.stritchhoddle.com](https://aamr.stritchhoddle.com/)
 
 ## Purpose
 
@@ -76,7 +76,7 @@ The workflow in `.github/workflows/update.yml` runs at 17 minutes past each hour
 3. Stops early on a scheduled run when nothing changed but the check times in the manifest and the page built now is the same as the one published, so text that depends on the date (the heading, upcoming releases, overdue notes) is republished once a day even when no data change.
 4. Runs the full test suite with pytest and unittest. A failing test is named in the run's annotations, and nothing is published.
 5. Builds `index.html`.
-6. Scans the staged changes for credentials and private keys, commits `data/` and `index.html` as the repository's owner, moves the commit onto the newest `main` (rebuilding the page and rerunning the tests if `main` moved), scans again and pushes to `main`, which GitHub Pages serves from the repository root. If `main` changed the same data files during the run, it stops with an error rather than overwrite either.
+6. Scans the staged changes for credentials and private keys, commits `data/` and `index.html` as the repository's owner, moves the commit onto the newest `main` (rebuilding the page and rerunning the tests if `main` moved), scans again and pushes to `main`. Cloudflare publishes each push to `main` at [aamr.stritchhoddle.com](https://aamr.stritchhoddle.com/), and GitHub Pages serves a copy from the repository root. If `main` changed the same data files during the run, it stops with an error rather than overwrite either.
 7. Marks the run as failed if any source could not be read, naming each one in the run's annotations, after publishing whatever did change. The exception is a publisher's temporary outage: a source that answers HTTP 503 and was last read within 14 days is a warning in the annotations and does not fail the run on its own. A source that fails keeps its last good data, so one unavailable publisher never blanks the page, and the page says which read failed.
 
 Pull requests run the tests only.
