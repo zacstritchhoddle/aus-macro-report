@@ -1,6 +1,6 @@
 {
  "abs_bop_glossary": {
-  "checked_at": "2026-12-30T09:37:26Z",
+  "checked_at": "2026-12-30T09:50:26Z",
   "content_sha256": "dc480f257e93404be94ee7d82ee4a17663caa02e224c3f404db4fd8aa6970f18",
   "last_error": "HTTPError: HTTP Error 503: Service Temporarily Unavailable",
   "last_ok_at": "2026-12-24T02:40:20Z",
@@ -21,7 +21,7 @@
   "title": "Balance of Payments and International Investment Position, Australia methodology, Glossary"
  },
  "abs_bop_release": {
-  "checked_at": "2026-12-30T09:36:41Z",
+  "checked_at": "2026-12-30T09:49:48Z",
   "content_sha256": "f5aa5178e9b78ef88784324f9dfae52c940ea44127e3c11595d675fdccd68429",
   "last_error": "HTTPError: HTTP Error 503: Service Temporarily Unavailable",
   "last_ok_at": "2026-12-24T02:39:50Z",
@@ -37,7 +37,7 @@
   "title": "Balance of Payments and International Investment Position, Australia"
  },
  "abs_bop_table4": {
-  "checked_at": "2026-12-30T09:36:48Z",
+  "checked_at": "2026-12-30T09:49:55Z",
   "content_sha256": "a74e6b27807e5356ab59bab55d210cde8a822921f06b03d324969e1af93ef1fa",
   "last_error": "HTTPError: HTTP Error 503: Service Temporarily Unavailable",
   "last_ok_at": "2026-12-24T02:39:51Z",
@@ -62,7 +62,7 @@
   "title": "Balance of Payments, Table 4, current account, seasonally adjusted"
  },
  "abs_business_investment": {
-  "checked_at": "2026-12-30T09:35:20Z",
+  "checked_at": "2026-12-30T09:48:22Z",
   "content_sha256": "adff5c9a33fc8dd9abd742c5b8072e9ebb69779e13061c2cc88b5ecabc023d7b",
   "last_error": "HTTPError: HTTP Error 503: Service Temporarily Unavailable",
   "last_ok_at": "2026-12-23T02:20:19Z",
@@ -82,7 +82,7 @@
   "title": "National Accounts, private business investment, chain volume measures, seasonally adjusted"
  },
  "abs_commodity_exports": {
-  "checked_at": "2026-12-30T09:35:50Z",
+  "checked_at": "2026-12-30T09:48:54Z",
   "content_sha256": "aff64c166ba0e5e5d37fb2335558eacc421c6b6e711e3707694f6f952179f08c",
   "last_error": "HTTPError: HTTP Error 503: Service Temporarily Unavailable",
   "last_ok_at": "2026-12-23T02:20:24Z",
@@ -102,7 +102,7 @@
   "title": "International Trade in Goods, goods credits (exports) by commodity group, seasonally adjusted, current prices"
  },
  "abs_cpi_analytical": {
-  "checked_at": "2026-12-30T09:37:26Z",
+  "checked_at": "2026-12-30T09:50:26Z",
   "content_sha256": "6ba06804c039aac2d298beee3f2620db5595d186994d0c575d3a9bb7f99bb2e4",
   "last_error": "HTTPError: HTTP Error 503: Service Temporarily Unavailable",
   "last_ok_at": "2026-12-24T02:40:19Z",
@@ -123,7 +123,7 @@
   "title": "Consumer Price Index, Australia methodology, Analytical series"
  },
  "abs_cpi_glossary": {
-  "checked_at": "2026-12-30T09:37:18Z",
+  "checked_at": "2026-12-30T09:50:19Z",
   "content_sha256": "85837e1037384a28c4466a36fe34effc8e8ba5427ed3c402996dff56495959af",
   "last_error": "HTTPError: HTTP Error 503: Service Temporarily Unavailable",
   "last_ok_at": "2026-12-24T02:40:17Z",
@@ -144,7 +144,7 @@
   "title": "Consumer Price Index: Concepts, Sources and Methods, Glossary"
  },
  "abs_cpi_monthly": {
-  "checked_at": "2026-12-30T09:34:34Z",
+  "checked_at": "2026-12-30T09:47:34Z",
   "content_sha256": "113bddaa008e41ec529f3f5477653e366b823ff399569f3dde95979fa030cbd3",
   "last_error": "HTTPError: HTTP Error 503: Service Temporarily Unavailable",
   "last_ok_at": "2026-12-23T02:20:10Z",
@@ -164,7 +164,7 @@
   "title": "Consumer Price Index, monthly, annual change: all groups, goods, services, excluding volatile items, automotive fuel, electricity, Australia and capital cities"
  },
  "abs_cpi_monthly_sa": {
-  "checked_at": "2026-12-30T09:34:42Z",
+  "checked_at": "2026-12-30T09:47:42Z",
   "content_sha256": "19ad8aad096734983f2841710a9ca24dedbe7d4c43ab4fe0cb6dc276864bd4c4",
   "last_error": "HTTPError: HTTP Error 503: Service Temporarily Unavailable",
   "last_ok_at": "2026-12-23T02:20:12Z",
@@ -184,7 +184,7 @@
   "title": "Consumer Price Index, monthly, annual change, seasonally adjusted: trimmed mean and weighted median"
  },
  "abs_cpi_quarterly": {
-  "checked_at": "2026-12-30T09:34:50Z",
+  "checked_at": "2026-12-30T09:47:50Z",
   "content_sha256": "3fc1455e9262b649cd8b78a834df16dd722e40f14a135e32cecffe9fbf2b417b",
   "last_error": "HTTPError: HTTP Error 503: Service Temporarily Unavailable",
   "last_ok_at": "2026-12-23T02:20:13Z",
@@ -204,7 +204,7 @@
   "title": "Consumer Price Index, quarterly, annual change, seasonally adjusted: all groups, trimmed mean, weighted median"
  },
  "abs_cpi_release": {
-  "checked_at": "2026-12-30T09:35:58Z",
+  "checked_at": "2026-12-30T09:49:02Z",
   "content_sha256": "03fe269b9bfa02ecfefa8bfe011fc74fdf18f17bf4930deef1d7bbee918385ee",
   "last_error": "HTTPError: HTTP Error 503: Service Temporarily Unavailable",
   "last_ok_at": "2026-12-24T02:39:48Z",
@@ -220,7 +220,7 @@
   "title": "Consumer Price Index, Australia"
  },
  "abs_current_account": {
-  "checked_at": "2026-12-30T09:35:43Z",
+  "checked_at": "2026-12-30T09:48:46Z",
   "content_sha256": "6ac6035ddfd98f8d5e1bc9aac25afd631862578751e786ee02f1070b029992ff",
   "last_error": "HTTPError: HTTP Error 503: Service Temporarily Unavailable",
   "last_ok_at": "2026-12-23T02:20:23Z",
@@ -240,7 +240,7 @@
   "title": "Balance of Payments, balance on current account, seasonally adjusted, current prices"
  },
  "abs_goods_trade": {
-  "checked_at": "2026-12-30T09:35:35Z",
+  "checked_at": "2026-12-30T09:48:38Z",
   "content_sha256": "e03e1d4e45163faa9319b60b9adb9f2e072026c8249f41301d10bdbb3edeb558",
   "last_error": "HTTPError: HTTP Error 503: Service Temporarily Unavailable",
   "last_ok_at": "2026-12-23T02:20:22Z",
@@ -260,7 +260,7 @@
   "title": "International Trade in Goods, balance on goods, seasonally adjusted, current prices"
  },
  "abs_housing_lending": {
-  "checked_at": "2026-12-30T09:35:27Z",
+  "checked_at": "2026-12-30T09:48:30Z",
   "content_sha256": "96c29353bff36ee7c0a421fdfd04476cf97e8f81bf48fe2e903cf4a1b1aa40d1",
   "last_error": "HTTPError: HTTP Error 503: Service Temporarily Unavailable",
   "last_ok_at": "2026-12-23T02:20:20Z",
@@ -280,7 +280,7 @@
   "title": "Lending Indicators, new loan commitments for dwellings, value, seasonally adjusted: total, owner occupier, investor"
  },
  "abs_itgs_release": {
-  "checked_at": "2026-12-30T09:36:34Z",
+  "checked_at": "2026-12-30T09:49:40Z",
   "content_sha256": "8cddfaa413416a689fe6a6097d3a37a6463787db334bde29395c11b9a399921e",
   "last_error": "HTTPError: HTTP Error 503: Service Temporarily Unavailable",
   "last_ok_at": "2026-12-24T02:39:50Z",
@@ -296,7 +296,7 @@
   "title": "International Trade in Goods"
  },
  "abs_labour_force": {
-  "checked_at": "2026-12-30T09:34:57Z",
+  "checked_at": "2026-12-30T09:47:58Z",
   "content_sha256": "064fe6d0ae3163638e3d43563aad65ac30e24b7a718ca13d187932194141b4ca",
   "last_error": "HTTPError: HTTP Error 503: Service Temporarily Unavailable",
   "last_ok_at": "2026-12-23T02:20:15Z",
@@ -316,7 +316,7 @@
   "title": "Labour Force, seasonally adjusted: employed, unemployed, participation, unemployment and employment to population rates"
  },
  "abs_lending_glossary": {
-  "checked_at": "2026-12-30T09:37:26Z",
+  "checked_at": "2026-12-30T09:50:26Z",
   "content_sha256": "95cbe50b7ab9532488069a36cd35a969f414b38ff17f1395b2f53567275e19e5",
   "last_error": "HTTPError: HTTP Error 503: Service Temporarily Unavailable",
   "last_ok_at": "2026-12-24T02:40:20Z",
@@ -337,7 +337,7 @@
   "title": "Lending Indicators methodology, Glossary"
  },
  "abs_lending_release": {
-  "checked_at": "2026-12-30T09:36:27Z",
+  "checked_at": "2026-12-30T09:49:33Z",
   "content_sha256": "6b2194d2b1d2b53630594894368ed62f6e3628e6d0872c75962123dc914f99fc",
   "last_error": "HTTPError: HTTP Error 503: Service Temporarily Unavailable",
   "last_ok_at": "2026-12-24T02:39:50Z",
@@ -353,7 +353,7 @@
   "title": "Lending Indicators"
  },
  "abs_lf_glossary": {
-  "checked_at": "2026-12-30T09:37:26Z",
+  "checked_at": "2026-12-30T09:50:26Z",
   "content_sha256": "ba698240d3056b0bcdeb5a81d4326ce126f61ea29bcebd92268abff828b7550a",
   "last_error": "HTTPError: HTTP Error 503: Service Temporarily Unavailable",
   "last_ok_at": "2026-12-24T02:40:19Z",
@@ -374,7 +374,7 @@
   "title": "Labour Force, Australia methodology, Glossary"
  },
  "abs_lf_methodology": {
-  "checked_at": "2026-12-30T09:36:48Z",
+  "checked_at": "2026-12-30T09:49:55Z",
   "content_sha256": "4fb3808da154d7ae507eda07c3e2767d00f244501617481f7f6cdb19c7e47dd8",
   "last_error": "HTTPError: HTTP Error 503: Service Temporarily Unavailable",
   "last_ok_at": "2026-12-24T02:39:51Z",
@@ -395,7 +395,7 @@
   "title": "Labour Force, Australia methodology, confidence intervals for monthly movements"
  },
  "abs_lf_release": {
-  "checked_at": "2026-12-30T09:36:06Z",
+  "checked_at": "2026-12-30T09:49:10Z",
   "content_sha256": "ebb6a1dfdc98038fb2000842254354eeb70eedbde4309e54507ed4b273855d3e",
   "last_error": "HTTPError: HTTP Error 503: Service Temporarily Unavailable",
   "last_ok_at": "2026-12-24T02:39:48Z",
@@ -411,7 +411,7 @@
   "title": "Labour Force, Australia"
  },
  "abs_na_glossary": {
-  "checked_at": "2026-12-30T09:37:26Z",
+  "checked_at": "2026-12-30T09:50:26Z",
   "content_sha256": "8646224507b9e083c7c426bc0ae68a70411013ad79e02673a3029b7ba742c931",
   "last_error": "HTTPError: HTTP Error 503: Service Temporarily Unavailable",
   "last_ok_at": "2026-12-24T02:40:20Z",
@@ -432,7 +432,7 @@
   "title": "Australian National Accounts: National Income, Expenditure and Product methodology, Glossary"
  },
  "abs_na_release": {
-  "checked_at": "2026-12-30T09:36:20Z",
+  "checked_at": "2026-12-30T09:49:26Z",
   "content_sha256": "ddaeb288efa8f226cf6ddc317047331e6f735b29ed8905a4e50cd3d0ddb77d78",
   "last_error": "HTTPError: HTTP Error 503: Service Temporarily Unavailable",
   "last_ok_at": "2026-12-24T02:39:49Z",
@@ -448,7 +448,7 @@
   "title": "Australian National Accounts: National Income, Expenditure and Product"
  },
  "abs_national_accounts": {
-  "checked_at": "2026-12-30T09:35:12Z",
+  "checked_at": "2026-12-30T09:48:14Z",
   "content_sha256": "1e47e620118316fe32fc8c2439618e1fe41d73069542f7061bc9133dcb76a1c8",
   "last_error": "HTTPError: HTTP Error 503: Service Temporarily Unavailable",
   "last_ok_at": "2026-12-23T02:20:18Z",
@@ -468,7 +468,7 @@
   "title": "National Accounts, seasonally adjusted: GDP, GDP per capita and real net national disposable income per capita (chain volume), household saving ratio, terms of trade and hours worked"
  },
  "abs_wpi": {
-  "checked_at": "2026-12-30T09:35:05Z",
+  "checked_at": "2026-12-30T09:48:06Z",
   "content_sha256": "a89c02168abd55dd9afebfeee48cceefcfa48e5a5828e0e3efd68f4a27244435",
   "last_error": "HTTPError: HTTP Error 503: Service Temporarily Unavailable",
   "last_ok_at": "2026-12-23T02:20:16Z",
@@ -488,7 +488,7 @@
   "title": "Wage Price Index, total hourly rates of pay excluding bonuses, private and public, all industries, seasonally adjusted, annual change"
  },
  "abs_wpi_glossary": {
-  "checked_at": "2026-12-30T09:37:26Z",
+  "checked_at": "2026-12-30T09:50:26Z",
   "content_sha256": "fd9fe245dcdf2e6334149a2e8e3913c5f8c1bdf0f8cc92dd7ec59bf697b36c91",
   "last_error": "HTTPError: HTTP Error 503: Service Temporarily Unavailable",
   "last_ok_at": "2026-12-24T02:40:19Z",
@@ -509,7 +509,7 @@
   "title": "Wage Price Index, Australia methodology, Glossary"
  },
  "abs_wpi_release": {
-  "checked_at": "2026-12-30T09:36:13Z",
+  "checked_at": "2026-12-30T09:49:18Z",
   "content_sha256": "d5a69f8579a3bbbda72ec0e62333895532324a848827b9a14eb81b4a051f001c",
   "last_error": "HTTPError: HTTP Error 503: Service Temporarily Unavailable",
   "last_ok_at": "2026-12-24T02:39:49Z",
@@ -525,10 +525,10 @@
   "title": "Wage Price Index, Australia"
  },
  "rba_board_schedule": {
-  "checked_at": "2026-12-30T09:36:53Z",
+  "checked_at": "2026-12-30T09:50:01Z",
   "content_sha256": "aabf35a47a378aa332144b79a3ba669dccdac9a6b9cedd4ac1e8c906c13ed931",
   "last_error": null,
-  "last_ok_at": "2026-12-30T09:36:53Z",
+  "last_ok_at": "2026-12-30T09:50:01Z",
   "publisher": "RBA",
   "reads": [
    {
@@ -541,10 +541,10 @@
   "title": "Monetary Policy Board meeting schedules"
  },
  "rba_cash_rate": {
-  "checked_at": "2026-12-30T09:36:51Z",
+  "checked_at": "2026-12-30T09:49:59Z",
   "content_sha256": "d67ef3179b1d690dba34b016468576ae05bc73ac6223c4494bbe210094195e47",
   "last_error": null,
-  "last_ok_at": "2026-12-30T09:36:51Z",
+  "last_ok_at": "2026-12-30T09:49:59Z",
   "publisher": "RBA",
   "reads": [
    {
@@ -557,10 +557,10 @@
   "title": "Cash Rate Target, table of decisions"
  },
  "rba_cash_rate_target": {
-  "checked_at": "2026-12-30T09:36:50Z",
+  "checked_at": "2026-12-30T09:49:58Z",
   "content_sha256": "e0a473bc169cf3841dcce6b1656d15db4f6c0df263138d4436bef1e923c17e49",
   "last_error": null,
-  "last_ok_at": "2026-12-30T09:36:50Z",
+  "last_ok_at": "2026-12-30T09:49:58Z",
   "publisher": "RBA",
   "query": {
    "series": [
@@ -578,10 +578,10 @@
   "title": "Interest Rates and Yields, Money Market (Table F1): Cash Rate Target, daily"
  },
  "rba_commodity_prices": {
-  "checked_at": "2026-12-30T09:36:50Z",
+  "checked_at": "2026-12-30T09:49:57Z",
   "content_sha256": "0a1d4b6dcedc3f5aab649f27939dd4fcb89c79f7f1d23576562255703cd70423",
   "last_error": null,
-  "last_ok_at": "2026-12-30T09:36:50Z",
+  "last_ok_at": "2026-12-30T09:49:57Z",
   "publisher": "RBA",
   "query": {
    "series_match": "GRCP[A-Z]{2}S?(SDR|AD)"
@@ -597,10 +597,10 @@
   "title": "Index of Commodity Prices (Table I2): all items and subindices, SDR and Australian dollar terms, monthly"
  },
  "rba_credit": {
-  "checked_at": "2026-12-30T09:36:48Z",
+  "checked_at": "2026-12-30T09:49:55Z",
   "content_sha256": "64e9a05d576ca1343ed04bebe6090459c7139e4fa87ec6afdcb5cf5b0a552860",
   "last_error": null,
-  "last_ok_at": "2026-12-30T09:36:48Z",
+  "last_ok_at": "2026-12-30T09:49:55Z",
   "publisher": "RBA",
   "query": {
    "series": [
@@ -622,10 +622,10 @@
   "title": "Growth in Selected Financial Aggregates (Table D1): credit, 12-month ended growth"
  },
  "rba_exchange_rates": {
-  "checked_at": "2026-12-30T09:36:49Z",
+  "checked_at": "2026-12-30T09:49:57Z",
   "content_sha256": "8a5fe59b8d48a4ead24f88bd4b223a44b2e8094506057710efa78076550aab72",
   "last_error": null,
-  "last_ok_at": "2026-12-30T09:36:49Z",
+  "last_ok_at": "2026-12-30T09:49:57Z",
   "publisher": "RBA",
   "query": {
    "series": [
@@ -648,10 +648,10 @@
   "title": "Exchange Rates, daily (Table F11.1)"
  },
  "rba_glossary": {
-  "checked_at": "2026-12-30T09:37:18Z",
+  "checked_at": "2026-12-30T09:50:18Z",
   "content_sha256": "068ff515d403b9cf5afe594249dfb2b8571863c0408f2937f66fc1672673ef37",
   "last_error": null,
-  "last_ok_at": "2026-12-30T09:37:18Z",
+  "last_ok_at": "2026-12-30T09:50:18Z",
   "publisher": "RBA",
   "reads": [
    {
@@ -664,10 +664,10 @@
   "title": "Glossary"
  },
  "rba_housing_rates": {
-  "checked_at": "2026-12-30T09:36:49Z",
+  "checked_at": "2026-12-30T09:49:56Z",
   "content_sha256": "472310145d5a10dcfd382002056b0a44ef515b0fa6e1bc18a2058198c13f79d9",
   "last_error": null,
-  "last_ok_at": "2026-12-30T09:36:49Z",
+  "last_ok_at": "2026-12-30T09:49:56Z",
   "publisher": "RBA",
   "query": {
    "series": [
@@ -686,10 +686,10 @@
   "title": "Housing Lending Rates (Table F6)"
  },
  "rba_icp_release": {
-  "checked_at": "2026-12-30T09:36:52Z",
+  "checked_at": "2026-12-30T09:50:00Z",
   "content_sha256": "330b7a1d20409ec04e60c2ca6ccc87cb9a2235039a909903b2d78a42c24bcb24",
   "last_error": null,
-  "last_ok_at": "2026-12-30T09:36:52Z",
+  "last_ok_at": "2026-12-30T09:50:00Z",
   "publisher": "RBA",
   "reads": [
    {
@@ -707,10 +707,10 @@
   "title": "Index of Commodity Prices, latest monthly release"
  },
  "rba_smp": {
-  "checked_at": "2026-12-30T09:36:51Z",
+  "checked_at": "2026-12-30T09:49:59Z",
   "content_sha256": "003277d0c0aa7698b70476fc11497717297e7e88657b6f64815bedc29b3cd510",
   "last_error": null,
-  "last_ok_at": "2026-12-30T09:36:51Z",
+  "last_ok_at": "2026-12-30T09:49:59Z",
   "publisher": "RBA",
   "reads": [
    {
@@ -728,10 +728,10 @@
   "title": "Statement on Monetary Policy, Outlook, detailed forecast table"
  },
  "rba_statement": {
-  "checked_at": "2026-12-30T09:36:51Z",
+  "checked_at": "2026-12-30T09:49:59Z",
   "content_sha256": "35bb5c9a2aceb0206a4931a085f0324351b9d1e3fdcf51d608661a64d5405a47",
   "last_error": null,
-  "last_ok_at": "2026-12-30T09:36:51Z",
+  "last_ok_at": "2026-12-30T09:49:59Z",
   "publisher": "RBA",
   "reads": [
    {
@@ -749,10 +749,10 @@
   "title": "Statement by the Monetary Policy Board, latest decision"
  },
  "treasury_budget": {
-  "checked_at": "2026-12-30T09:36:57Z",
+  "checked_at": "2026-12-30T09:50:04Z",
   "content_sha256": "2e8d243d3797c9c67c2021aadd309b07494b174ac774bb562ccc83b0b591e2ab",
   "last_error": null,
-  "last_ok_at": "2026-12-30T09:36:57Z",
+  "last_ok_at": "2026-12-30T09:50:04Z",
   "publisher": "Treasury",
   "reads": [
    {
@@ -770,10 +770,10 @@
   "title": "Budget Paper No. 1, Budget Strategy and Outlook, latest"
  },
  "treasury_myefo": {
-  "checked_at": "2026-12-30T09:36:53Z",
+  "checked_at": "2026-12-30T09:50:01Z",
   "content_sha256": "93558a5d6993aa8e9ce04fe7e36857927b257220030764924f195b50331273e8",
   "last_error": null,
-  "last_ok_at": "2026-12-30T09:36:53Z",
+  "last_ok_at": "2026-12-30T09:50:01Z",
   "publisher": "Treasury",
   "reads": [
    {
