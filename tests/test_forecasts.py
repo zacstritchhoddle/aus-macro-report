@@ -4,6 +4,7 @@ forecasts.PAGE_BREAK lines as fetch._pdf_text joins them; test_forecasts_pipelin
 same), the MYEFO and Budget index pages, and the RBA Statement on Monetary Policy for November 2026 (Outlook chapter
 and RSS feed). Expected values are as the documents print them."""
 import re
+import time
 import unittest
 from pathlib import Path
 
@@ -317,6 +318,15 @@ class SmpFeedTests(unittest.TestCase):
     def test_empty_feed_raises(self):
         with self.assertRaisesRegex(ValueError, "no item"):
             forecasts.latest_smp_url("<rss><channel></channel></rss>")
+
+
+class LongBlankTests(unittest.TestCase):
+    def test_a_line_with_a_long_run_of_spaces_is_read_at_once(self):
+        """A PDF's layout can turn into runs of spaces. Trying every way to divide one stalls the hourly update."""
+        started = time.monotonic()
+        self.assertEqual(forecasts._split_row("Real GDP" + " " * 20000 + "2 1/4"), ("Real GDP", "2 1/4"))
+        self.assertIsNone(forecasts._split_row("Real GDP" + " " * 20000 + "grew"))
+        self.assertLess(time.monotonic() - started, 1)
 
 
 if __name__ == "__main__":

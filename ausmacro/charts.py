@@ -18,6 +18,8 @@ def line_chart_d(cid, series, ylo, yhi, ystep, xlabels_at, band=None, fmt=lambda
     marks = tick_labels(grid)
     # the margin grows for long figures on the scale, such as 15,000
     ml = max(ml, math.ceil(8 + max(tw(t, 11) for t in marks)))
+    ends = [s.get("end", fmt(s["data"][keys[-1]])) for s in series] if endlabels else []
+    mr = max([mr] + [math.ceil(13 + tw(t, FE)) for t in ends])  # and for long figures at the ends of the lines
     pw, ph = w - ml - mr, h - MT - MB
     X = lambda i: ml + (pw * i / (n - 1) if n > 1 else 0)
     Y = lambda v: MT + ph * (yhi - v) / (yhi - ylo)
@@ -48,7 +50,7 @@ def line_chart_d(cid, series, ylo, yhi, ystep, xlabels_at, band=None, fmt=lambda
         if endlabels:
             x, y = pts[-1]
             out.append(f'<circle class="dot" cx="{x:.1f}" cy="{y:.1f}" r="3.5" style="fill:var({s["col"]})"/>')
-            out.append(f'<text class="endlab" x="{x+7:.1f}" y="{lab_y[j]:.1f}">{esc(s.get("end", fmt(s["data"][keys[-1]])))}</text>')
+            out.append(f'<text class="endlab" x="{x+7:.1f}" y="{lab_y[j]:.1f}">{esc(ends[j])}</text>')
     if band:  # inside the band's bottom right, clear of the lines, drawn last so its halo masks any crossing
         out.append(f'<text class="bandlab" x="{ml+pw-4}" y="{Y(lo)-5:.1f}" text-anchor="end">{esc(band_name)}</text>')
     # hover columns

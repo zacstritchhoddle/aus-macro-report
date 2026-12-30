@@ -106,6 +106,7 @@ if (sc.compare && !out.error) {
   const read = byId.cmp._q['.cmp-read'];
   out.readout = read.children.filter(r => r.className === 'cmp-row').map(r => r.children.map(c => c.textContent));
   out.sources = byId.cmp._q['.cmp-src'].children.map(p => p.textContent);
+  out.ticks = byId.cmp._q['.cmp-plot'].all(e => e.attrs.class === 'ytick').map(e => [e.textContent, Number(e.attrs.x)]);
   out.title = byId['cmp-t'].textContent;
 }
 process.stdout.write(JSON.stringify(out));

@@ -104,7 +104,8 @@ function show(p){panels.forEach(function(x){x.hidden=x!==p});
   a.setAttribute('aria-current','page');var l=a.offsetLeft-bar.offsetLeft,r=l+a.offsetWidth;
   if(l<bar.scrollLeft+20||r>bar.scrollLeft+bar.clientWidth-40)bar.scrollLeft=Math.max(0,l-(bar.clientWidth-a.offsetWidth)/2)});edges()}
 function route(moved){closeDefinition();var id=idOf(location.hash.slice(1)),t=id?d.getElementById(id):null,p=t?panelOf(t):null;
- if(t&&!p)return;p=p||panels[0];show(p);
+ if(t&&!p){if(moved)return;t=null} // something outside the sections, such as a definition
+ p=p||panels[0];show(p);
  if(moved&&!(t&&t!==p)){var h=p.querySelector('h2');if(h){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}}
  if(t&&t!==p){t.scrollIntoView();return}
  if(moved){var top=p.getBoundingClientRect().top+scrollY-nav.offsetHeight-16;if(scrollY>top)scrollTo(0,top)}}
@@ -206,6 +207,8 @@ function chosen(){var out=[];picked.forEach(function(k,i){if(S[k])out.push({s:S[
 function nice(lo,hi){if(lo>hi){var x=lo;lo=hi;hi=x}var span=(hi-lo)||Math.abs(hi)||1,best=null;
  for(var e=-3;e<9;e++)[1,2,2.5,5].forEach(function(b){var st=b*Math.pow(10,e);if(span/st<=5&&(best===null||st<best))best=st});
  var a=[Math.floor(lo/best+1e-9)*best,Math.ceil(hi/best-1e-9)*best,best];if(a[0]===a[1]){a[0]-=best;a[1]+=best}return a}
+// the width of a label at 14px, in the report's typeface: digits are 9.1px, and signs such as % and m wider
+function wide(s){var w=0;String(s).split('').forEach(function(c){w+=/[%m]/.test(c)?14:/[.,]/.test(c)?5:9.2});return w}
 function el(n,a,p){var x=document.createElementNS(NS,n);for(var k in a)x.setAttribute(k,a[k]);if(p)p.appendChild(x);return x}
 function unitName(g,u,step){if(u==='%')return 'Per cent';if(u==='$m')return step>=100?'$ billion':'$ million';
  if(u==='persons')return step>=1e4?'Persons, million':'Persons';if(u==='rate')return 'US$ per A$';
@@ -232,12 +235,12 @@ function draw(){
  var x0=Math.min.apply(null,picks.map(function(x){return x.in[0].t})),x1=last;if(x1-x0<1/12){x0-=1/24;x1+=1/24}
  var gs=[],gi={};picks.forEach(function(x){if(!(x.s.g in gi)){gi[x.s.g]=gs.length;gs.push({g:x.s.g,u:x.s.u,lines:[]})}gs[gi[x.s.g]].lines.push(x)});
  var ph=phone.matches,H=gs.length>1?(ph?170:190):(ph?230:270),MT=10,MB=24,CW=8.8;
- var MR=14+CW*Math.max.apply(null,picks.map(function(x){return endLab(x.s,x.in[x.in.length-1].v).length}));
+ var MR=14+Math.max.apply(null,picks.map(function(x){return wide(endLab(x.s,x.in[x.in.length-1].v))}));
  gs.forEach(function(g){var vs=[];g.lines.forEach(function(x){x.in.forEach(function(q){vs.push(q.v)})});
   g.ax=nice(Math.min.apply(null,vs),Math.max.apply(null,vs));g.ticks=[];
   for(var v=g.ax[0];v<=g.ax[1]+g.ax[2]/1e6;v+=g.ax[2])g.ticks.push(Math.round(v*1e6)/1e6);
   g.tl=g.ticks.map(function(v){return brief(g.u,v,g.ax[2])})});
- var ML=8+CW*Math.max.apply(null,gs.map(function(g){return Math.max.apply(null,g.tl.map(function(s){return s.length}))}));
+ var ML=8+Math.max.apply(null,gs.map(function(g){return Math.max.apply(null,g.tl.map(wide))}));
  var pw=width-ML-MR,X=function(t){return ML+pw*(t-x0)/(x1-x0)};
  var marks=timeMarks(picks,x0,x1,ph,pw,CW);
  plot.textContent='';

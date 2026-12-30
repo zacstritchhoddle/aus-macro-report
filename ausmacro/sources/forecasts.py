@@ -203,7 +203,8 @@ _ROW = re.compile(r"^(?P<label>[A-Za-z][^\n]*?)\s+(?P<rest>[" + _DASHES + r"]?[\
 
 def _split_row(line: str) -> tuple[str, str] | None:
     """A table row split into its label and the text holding its numbers, or None."""
-    m = _ROW.match(line.strip())
+    # Runs of spaces are closed up first: the pattern would try every way to divide a long one.
+    m = _ROW.match(" ".join(line.split()))
     if not m:
         return None
     return m.group("label").strip(), m.group("rest")

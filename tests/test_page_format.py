@@ -177,5 +177,15 @@ class NamesFromTheDataTests(unittest.TestCase):
         self.assertEqual(self.d["cash_rate"].name, self.d.raw["rba_cash_rate_target"]["FIRMMCRTD"]["title"])
 
 
+class EndLabelRoomTests(unittest.TestCase):
+    def test_a_long_figure_at_the_end_of_a_line_stays_inside_the_desktop_chart(self):
+        from ausmacro import charts
+        lines = [{"name": "Index", "col": "--c-infl", "data": {"2026-10": 1100.0, "2026-11": 1328.4}}]
+        svg = charts.line_chart_d("c", lines, 1000, 1500, 100, {}, fmt=lambda v: f"{v:,.1f}%")
+        x, text = re.search(r'class="endlab" x="([\d.]+)"[^>]*>([^<]+)<', svg).groups()
+        self.assertEqual(text, "1,328.4%")
+        self.assertLessEqual(float(x) + charts.tw(text, charts.FE), charts.W)
+
+
 if __name__ == "__main__":
     unittest.main()

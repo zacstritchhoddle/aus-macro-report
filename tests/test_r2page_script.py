@@ -50,6 +50,16 @@ class ScriptTests(unittest.TestCase):
         self.assertEqual(out["shown"], ["summary"])  # the first section, as for an address with no section
         self.assertIn("getElementById:cmp", out["calls"])  # the Compare panel's script ran after the router
 
+    def test_an_address_naming_something_outside_the_sections_opens_the_first_section(self):
+        self.assertEqual(run({"hash": "#tip", "panels": ["summary", "compare"]})["shown"], ["summary"])
+
+    def test_the_scale_has_room_for_its_labels(self):
+        """In the report's typeface at 14px a digit is 9.1px wide and a per cent sign 13.7px, as browsers measure them."""
+        out = run({"compare": payload(monthly("rate", "2025-01", [2.0 + i / 4 for i in range(24)])), "picks": ["rate"]})
+        self.assertTrue(out["ticks"])
+        for text, right in out["ticks"]:
+            self.assertGreaterEqual(right, 9.1 * sum(c.isdigit() for c in text) + 13.7 * text.count("%"), text)
+
     def test_an_indicator_with_no_figure_in_the_range_stays_in_the_readout(self):
         recent = monthly("recent", "2025-01", [3.0 + i / 10 for i in range(22)])
         old = monthly("old", "2010-01", [1.0 + i / 10 for i in range(24)])
